@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="pays">
+        <item>Belgique</item>
+        <item>France</item>
+        <item>Royaume Uni</item>
+        <item>Allemagne</item>
+    </string-array>
+</resources>
