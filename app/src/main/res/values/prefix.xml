@@ -1,10 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string-array name="prefix">
-        <item>+32</item>
         <item>+33</item>
-        <item>+44</item>
-        <item>+49</item>
+        <item>+262</item>
+        <item>+269</item>
+        <item>+508</item>
+        <item>+590</item>
+        <item>+594</item>
+        <item>+596</item>
+        <item>+681</item>
+        <item>+687</item>
+        <item>+689</item>
     </string-array>
 
 

@@ -1,9 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string-array name="pays">
-        <item>Belgique</item>
         <item>France</item>
-        <item>Royaume Uni</item>
-        <item>Allemagne</item>
+        <item>La Réunion</item>
+        <item>Mayotte</item>
+        <item>Saint-Pierre-et-Miquelon</item>
+        <item>Saint-Barthelemy</item>
+        <item>Guyane</item>
+        <item>Martinique</item>
+        <item>Wallis-et-Futuna</item>
+        <item>Nouvelle-calédonie</item>
+        <item>Polynésie Française</item>
     </string-array>
 </resources>
