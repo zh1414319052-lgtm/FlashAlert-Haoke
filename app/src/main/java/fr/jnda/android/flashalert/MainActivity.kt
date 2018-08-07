@@ -30,9 +30,10 @@ class MainActivity : AppCompatActivity(){
                 }
             }
             alert.create().show()
-        }
-        if (savedInstanceState == null) {
-            fragmentManager.beginTransaction().add(android.R.id.content, SettingsPreferenceFragment()).commit()
+        } else {
+            if (savedInstanceState == null) {
+                fragmentManager.beginTransaction().add(android.R.id.content, SettingsPreferenceFragment()).commit()
+            }
         }
 
     }
