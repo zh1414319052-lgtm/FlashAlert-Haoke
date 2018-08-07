@@ -48,7 +48,8 @@ class SettingsPreferenceFragment : androidx.preference.PreferenceFragment(),
                         switch.isChecked = false
                     }
                 }
-                "android.permission.READ_PHONE_STATE" -> {
+                "android.permission.READ_PHONE_STATE",
+                "android.permission.READ_CALL_LOG"-> {
                     if (grantResults[i] != PackageManager.PERMISSION_GRANTED){
                         val switch = findPreference("event_call") as androidx.preference.SwitchPreference
                         switch.isChecked = false
@@ -75,7 +76,7 @@ class SettingsPreferenceFragment : androidx.preference.PreferenceFragment(),
                 when (p1) {
                     "event_call" -> {
                         if (!permissionHelper.callHasPermission())
-                            permissionHelper.askPermission(Manifest.permission.READ_PHONE_STATE)
+                            permissionHelper.askPermission(Manifest.permission.READ_PHONE_STATE,Manifest.permission.READ_CALL_LOG)
                     }
                     "event_sms" -> {
                         if (!permissionHelper.smsHasPermission())
