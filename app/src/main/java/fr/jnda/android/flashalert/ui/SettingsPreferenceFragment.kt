@@ -17,9 +17,7 @@ import fr.jnda.android.flashalert.impl.IPermissionCallBack
 import fr.jnda.android.flashalert.tools.PermissionHelper
 import fr.jnda.android.flashalert.tools.RegexHelper
 import fr.jnda.android.flashalert.tools.TAG
-
-
-
+import java.util.*
 
 
 /**
@@ -108,7 +106,7 @@ class SettingsPreferenceFragment : androidx.preference.PreferenceFragmentCompat(
 
                                 override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
                                     Log.d("Event","=> onNothingSelected")
-                                   label.text = String.format(getString(R.string.select_pays), lines[position].toString())
+                                    label.text = String.format(getString(R.string.select_pays), lines[position].toString())
                                 }
                             }
 
@@ -168,7 +166,12 @@ class SettingsPreferenceFragment : androidx.preference.PreferenceFragmentCompat(
         val switchCall = findPreference("event_call") as androidx.preference.SwitchPreference
         val switchContact = findPreference("settings_contacts") as androidx.preference.SwitchPreference
         val switchOne = findPreference("settings_one") as androidx.preference.SwitchPreference
-        switchOne.summary = PreferenceManager.getDefaultSharedPreferences(activity).getString("settings_number", "")
+        if ("fr_fr".equals(Locale.getDefault().toString(),false)){
+            switchOne.summary = PreferenceManager.getDefaultSharedPreferences(activity).getString("settings_number", "")
+            switchOne.isVisible = true
+        } else {
+            switchOne.isVisible = false
+        }
 
         switchSMS.isChecked = permissionHelper.smsHasPermission()
         switchCall.isChecked = permissionHelper.callHasPermission()

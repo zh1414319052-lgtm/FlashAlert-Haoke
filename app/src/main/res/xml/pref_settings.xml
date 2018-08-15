@@ -14,7 +14,8 @@
 
         <SwitchPreference
             android:key="settings_one"
-            android:title="@string/settings_one" />
+            android:title="@string/settings_one"
+            android:visibility="gone" />
     </PreferenceCategory>
 
 

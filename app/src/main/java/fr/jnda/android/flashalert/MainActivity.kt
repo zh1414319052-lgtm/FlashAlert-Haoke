@@ -2,11 +2,9 @@ package fr.jnda.android.flashalert
 
 import android.content.pm.PackageManager
 import android.os.Bundle
-import android.util.Log
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import fr.jnda.android.flashalert.ui.SettingsPreferenceFragment
-import java.util.*
 
 
 class MainActivity : AppCompatActivity(){
@@ -34,8 +32,6 @@ class MainActivity : AppCompatActivity(){
                 supportFragmentManager.beginTransaction().add(android.R.id.content, SettingsPreferenceFragment()).commit()
             }
         }
-        Log.d("Local","=> " + Locale.getDefault().displayLanguage)
-
     }
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
