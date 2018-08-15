@@ -2,12 +2,11 @@ package fr.jnda.android.flashalert
 
 import android.content.pm.PackageManager
 import android.os.Bundle
+import android.util.Log
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
-import fr.jnda.android.flashalert.impl.IPermissionCallBack
 import fr.jnda.android.flashalert.ui.SettingsPreferenceFragment
-
-
+import java.util.*
 
 
 class MainActivity : AppCompatActivity(){
@@ -21,8 +20,8 @@ class MainActivity : AppCompatActivity(){
         if (!hasFlash){
             val alert = AlertDialog.Builder(this)
             alert.apply {
-                setTitle("Erreur")
-                setMessage("Votre terminal semble ne pas avoir de flash.L'application ne pourra pas fonctionner.")
+                setTitle(getString(R.string.error))
+                setMessage(getString(R.string.alert_no_flash))
                 setCancelable(false)
                 setPositiveButton(android.R.string.ok){dialog, _ ->
                     dialog.dismiss()
@@ -32,17 +31,20 @@ class MainActivity : AppCompatActivity(){
             alert.create().show()
         } else {
             if (savedInstanceState == null) {
-                fragmentManager.beginTransaction().add(android.R.id.content, SettingsPreferenceFragment()).commit()
+                supportFragmentManager.beginTransaction().add(android.R.id.content, SettingsPreferenceFragment()).commit()
             }
         }
+        Log.d("Local","=> " + Locale.getDefault().displayLanguage)
 
     }
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-        val fragment = fragmentManager.findFragmentById(android.R.id.content)
-        if ( fragment is SettingsPreferenceFragment){
-            (fragment as IPermissionCallBack).onPermissionEvent(requestCode,permissions,grantResults)
+        val fragment = supportFragmentManager.findFragmentById(android.R.id.content)
+        fragment?.takeIf {
+            it is SettingsPreferenceFragment
+        }?.let {
+            (it as SettingsPreferenceFragment).onPermissionEvent(requestCode,permissions,grantResults)
         }
     }
 
