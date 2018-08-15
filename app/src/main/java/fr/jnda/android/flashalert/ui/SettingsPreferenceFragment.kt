@@ -1,6 +1,7 @@
 package fr.jnda.android.flashalert.ui
 
 import android.Manifest
+import android.annotation.SuppressLint
 import android.content.Context
 import android.content.SharedPreferences
 import android.content.pm.PackageManager
@@ -29,13 +30,13 @@ import fr.jnda.android.flashalert.tools.TAG
  *
  *
  */
-class SettingsPreferenceFragment : androidx.preference.PreferenceFragment(),
+class SettingsPreferenceFragment : androidx.preference.PreferenceFragmentCompat(),
         SharedPreferences.OnSharedPreferenceChangeListener,
         IPermissionCallBack {
 
     private val arrayKeys = arrayListOf("settings_all","settings_contacts","settings_one")
     private lateinit var permissionHelper: PermissionHelper
-
+    private lateinit var mContext: Context
 
     override fun onPermissionEvent(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
 
@@ -67,6 +68,7 @@ class SettingsPreferenceFragment : androidx.preference.PreferenceFragment(),
         }
     }
 
+    @SuppressLint("InflateParams")
     override fun onSharedPreferenceChanged(p0: SharedPreferences?, p1: String?) {
 
         if (p0 != null && p1 != null ) {
@@ -90,7 +92,7 @@ class SettingsPreferenceFragment : androidx.preference.PreferenceFragment(),
                     }
                     "settings_one" -> {
                         val switch = findPreference("settings_one") as androidx.preference.SwitchPreference
-                        AlertDialog.Builder(activity).apply {
+                        AlertDialog.Builder(mContext).apply {
                             setTitle("Entrez le numéro de téléphone")
 
                             val inflater = LayoutInflater.from(this@SettingsPreferenceFragment.activity)
@@ -106,7 +108,7 @@ class SettingsPreferenceFragment : androidx.preference.PreferenceFragment(),
 
                                 override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
                                     Log.d("Event","=> onNothingSelected")
-                                   label.text = "Pays selectionné : " + lines[position].toString()
+                                   label.text = String.format(getString(R.string.select_pays), lines[position].toString())
                                 }
                             }
 
@@ -119,14 +121,14 @@ class SettingsPreferenceFragment : androidx.preference.PreferenceFragment(),
                                     val concatPhone = prefix.selectedItem as String + phoneNumber.text.toString()
                                     if (concatPhone.matches(regex)){
                                         Log.d("Event", "$concatPhone match")
-                                        PreferenceManager.getDefaultSharedPreferences(activity).edit().putString("settings_number", concatPhone).apply()
+                                        PreferenceManager.getDefaultSharedPreferences(mContext).edit().putString("settings_number", concatPhone).apply()
                                         switch.summary = concatPhone
                                     } else {
                                         switch.summary =""
                                         switch.isChecked = false
                                         Log.d("Event", "$concatPhone does not match")
-                                        PreferenceManager.getDefaultSharedPreferences(activity).edit().putString("settings_number", "").apply()
-                                        Toast.makeText(this@SettingsPreferenceFragment.activity,"Le numéro $concatPhone n'est pas valide",Toast.LENGTH_LONG).show()
+                                        PreferenceManager.getDefaultSharedPreferences(mContext).edit().putString("settings_number", "").apply()
+                                        Toast.makeText(this@SettingsPreferenceFragment.mContext,"Le numéro $concatPhone n'est pas valide",Toast.LENGTH_LONG).show()
                                     }
                                 }
                             }
@@ -141,18 +143,21 @@ class SettingsPreferenceFragment : androidx.preference.PreferenceFragment(),
 
     override fun onAttach(context: Context?) {
         super.onAttach(context)
-        PreferenceManager.getDefaultSharedPreferences(activity).registerOnSharedPreferenceChangeListener(this)
+        context?.let {
+            mContext = context
+        }
+        PreferenceManager.getDefaultSharedPreferences(mContext).registerOnSharedPreferenceChangeListener(this)
 
     }
 
     override fun onDetach() {
         super.onDetach()
-        PreferenceManager.getDefaultSharedPreferences(activity).unregisterOnSharedPreferenceChangeListener(this)
+        PreferenceManager.getDefaultSharedPreferences(mContext).unregisterOnSharedPreferenceChangeListener(this)
 
     }
 
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
-        permissionHelper = PermissionHelper(activity)
+        permissionHelper = PermissionHelper(activity!!)
         if (!permissionHelper.cameraHasPermission()) {
             permissionHelper.displayInfo()
         }

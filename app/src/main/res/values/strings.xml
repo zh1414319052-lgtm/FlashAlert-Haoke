@@ -12,4 +12,7 @@
     <string name="alert_title">Permission Caméra</string>
     <string name="alert_message">Pour acceder au flash de la caméra il est nécessaire d\'accorder la permission CAMERA. Si celle ci n\'est pas accordée, l\'application ne pourra pas fonctionner.</string>
     <string name="alert_positivebtn">Demander</string>
+    <string name="error">Erreur</string>
+    <string name="alert_no_flash">Votre terminal semble ne pas avoir de flash.L\'application ne pourra pas fonctionner.</string>
+    <string name="select_pays">"Pays selectionné : %s .</string>
 </resources>
