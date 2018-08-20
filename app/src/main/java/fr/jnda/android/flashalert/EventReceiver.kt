@@ -69,6 +69,7 @@ class EventReceiver : BroadcastReceiver() {
 
 
             state?.let {
+                Log.d("EVENT","=> $it")
                 when (it) {
                     "RINGING" -> {
                         if (contactAllowed(number)) {
@@ -76,7 +77,7 @@ class EventReceiver : BroadcastReceiver() {
                                 FlashAlert.isRunning = mCameraImpl.toggleStroboscope()
                         }
                     }
-                    "IDLE" -> {
+                    "IDLE","OFFHOOK" -> {
                         if (FlashAlert.isRunning) {
                             FlashAlert.isRunning = false
                             mCameraImpl.stopStroboscope()
