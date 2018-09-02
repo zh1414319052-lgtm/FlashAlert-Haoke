@@ -1,9 +1,7 @@
 <resources>
-    <string name="app_name">FlashAlert</string>
-
+    <string name="app_name" translatable="false">FlashAlert</string>
     <string name="settings_all">Tous contacts</string>
     <string name="settings_contacts">Uniquement mes contacts</string>
-    <string name="settings_one">Un numéro</string>
     <string name="camera_error">Échec de l\'obtention de l\'appareil photo</string>
     <string name="title_event_type">Type d\'événement</string>
     <string name="title_contact">Type de contact</string>

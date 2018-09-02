@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_all">Todos os contatos</string>
+    <string name="settings_contacts">Apenas meus contatos</string>
+    <string name="camera_error">Falha ao obter a câmera</string>
+    <string name="title_event_type">Tipo de evento</string>
+    <string name="title_contact">Tipo de contato</string>
+    <string name="title_config">Configurações</string>
+    <string name="event_call">Nas chamadas</string>
+    <string name="event_sms">Nas mensagens</string>
+    <string name="event_screen">Apenas se a tela estiver desligada</string>
+    <string name="alert_title">Permissão da câmera</string>
+    <string name="alert_message">Para acessar o flash da câmera, é necessário conceder permissão para a CAMERA. Se não for concedido, o aplicativo não funcionará.</string>
+    <string name="alert_positivebtn">Perguntar</string>
+    <string name="error">Erro</string>
+    <string name="alert_no_flash">Seu dispositivo não parece ter flash. O aplicativo não funcionará
+.</string>
+</resources>
