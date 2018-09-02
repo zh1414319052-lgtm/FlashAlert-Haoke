@@ -8,16 +8,10 @@ import android.content.pm.PackageManager
 import android.os.Bundle
 import android.preference.PreferenceManager
 import android.util.Log
-import android.view.LayoutInflater
-import android.view.View
-import android.widget.*
-import androidx.appcompat.app.AlertDialog
 import fr.jnda.android.flashalert.R
 import fr.jnda.android.flashalert.impl.IPermissionCallBack
 import fr.jnda.android.flashalert.tools.PermissionHelper
-import fr.jnda.android.flashalert.tools.RegexHelper
 import fr.jnda.android.flashalert.tools.TAG
-import java.util.*
 
 
 /**
@@ -88,51 +82,6 @@ class SettingsPreferenceFragment : androidx.preference.PreferenceFragmentCompat(
                         else
                             disableOther(p1)
                     }
-                    "settings_one" -> {
-                        val switch = findPreference("settings_one") as androidx.preference.SwitchPreference
-                        AlertDialog.Builder(mContext).apply {
-                            setTitle("Entrez le numéro de téléphone")
-
-                            val inflater = LayoutInflater.from(this@SettingsPreferenceFragment.activity)
-                            val v = inflater.inflate(R.layout.alertdial_event_one, null)
-                            val prefix = v.findViewById<Spinner>(R.id.id_phoneprefix)
-                            val label = v.findViewById<TextView>(R.id.id_prefixlbl)
-                            val lines = resources.getStringArray(R.array.pays)
-                            prefix.onItemSelectedListener = object : AdapterView.OnItemSelectedListener{
-                                override fun onNothingSelected(parent: AdapterView<*>?) {
-                                    Log.d("Event","=> onNothingSelected")
-                                    label.text = ""
-                                }
-
-                                override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
-                                    Log.d("Event","=> onNothingSelected")
-                                    label.text = String.format(getString(R.string.select_pays), lines[position].toString())
-                                }
-                            }
-
-                            val phoneNumber = v.findViewById<EditText>(R.id.id_phonenumber)
-                            setView(v)
-
-                            setPositiveButton("Ok") { _, _ ->
-                                run {
-                                    val regex = RegexHelper.getRegex(prefix.selectedItem as String)
-                                    val concatPhone = prefix.selectedItem as String + phoneNumber.text.toString()
-                                    if (concatPhone.matches(regex)){
-                                        Log.d("Event", "$concatPhone match")
-                                        PreferenceManager.getDefaultSharedPreferences(mContext).edit().putString("settings_number", concatPhone).apply()
-                                        switch.summary = concatPhone
-                                    } else {
-                                        switch.summary =""
-                                        switch.isChecked = false
-                                        Log.d("Event", "$concatPhone does not match")
-                                        PreferenceManager.getDefaultSharedPreferences(mContext).edit().putString("settings_number", "").apply()
-                                        Toast.makeText(this@SettingsPreferenceFragment.mContext,"Le numéro $concatPhone n'est pas valide",Toast.LENGTH_LONG).show()
-                                    }
-                                }
-                            }
-                        }.create().show()
-                        disableOther(p1)
-                    }
                     else -> disableOther(p1)
                 }
             }
@@ -162,17 +111,10 @@ class SettingsPreferenceFragment : androidx.preference.PreferenceFragmentCompat(
 
         addPreferencesFromResource(R.xml.pref_event)
         addPreferencesFromResource(R.xml.pref_settings)
+        addPreferencesFromResource(R.xml.pref_other)
         val switchSMS = findPreference("event_sms") as androidx.preference.SwitchPreference
         val switchCall = findPreference("event_call") as androidx.preference.SwitchPreference
         val switchContact = findPreference("settings_contacts") as androidx.preference.SwitchPreference
-        val switchOne = findPreference("settings_one") as androidx.preference.SwitchPreference
-        if ("fr_fr".equals(Locale.getDefault().toString(),false)){
-            switchOne.summary = PreferenceManager.getDefaultSharedPreferences(activity).getString("settings_number", "")
-            switchOne.isVisible = true
-        } else {
-            switchOne.isVisible = false
-        }
-
         switchSMS.isChecked = permissionHelper.smsHasPermission()
         switchCall.isChecked = permissionHelper.callHasPermission()
         switchContact.isChecked = (PreferenceManager.getDefaultSharedPreferences(activity).getBoolean("settings_contacts",false) && permissionHelper.contactsHasPermission())
