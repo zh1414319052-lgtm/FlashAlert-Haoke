@@ -4,7 +4,6 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
-import android.hardware.display.DisplayManager
 import android.net.Uri
 import android.os.Build
 import android.os.PowerManager
@@ -13,7 +12,6 @@ import android.provider.ContactsContract.PhoneLookup
 import android.provider.Telephony
 import android.telephony.TelephonyManager
 import android.util.Log
-import android.view.Display
 import fr.jnda.android.flashalert.impl.CameraImpl
 import fr.jnda.android.flashalert.tools.TAG
 import java.util.*
@@ -38,7 +36,7 @@ class EventReceiver : BroadcastReceiver() {
         val onScreeOn = sharedPreferences.getBoolean("event_screenon",false)
         val isScreenOn = isScreenOn(mContext)
 
-        if (onScreeOn && isScreenOn)
+        if (onScreeOn && isScreenOn && !FlashAlert.isRunning)
             return
 
         when(intent.action){
@@ -79,10 +77,8 @@ class EventReceiver : BroadcastReceiver() {
         val state = intent.getStringExtra(TelephonyManager.EXTRA_STATE)
         val number = intent.getStringExtra(TelephonyManager.EXTRA_INCOMING_NUMBER)
 
-
-        state?.let {
-            Log.d("EVENT","=> $it")
-            when (it) {
+        state?.apply {
+            when (this) {
                 "RINGING" -> {
                     if (contactAllowed(number)) {
                         if (!FlashAlert.isRunning)
@@ -94,6 +90,7 @@ class EventReceiver : BroadcastReceiver() {
                         FlashAlert.isRunning = false
                         mCameraImpl.stopStroboscope()
                     }
+
                 }
             }
 
@@ -126,17 +123,10 @@ class EventReceiver : BroadcastReceiver() {
     }
 
     private fun isScreenOn(context: Context): Boolean {
+        val pm = context.getSystemService(Context.POWER_SERVICE) as PowerManager
         return if (android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT_WATCH) {
-            val dm = context.getSystemService(Context.DISPLAY_SERVICE) as DisplayManager
-            var screenOn = false
-            for (display in dm.displays) {
-                if (display.state != Display.STATE_OFF) {
-                    screenOn = true
-                }
-            }
-            screenOn
+            pm.isInteractive
         } else {
-            val pm = context.getSystemService(Context.POWER_SERVICE) as PowerManager
             pm.isScreenOn
         }
     }

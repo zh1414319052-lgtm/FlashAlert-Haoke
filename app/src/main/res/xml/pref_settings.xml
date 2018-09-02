@@ -12,10 +12,6 @@
             android:key="settings_contacts"
             android:title="@string/settings_contacts" />
 
-        <SwitchPreference
-            android:key="settings_one"
-            android:title="@string/settings_one"
-            android:visibility="gone" />
     </PreferenceCategory>
 
 

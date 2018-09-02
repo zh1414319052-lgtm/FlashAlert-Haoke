@@ -26,7 +26,7 @@ class SettingsPreferenceFragment : androidx.preference.PreferenceFragmentCompat(
         SharedPreferences.OnSharedPreferenceChangeListener,
         IPermissionCallBack {
 
-    private val arrayKeys = arrayListOf("settings_all","settings_contacts","settings_one")
+    private val arrayKeys = arrayListOf("settings_all","settings_contacts")
     private lateinit var permissionHelper: PermissionHelper
     private lateinit var mContext: Context
 
@@ -64,7 +64,7 @@ class SettingsPreferenceFragment : androidx.preference.PreferenceFragmentCompat(
     override fun onSharedPreferenceChanged(p0: SharedPreferences?, p1: String?) {
 
         if (p0 != null && p1 != null ) {
-            if (p1.equals("settings_number",false)){
+            if (p1.equals("settings_number",false) || p1.equals("event_screenon",false)){
                 Log.d(TAG,"No action")
             } else if (p0.getBoolean(p1, false)){
                 when (p1) {
@@ -115,8 +115,8 @@ class SettingsPreferenceFragment : androidx.preference.PreferenceFragmentCompat(
         val switchSMS = findPreference("event_sms") as androidx.preference.SwitchPreference
         val switchCall = findPreference("event_call") as androidx.preference.SwitchPreference
         val switchContact = findPreference("settings_contacts") as androidx.preference.SwitchPreference
-        switchSMS.isChecked = permissionHelper.smsHasPermission()
-        switchCall.isChecked = permissionHelper.callHasPermission()
+        switchSMS.isChecked = (PreferenceManager.getDefaultSharedPreferences(activity).getBoolean("event_sms",false) && permissionHelper.smsHasPermission())
+        switchCall.isChecked = (PreferenceManager.getDefaultSharedPreferences(activity).getBoolean("event_call",false) && permissionHelper.callHasPermission())
         switchContact.isChecked = (PreferenceManager.getDefaultSharedPreferences(activity).getBoolean("settings_contacts",false) && permissionHelper.contactsHasPermission())
     }
 
