@@ -16,7 +16,7 @@ class MainActivity : AppCompatActivity(){
         val hasFlash = this.packageManager
                 .hasSystemFeature(PackageManager.FEATURE_CAMERA_FLASH)
 
-        if (hasFlash){
+        if (!hasFlash){
             val alert = AlertDialog.Builder(this)
             alert.apply {
                 setTitle(getString(R.string.error))
