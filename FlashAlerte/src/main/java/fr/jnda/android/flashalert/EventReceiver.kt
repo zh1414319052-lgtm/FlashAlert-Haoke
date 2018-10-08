@@ -56,7 +56,7 @@ class EventReceiver : BroadcastReceiver() {
 
     private fun doStuffSMS(intent: Intent){
         val msgs = Telephony.Sms.Intents.getMessagesFromIntent(intent)
-        val number = msgs[0].displayOriginatingAddress
+        val number = msgs[0]?.displayOriginatingAddress
 
         if (contactAllowed(number)) {
             if (!FlashAlert.isRunning)
@@ -127,6 +127,7 @@ class EventReceiver : BroadcastReceiver() {
         return if (android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT_WATCH) {
             pm.isInteractive
         } else {
+            @Suppress("DEPRECATION")
             pm.isScreenOn
         }
     }

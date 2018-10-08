@@ -1,3 +1,5 @@
+@file:Suppress("DEPRECATION")
+
 package fr.jnda.android.flashalert.impl
 
 import android.annotation.SuppressLint
