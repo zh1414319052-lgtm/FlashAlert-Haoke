@@ -98,9 +98,9 @@ class EventReceiver : BroadcastReceiver() {
     }
 
     private fun contactAllowed(number: String?) : Boolean{
-        Log.d(TAG,"Number is $number")
         if (number == null)
             return false
+        Log.d(TAG,"Number is $number")
 
         when {
             sharedPreferences.getBoolean("settings_all",false) -> return true
