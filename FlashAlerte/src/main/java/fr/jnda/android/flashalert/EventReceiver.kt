@@ -6,6 +6,7 @@ import android.content.Intent
 import android.content.SharedPreferences
 import android.net.Uri
 import android.os.Build
+import android.os.Bundle
 import android.os.PowerManager
 import android.preference.PreferenceManager
 import android.provider.ContactsContract.PhoneLookup
@@ -26,6 +27,8 @@ class EventReceiver : BroadcastReceiver() {
     lateinit var mCameraImpl: CameraImpl
     private lateinit var sharedPreferences: SharedPreferences
     private lateinit var mContext: Context
+    private val ACTION_MMS_RECEIVED = "android.provider.Telephony.WAP_PUSH_RECEIVED"
+    private val MMS_DATA_TYPE = "application/vnd.wap.mms-message"
 
     override fun onReceive(context: Context, intent: Intent) {
 
@@ -54,10 +57,43 @@ class EventReceiver : BroadcastReceiver() {
         }
     }
 
-    private fun doStuffSMS(intent: Intent){
-        val msgs = Telephony.Sms.Intents.getMessagesFromIntent(intent)
-        val number = msgs[0]?.displayOriginatingAddress
 
+
+    private fun getMMSPhoneNumber(intent: Intent?): String?{
+        val action = intent?.action
+        val type = intent?.type
+
+        if(action.equals(ACTION_MMS_RECEIVED) && type.equals(MMS_DATA_TYPE)) {
+
+            val bundle: Bundle? = intent?.extras
+            if (bundle != null) {
+                val buffer = bundle.getByteArray("data")
+                if (buffer != null) {
+                    var incomingNumber = String(buffer)
+                    var indx = incomingNumber.indexOf("/TYPE")
+                    if (indx > 0 && (indx - 15) > 0) {
+                        val newIndx = indx - 15
+                        incomingNumber = incomingNumber.substring(newIndx, indx)
+                        indx = incomingNumber.indexOf("+")
+                        if (indx > 0) {
+                            incomingNumber = incomingNumber.substring(indx)
+                            return incomingNumber
+                        }
+                    }
+                }
+            }
+        }
+        return null
+    }
+
+    private fun doStuffSMS(intent: Intent){
+
+        val msgs = Telephony.Sms.Intents.getMessagesFromIntent(intent)
+        val number = if (msgs == null){
+            getMMSPhoneNumber(intent)
+        } else {
+            msgs[0]?.displayOriginatingAddress
+        }
         if (contactAllowed(number)) {
             if (!FlashAlert.isRunning)
                 FlashAlert.isRunning = mCameraImpl.toggleStroboscope()
