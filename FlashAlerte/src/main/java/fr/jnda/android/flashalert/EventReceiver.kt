@@ -4,6 +4,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -30,6 +31,11 @@ class EventReceiver : BroadcastReceiver() {
         sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context)
         mCameraImpl = CameraImpl.newInstance(context)
         mContext = context
+        val hasFlash = context.packageManager
+                .hasSystemFeature(PackageManager.FEATURE_CAMERA_FLASH)
+
+        if (!hasFlash)
+            return
 
         val onScreeOn = sharedPreferences.getBoolean("event_screenon",false)
         val isScreenOn = isScreenOn(mContext)

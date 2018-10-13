@@ -52,12 +52,12 @@ class MainActivity : AppCompatActivity(){
         supportActionBar?.apply {
             setDisplayHomeAsUpEnabled(false)
             val title = "<font color=\"#000000\">" + getString(R.string.app_name) + "</font>"
-             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-               this.title = Html.fromHtml(title, Html.FROM_HTML_MODE_COMPACT)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                this.title = Html.fromHtml(title, Html.FROM_HTML_MODE_COMPACT)
             } else {
-                 @Suppress("DEPRECATION")
-                 this.title = Html.fromHtml(title)
-             }
+                @Suppress("DEPRECATION")
+                this.title = Html.fromHtml(title)
+            }
         }
     }
 }
