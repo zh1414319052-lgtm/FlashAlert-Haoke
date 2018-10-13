@@ -1,7 +1,9 @@
 package fr.jnda.android.flashalert
 
 import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
+import android.text.Html
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import fr.jnda.android.flashalert.ui.SettingsPreferenceFragment
@@ -47,6 +49,15 @@ class MainActivity : AppCompatActivity(){
      * Set up the [android.app.ActionBar], if the API is available.
      */
     private fun setupActionBar() {
-        supportActionBar?.setDisplayHomeAsUpEnabled(false)
+        supportActionBar?.apply {
+            setDisplayHomeAsUpEnabled(false)
+            val title = "<font color=\"#000000\">" + getString(R.string.app_name) + "</font>"
+             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+               this.title = Html.fromHtml(title, Html.FROM_HTML_MODE_COMPACT)
+            } else {
+                 @Suppress("DEPRECATION")
+                 this.title = Html.fromHtml(title)
+             }
+        }
     }
 }
