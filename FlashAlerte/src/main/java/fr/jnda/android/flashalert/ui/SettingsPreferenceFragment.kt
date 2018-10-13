@@ -7,11 +7,9 @@ import android.content.SharedPreferences
 import android.content.pm.PackageManager
 import android.os.Bundle
 import android.preference.PreferenceManager
-import android.util.Log
 import fr.jnda.android.flashalert.R
 import fr.jnda.android.flashalert.impl.IPermissionCallBack
 import fr.jnda.android.flashalert.tools.PermissionHelper
-import fr.jnda.android.flashalert.tools.TAG
 
 
 /**
@@ -48,7 +46,7 @@ class SettingsPreferenceFragment : androidx.preference.PreferenceFragmentCompat(
                         switch.isChecked = false
                     }
                 }
-                "settings_contacts" -> {
+                "android.permission.READ_CONTACTS" -> {
                     if (grantResults[i] != PackageManager.PERMISSION_GRANTED){
                         val switch = findPreference("settings_contacts") as androidx.preference.SwitchPreference
                         switch.isChecked = false
@@ -64,9 +62,7 @@ class SettingsPreferenceFragment : androidx.preference.PreferenceFragmentCompat(
     override fun onSharedPreferenceChanged(p0: SharedPreferences?, p1: String?) {
 
         if (p0 != null && p1 != null ) {
-            if (p1.equals("settings_number",false) || p1.equals("event_screenon",false)){
-                Log.d(TAG,"No action")
-            } else if (p0.getBoolean(p1, false)){
+            if (p0.getBoolean(p1, false)){
                 when (p1) {
                     "event_call" -> {
                         if (!permissionHelper.callHasPermission())
@@ -121,10 +117,12 @@ class SettingsPreferenceFragment : androidx.preference.PreferenceFragmentCompat(
     }
 
     private fun disableOther(str: String){
-        arrayKeys.filter { it != str }.forEach {
-            val switch = findPreference(it) as androidx.preference.SwitchPreference
-            switch.isChecked = false
+        if( arrayKeys.contains(str) ){
 
+            arrayKeys.filter { it != str }.forEach {
+                val switch = findPreference(it) as androidx.preference.SwitchPreference
+                switch.isChecked = false
+            }
         }
     }
 }

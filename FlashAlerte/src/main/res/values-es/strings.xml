@@ -13,6 +13,5 @@
     <string name="alert_message">Para acceder al flash de la cámara, es necesario otorgar permiso de CAMERA. Si no se concede, la aplicación no funcionará.</string>
     <string name="alert_positivebtn">Preguntar</string>
     <string name="error">Error</string>
-    <string name="alert_no_flash">Su dispositivo no parece tener un flash. La aplicación no funcionará
-</string>
+    <string name="alert_no_flash">Su dispositivo no parece tener un flash. La aplicación no funcionará</string>
 </resources>
