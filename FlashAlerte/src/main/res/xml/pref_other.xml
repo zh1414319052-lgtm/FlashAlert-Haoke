@@ -8,6 +8,9 @@
             android:key="event_screenon"
             android:title="@string/event_screen"/>
 
+        <SwitchPreference
+            android:key="event_dnd"
+            android:title="@string/event_dnd"/>
     </PreferenceCategory>
 
 </PreferenceScreen>

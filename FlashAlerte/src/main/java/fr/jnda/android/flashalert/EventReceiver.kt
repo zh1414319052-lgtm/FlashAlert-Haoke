@@ -10,6 +10,7 @@ import android.os.Bundle
 import android.os.PowerManager
 import android.preference.PreferenceManager
 import android.provider.ContactsContract.PhoneLookup
+import android.provider.Settings
 import android.provider.Telephony
 import android.telephony.TelephonyManager
 import android.util.Log
@@ -42,6 +43,14 @@ class EventReceiver : BroadcastReceiver() {
         if (onScreeOn && isScreenOn && !FlashAlert.isRunning)
             return
 
+        val dnd = Settings.Global.getInt(context.contentResolver, "zen_mode")
+        // 0 - If DnD is off.
+        // 1 - If DnD is on -RenderScript.Priority Only
+        // 2 - If DnD is on - Total Silence
+        // 3 - If DnD is on - Alarms Only
+        if (dnd > 0 && !sharedPreferences.getBoolean("event_dnd", false)){
+            return
+        }
         when(intent.action){
             "android.provider.Telephony.SMS_RECEIVED",
             "android.provider.Telephony.WAP_PUSH_RECEIVED" -> {
