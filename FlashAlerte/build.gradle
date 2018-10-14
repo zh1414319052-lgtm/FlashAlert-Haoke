@@ -4,10 +4,14 @@ apply plugin: 'kotlin-android'
 
 apply plugin: 'kotlin-android-extensions'
 
-apply plugin: 'com.google.gms.google-services'
+//apply plugin: 'com.google.gms.google-services'
 
 apply plugin: 'io.fabric'
 
+if (!getGradle().getStartParameter().getTaskRequests()
+        .toString().contains("play")){
+    apply plugin: 'com.google.gms.google-services'
+}
 def vCode = (int)(((new Date().getTime()/1000) - 1538344800) / 10)
 
 android {
