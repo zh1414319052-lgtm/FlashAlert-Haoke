@@ -16,7 +16,7 @@ cache:
 build:
   stage: build
   script:
-    - ./gradlew assembleDebug
+    - ./gradlew assembleFdroidRelease
   artifacts:
     paths:
     - app/build/outputs/

@@ -17,13 +17,23 @@ android {
         minSdkVersion 19
         targetSdkVersion 28
         versionCode vCode
-        versionName "1.4"
+        versionName "1.5"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
     buildTypes {
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+        }
+    }
+
+    flavorDimensions "version"
+    productFlavors {
+        play {
+            dimension "version"
+        }
+        fdroid {
+            dimension "version"
         }
     }
 }
@@ -35,7 +45,7 @@ dependencies {
     implementation 'androidx.legacy:legacy-support-v4:1.0.0'
     implementation 'androidx.vectordrawable:vectordrawable:1.0.0'
     implementation "androidx.preference:preference:1.0.0"
-    implementation 'com.google.firebase:firebase-core:16.0.4'
+    playImplementation 'com.google.firebase:firebase-core:16.0.4'
 
     implementation('com.crashlytics.sdk.android:crashlytics:2.9.5@aar') {
         transitive = true
