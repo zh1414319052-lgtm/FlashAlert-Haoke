@@ -48,7 +48,7 @@ class EventReceiver : BroadcastReceiver() {
         // 1 - If DnD is on -RenderScript.Priority Only
         // 2 - If DnD is on - Total Silence
         // 3 - If DnD is on - Alarms Only
-        if (dnd > 0 && !sharedPreferences.getBoolean("event_dnd", false)){
+        if (dnd > 0 && !sharedPreferences.getBoolean("event_dnd", false) && !FlashAlert.isRunning){
             return
         }
         when(intent.action){
