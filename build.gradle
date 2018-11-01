@@ -11,10 +11,8 @@ buildscript {
     dependencies {
         classpath 'com.android.tools.build:gradle:3.4.0-alpha02'
         classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlin_version"
-        if(getGradle().getStartParameter().getTaskRequests().toString().contains("play")) {
-            classpath 'com.google.gms:google-services:4.1.0'
-            classpath 'io.fabric.tools:gradle:1.26.1'
-        }
+        classpath 'com.google.gms:google-services:4.1.0'
+        classpath 'io.fabric.tools:gradle:1.26.1'
     }
 }
 
