@@ -14,4 +14,5 @@
     <string name="alert_positivebtn">Perguntar</string>
     <string name="error">Erro</string>
     <string name="alert_no_flash">Seu dispositivo não parece ter flash. O aplicativo não funcionará.</string>
+    <string name="event_dnd">Bypass não perturbe</string>
 </resources>

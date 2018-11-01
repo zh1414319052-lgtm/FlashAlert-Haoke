@@ -36,7 +36,7 @@ class MainActivityTest {
                     "android.permission.READ_CALL_LOG",
                     "android.permission.RECEIVE_MMS",
                     "android.permission.CAMERA",
-                    "android.permission.READ_PHONE_STATE")
+                    "android.permission.READ_PHONE_STATE")!!
 
     @Test
     fun mainActivityTest() {

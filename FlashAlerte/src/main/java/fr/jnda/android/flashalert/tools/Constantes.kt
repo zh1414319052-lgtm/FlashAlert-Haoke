@@ -14,4 +14,3 @@ import android.os.Build
 
 fun isMarshmallowPlus() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.M
 fun isNougatPlus() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.N
-const val TAG:String = "FlashAlert"
