@@ -4,13 +4,11 @@ apply plugin: 'kotlin-android'
 
 apply plugin: 'kotlin-android-extensions'
 
-//apply plugin: 'com.google.gms.google-services'
-
-apply plugin: 'io.fabric'
 
 if (getGradle().getStartParameter().getTaskRequests()
         .toString().contains("play")){
     apply plugin: 'com.google.gms.google-services'
+    apply plugin: 'io.fabric'
 }
 def vCode = (int)(((new Date().getTime()/1000) - 1538344800) / 10)
 
@@ -21,7 +19,7 @@ android {
         minSdkVersion 19
         targetSdkVersion 28
         versionCode vCode
-        versionName "1.6"
+        versionName "1.7"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
     buildTypes {
@@ -40,6 +38,8 @@ android {
             dimension "version"
         }
     }
+
+
 }
 
 dependencies {
@@ -50,12 +50,11 @@ dependencies {
     implementation 'androidx.vectordrawable:vectordrawable:1.0.0'
     implementation "androidx.preference:preference:1.0.0"
     playImplementation 'com.google.firebase:firebase-core:16.0.4'
-
-    implementation('com.crashlytics.sdk.android:crashlytics:2.9.5@aar') {
+    playImplementation('com.crashlytics.sdk.android:crashlytics:2.9.5@aar') {
         transitive = true
     }
     testImplementation 'junit:junit:4.12'
-    androidTestImplementation 'androidx.test:runner:1.1.0-beta01'
-    androidTestImplementation 'androidx.test.espresso:espresso-core:3.1.0-beta01'
-    androidTestImplementation 'androidx.test:rules:1.1.0-beta01'
+    androidTestImplementation 'androidx.test:runner:1.1.0'
+    androidTestImplementation 'androidx.test.espresso:espresso-core:3.1.0'
+    androidTestImplementation 'androidx.test:rules:1.1.0'
 }

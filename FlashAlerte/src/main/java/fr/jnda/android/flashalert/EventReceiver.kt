@@ -18,13 +18,17 @@ import fr.jnda.android.flashalert.impl.CameraImpl
 import java.util.*
 
 
+
+
 class EventReceiver : BroadcastReceiver() {
 
     lateinit var mCameraImpl: CameraImpl
     private lateinit var sharedPreferences: SharedPreferences
     private lateinit var mContext: Context
-    private val ACTION_MMS_RECEIVED = "android.provider.Telephony.WAP_PUSH_RECEIVED"
-    private val MMS_DATA_TYPE = "application/vnd.wap.mms-message"
+    private val actionMMSReceived = "android.provider.Telephony.WAP_PUSH_RECEIVED"
+    private val mmsDataType = "application/vnd.wap.mms-message"
+    private val zenMode = "zen_modes"
+    private val zenModeOff = 0
 
     override fun onReceive(context: Context, intent: Intent) {
 
@@ -43,7 +47,7 @@ class EventReceiver : BroadcastReceiver() {
         if (onScreeOn && isScreenOn && !FlashAlert.isRunning)
             return
 
-        val dnd = Settings.Global.getInt(context.contentResolver, "zen_mode")
+        val dnd = getDNDMode(context)
         // 0 - If DnD is off.
         // 1 - If DnD is on -RenderScript.Priority Only
         // 2 - If DnD is on - Total Silence
@@ -72,7 +76,7 @@ class EventReceiver : BroadcastReceiver() {
         val action = intent?.action
         val type = intent?.type
 
-        if(action.equals(ACTION_MMS_RECEIVED) && type.equals(MMS_DATA_TYPE)) {
+        if(action.equals(actionMMSReceived) && type.equals(mmsDataType)) {
 
             val bundle: Bundle? = intent?.extras
             if (bundle != null) {
@@ -173,6 +177,15 @@ class EventReceiver : BroadcastReceiver() {
         } else {
             @Suppress("DEPRECATION")
             pm.isScreenOn
+        }
+    }
+
+    private fun getDNDMode(context: Context): Int{
+        val resolver = context.contentResolver
+        return try {
+            Settings.Global.getInt(resolver, zenMode)
+        } catch (e: Settings.SettingNotFoundException) {
+            zenModeOff
         }
     }
 }
