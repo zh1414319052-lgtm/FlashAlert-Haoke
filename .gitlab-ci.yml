@@ -19,5 +19,4 @@ build:
     - ./gradlew assembleFdroidRelease
   artifacts:
     paths:
-    - app/build/outputs/
-
+    - FlashAlerte/build/outputs/apk/fdroid/release
