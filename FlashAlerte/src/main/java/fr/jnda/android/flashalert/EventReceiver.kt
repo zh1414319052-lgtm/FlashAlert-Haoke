@@ -27,7 +27,7 @@ class EventReceiver : BroadcastReceiver() {
     private lateinit var mContext: Context
     private val actionMMSReceived = "android.provider.Telephony.WAP_PUSH_RECEIVED"
     private val mmsDataType = "application/vnd.wap.mms-message"
-    private val zenMode = "zen_modes"
+    private val zenMode = "zen_mode"
     private val zenModeOff = 0
 
     override fun onReceive(context: Context, intent: Intent) {
