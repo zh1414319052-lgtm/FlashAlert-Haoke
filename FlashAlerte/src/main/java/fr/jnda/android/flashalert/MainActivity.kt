@@ -1,12 +1,18 @@
 package fr.jnda.android.flashalert
 
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
 import android.text.Html
+import android.view.Menu
+import android.view.MenuItem
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import fr.jnda.android.flashalert.ui.Informations
 import fr.jnda.android.flashalert.ui.SettingsPreferenceFragment
+
+
 
 class MainActivity : AppCompatActivity(){
 
@@ -33,6 +39,24 @@ class MainActivity : AppCompatActivity(){
                 supportFragmentManager.beginTransaction().add(android.R.id.content, SettingsPreferenceFragment()).commit()
             }
         }
+    }
+
+    override fun onCreateOptionsMenu(menu: Menu?): Boolean {
+        menuInflater.inflate(R.menu.main, menu)
+        return true
+    }
+
+    override fun onOptionsItemSelected(item: MenuItem?): Boolean {
+        item?.run {
+            when(this.itemId){
+                R.id.action_info -> {
+                    startActivity( Intent(this@MainActivity,Informations::class.java))
+                }
+                else -> {
+                }
+            }
+        }
+        return super.onOptionsItemSelected(item)
     }
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {

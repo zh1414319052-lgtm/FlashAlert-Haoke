@@ -15,4 +15,9 @@
     <string name="alert_positivebtn">Demander</string>
     <string name="error">Erreur</string>
     <string name="alert_no_flash">Votre terminal semble ne pas avoir de flash.L\'application ne pourra pas fonctionner.</string>
+    <string name="toolbar_info">A propos</string>
+    <string name="info_version" translatable="false">Version Application : %s</string>
+    <string name="info_version_code" translatable="false">Version Code : %s</string>
+    <string name="info_sources" translatable="false">Source Code : %s</string>
+    <string name="info_premissions" translatable="false">Permissions info : %s</string>
 </resources>
