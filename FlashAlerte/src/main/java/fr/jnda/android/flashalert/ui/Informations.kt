@@ -5,6 +5,7 @@ import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
 import android.text.Html
+import android.view.MenuItem
 import androidx.appcompat.app.AppCompatActivity
 import fr.jnda.android.flashalert.R
 import kotlinx.android.synthetic.main.activity_informations.*
@@ -22,26 +23,30 @@ class Informations : AppCompatActivity() {
         } catch (e: PackageManager.NameNotFoundException) {
             e.printStackTrace()
         }
+        supportActionBar?.apply {
+            setDisplayHomeAsUpEnabled(true)
+            val title = "<font color=\"#000000\">" + getString(R.string.app_name) + "</font>"
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                this.title = Html.fromHtml(title, Html.FROM_HTML_MODE_COMPACT)
+            } else {
+                @Suppress("DEPRECATION")
+                this.title = Html.fromHtml(title)
+            }
+            setHomeButtonEnabled(true)
+            setDisplayHomeAsUpEnabled(true)
+            setHomeAsUpIndicator(R.drawable.ic_arrow_back_black_24dp)
+        }
 
         txtVersion.text     = String.format(getString(R.string.info_version),pInfo?.versionName?: "99.99.99")
         txtVersionCode.text = String.format(getString(R.string.info_version_code), pInfo?.let { "${it.versionCode}" }?: "00000000")
         txtPermissions.text = String.format(getString(R.string.info_premissions),"http://bit.ly/2E3NkWf")
         txtSources.text     = String.format(getString(R.string.info_sources),"https://gitlab.com/jnda/FlashAlert")
+    }
 
-        val libs = "<pre> Libraries <ul>" +
-                "<li>org.jetbrains.kotlin:kotlin-stdlib-jdk7</li>" +
-                "<li>androidx.appcompat:appcompat</li>" +
-                "<li>androidx.legacy:legacy-support-v4</li>" +
-                "<li>androidx.vectordrawable:vectordrawable</li>" +
-                "<li>androidx.preference:preference</li>" +
-                "<li>androidx.preference:preference</li>" +
-                "<li>com.google.firebase:firebase-core (PlayStore)</li>" +
-                "<li>com.crashlytics.sdk.android:crashlytics (PlayStore)</li>" +
-                "</ul></pre>"
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-            txtLibs.text = Html.fromHtml(libs, Html.FROM_HTML_MODE_LEGACY)
-        } else {
-            txtLibs.text = Html.fromHtml(libs)
+    override fun onOptionsItemSelected(menuItem: MenuItem): Boolean {
+        if (menuItem.itemId == android.R.id.home) {
+           finish()
         }
+        return super.onOptionsItemSelected(menuItem)
     }
 }
