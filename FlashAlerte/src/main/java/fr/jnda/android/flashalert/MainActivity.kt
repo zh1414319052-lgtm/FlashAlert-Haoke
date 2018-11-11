@@ -4,11 +4,13 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
+import android.preference.PreferenceManager
 import android.text.Html
 import android.view.Menu
 import android.view.MenuItem
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.app.AppCompatDelegate
 import fr.jnda.android.flashalert.ui.Informations
 import fr.jnda.android.flashalert.ui.SettingsPreferenceFragment
 
@@ -50,8 +52,11 @@ class MainActivity : AppCompatActivity(){
         item?.run {
             when(this.itemId){
                 R.id.action_info -> {
-                    startActivity( Intent(this@MainActivity,Informations::class.java))
+                    val intent = Intent(this@MainActivity,Informations::class.java)
+                    intent.putExtra("nightmode",PreferenceManager.getDefaultSharedPreferences(this@MainActivity).getBoolean("settings_dayAndNight",false))
+                    startActivity(intent)
                 }
+
                 else -> {
                 }
             }
@@ -75,7 +80,7 @@ class MainActivity : AppCompatActivity(){
     private fun setupActionBar() {
         supportActionBar?.apply {
             setDisplayHomeAsUpEnabled(false)
-            val title = "<font color=\"#000000\">" + getString(R.string.app_name) + "</font>"
+            val title = getString(R.string.app_name)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
                 this.title = Html.fromHtml(title, Html.FROM_HTML_MODE_COMPACT)
             } else {
@@ -83,5 +88,12 @@ class MainActivity : AppCompatActivity(){
                 this.title = Html.fromHtml(title)
             }
         }
+    }
+
+    fun changeNightStyle(bool: Boolean){
+        if (bool)
+            delegate.setLocalNightMode(AppCompatDelegate.MODE_NIGHT_YES)
+        else
+            delegate.setLocalNightMode(AppCompatDelegate.MODE_NIGHT_NO)
     }
 }

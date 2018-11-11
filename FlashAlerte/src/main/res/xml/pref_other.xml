@@ -11,6 +11,10 @@
         <SwitchPreference
             android:key="event_dnd"
             android:title="@string/event_dnd"/>
+
+        <SwitchPreference
+            android:key="settings_dayAndNight"
+            android:title="@string/settings_night" />
     </PreferenceCategory>
 
 </PreferenceScreen>

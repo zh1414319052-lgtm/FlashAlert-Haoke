@@ -7,6 +7,7 @@ import android.os.Bundle
 import android.text.Html
 import android.view.MenuItem
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.app.AppCompatDelegate
 import fr.jnda.android.flashalert.R
 import kotlinx.android.synthetic.main.activity_informations.*
 
@@ -17,6 +18,9 @@ class Informations : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_informations)
+        intent?.extras?.let {
+            changeNightStyle(it.getBoolean("nightmode",false))
+        }
         var pInfo : PackageInfo? = null
         try {
              pInfo = packageManager.getPackageInfo(packageName, 0)
@@ -25,7 +29,7 @@ class Informations : AppCompatActivity() {
         }
         supportActionBar?.apply {
             setDisplayHomeAsUpEnabled(true)
-            val title = "<font color=\"#000000\">" + getString(R.string.app_name) + "</font>"
+            val title =   getString(R.string.app_name)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
                 this.title = Html.fromHtml(title, Html.FROM_HTML_MODE_COMPACT)
             } else {
@@ -48,5 +52,12 @@ class Informations : AppCompatActivity() {
            finish()
         }
         return super.onOptionsItemSelected(menuItem)
+    }
+
+    private fun changeNightStyle(bool: Boolean){
+        if (bool)
+            delegate.setLocalNightMode(AppCompatDelegate.MODE_NIGHT_YES)
+        else
+            delegate.setLocalNightMode(AppCompatDelegate.MODE_NIGHT_NO)
     }
 }

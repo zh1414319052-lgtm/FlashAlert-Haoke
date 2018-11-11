@@ -16,4 +16,5 @@
     <string name="alert_no_flash">Su dispositivo no parece tener un flash. La aplicación no funcionará</string>
     <string name="event_dnd">Bypass no molestar</string>
     <string name="toolbar_info">Info</string>
+    <string name="settings_night">"Usa el modo oscuro "</string>
 </resources>

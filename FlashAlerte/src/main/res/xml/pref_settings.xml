@@ -12,6 +12,8 @@
             android:key="settings_contacts"
             android:title="@string/settings_contacts" />
 
+
+
     </PreferenceCategory>
 
 
