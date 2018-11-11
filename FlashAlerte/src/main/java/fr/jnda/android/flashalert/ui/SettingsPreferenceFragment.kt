@@ -7,6 +7,7 @@ import android.content.SharedPreferences
 import android.content.pm.PackageManager
 import android.os.Bundle
 import android.preference.PreferenceManager
+import fr.jnda.android.flashalert.MainActivity
 import fr.jnda.android.flashalert.R
 import fr.jnda.android.flashalert.impl.IPermissionCallBack
 import fr.jnda.android.flashalert.tools.PermissionHelper
@@ -24,30 +25,31 @@ class SettingsPreferenceFragment : androidx.preference.PreferenceFragmentCompat(
         SharedPreferences.OnSharedPreferenceChangeListener,
         IPermissionCallBack {
 
-    private val arrayKeys = arrayListOf("settings_all","settings_contacts")
+    private val arrayKeys = arrayListOf("settings_all", "settings_contacts")
     private lateinit var permissionHelper: PermissionHelper
     private lateinit var mContext: Context
+    private lateinit var mActivity: MainActivity
 
     override fun onPermissionEvent(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
 
-        for(i in permissions.indices){
-            when(permissions[i]){
+        for (i in permissions.indices) {
+            when (permissions[i]) {
                 "android.permission.RECEIVE_MMS",
                 "android.permission.RECEIVE_SMS" -> {
-                    if (grantResults[i] != PackageManager.PERMISSION_GRANTED){
+                    if (grantResults[i] != PackageManager.PERMISSION_GRANTED) {
                         val switch = findPreference("event_sms") as androidx.preference.SwitchPreference
                         switch.isChecked = false
                     }
                 }
                 "android.permission.READ_PHONE_STATE",
-                "android.permission.READ_CALL_LOG"-> {
-                    if (grantResults[i] != PackageManager.PERMISSION_GRANTED){
+                "android.permission.READ_CALL_LOG" -> {
+                    if (grantResults[i] != PackageManager.PERMISSION_GRANTED) {
                         val switch = findPreference("event_call") as androidx.preference.SwitchPreference
                         switch.isChecked = false
                     }
                 }
                 "android.permission.READ_CONTACTS" -> {
-                    if (grantResults[i] != PackageManager.PERMISSION_GRANTED){
+                    if (grantResults[i] != PackageManager.PERMISSION_GRANTED) {
                         val switch = findPreference("settings_contacts") as androidx.preference.SwitchPreference
                         switch.isChecked = false
                     } else {
@@ -61,26 +63,30 @@ class SettingsPreferenceFragment : androidx.preference.PreferenceFragmentCompat(
     @SuppressLint("InflateParams")
     override fun onSharedPreferenceChanged(p0: SharedPreferences?, p1: String?) {
 
-        if (p0 != null && p1 != null ) {
-            if (p0.getBoolean(p1, false)){
-                when (p1) {
-                    "event_call" -> {
-                        if (!permissionHelper.callHasPermission())
-                            permissionHelper.askPermission(Manifest.permission.READ_PHONE_STATE,Manifest.permission.READ_CALL_LOG)
-                    }
-                    "event_sms" -> {
-                        if (!permissionHelper.smsHasPermission())
-                            permissionHelper.askPermission(Manifest.permission.RECEIVE_SMS, Manifest.permission.RECEIVE_MMS)
-                    }
-                    "settings_contacts" -> {
-                        if (!permissionHelper.contactsHasPermission())
-                            permissionHelper.askPermission(Manifest.permission.READ_CONTACTS)
-                        else
-                            disableOther(p1)
-                    }
-                    else -> disableOther(p1)
+        if (p0 != null && p1 != null) {
+            val checked = p0.getBoolean(p1, false)
+
+            when {
+                p1 == "settings_dayAndNight" -> {
+                    mActivity.changeNightStyle(checked)
                 }
+                p1 == "event_call" && checked -> {
+                    if (!permissionHelper.callHasPermission())
+                        permissionHelper.askPermission(Manifest.permission.READ_PHONE_STATE, Manifest.permission.READ_CALL_LOG)
+                }
+                p1 == "event_sms" && checked -> {
+                    if (!permissionHelper.smsHasPermission())
+                        permissionHelper.askPermission(Manifest.permission.RECEIVE_SMS, Manifest.permission.RECEIVE_MMS)
+                }
+                p1 == "settings_contacts" && checked -> {
+                    if (!permissionHelper.contactsHasPermission())
+                        permissionHelper.askPermission(Manifest.permission.READ_CONTACTS)
+                    else
+                        disableOther(p1)
+                }
+                checked -> disableOther(p1)
             }
+
         }
     }
 
@@ -88,6 +94,7 @@ class SettingsPreferenceFragment : androidx.preference.PreferenceFragmentCompat(
         super.onAttach(context)
         context?.let {
             mContext = context
+            mActivity = context as MainActivity
         }
         PreferenceManager.getDefaultSharedPreferences(mContext).registerOnSharedPreferenceChangeListener(this)
 
@@ -111,13 +118,13 @@ class SettingsPreferenceFragment : androidx.preference.PreferenceFragmentCompat(
         val switchSMS = findPreference("event_sms") as androidx.preference.SwitchPreference
         val switchCall = findPreference("event_call") as androidx.preference.SwitchPreference
         val switchContact = findPreference("settings_contacts") as androidx.preference.SwitchPreference
-        switchSMS.isChecked = (PreferenceManager.getDefaultSharedPreferences(activity).getBoolean("event_sms",false) && permissionHelper.smsHasPermission())
-        switchCall.isChecked = (PreferenceManager.getDefaultSharedPreferences(activity).getBoolean("event_call",false) && permissionHelper.callHasPermission())
-        switchContact.isChecked = (PreferenceManager.getDefaultSharedPreferences(activity).getBoolean("settings_contacts",false) && permissionHelper.contactsHasPermission())
+        switchSMS.isChecked = (PreferenceManager.getDefaultSharedPreferences(activity).getBoolean("event_sms", false) && permissionHelper.smsHasPermission())
+        switchCall.isChecked = (PreferenceManager.getDefaultSharedPreferences(activity).getBoolean("event_call", false) && permissionHelper.callHasPermission())
+        switchContact.isChecked = (PreferenceManager.getDefaultSharedPreferences(activity).getBoolean("settings_contacts", false) && permissionHelper.contactsHasPermission())
     }
 
-    private fun disableOther(str: String){
-        if( arrayKeys.contains(str) ){
+    private fun disableOther(str: String) {
+        if (arrayKeys.contains(str)) {
 
             arrayKeys.filter { it != str }.forEach {
                 val switch = findPreference(it) as androidx.preference.SwitchPreference
