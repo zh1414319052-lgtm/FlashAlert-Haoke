@@ -14,13 +14,12 @@ import fr.jnda.android.flashalert.R
 /**
  * Implementation of App Widget functionality.
  */
+const val ACTION_WIDGET = "fr.jnda.android.flashalert.WIDGET"
 class Widget : AppWidgetProvider() {
 
     override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
 
         for (appWidgetId in appWidgetIds) {
-            val views = RemoteViews(context.packageName, R.layout.widget)
-            views.setOnClickPendingIntent(R.id.test, getPendingIntent(context, 2))
             updateAppWidget(context, appWidgetManager, appWidgetId)
         }
     }
@@ -36,7 +35,7 @@ class Widget : AppWidgetProvider() {
 
     override fun onReceive(context: Context, intent: Intent) {
         super.onReceive(context, intent)
-        if ("fr.jnda.android.flashalert.WIDGET" == intent.action) {
+        if (ACTION_WIDGET == intent.action) {
             val preferenceManager = PreferenceManager.getDefaultSharedPreferences(context)
             Toast.makeText(context, "msg msgasdasd", Toast.LENGTH_SHORT).show()
             preferenceManager.edit {
@@ -47,19 +46,21 @@ class Widget : AppWidgetProvider() {
 
     companion object {
 
-        internal fun getPendingIntent(context: Context, value: Int): PendingIntent {
+        private fun getPendingIntent(context: Context): PendingIntent {
             val intent = Intent(context, Widget::class.java)
-            intent.action = "fr.jnda.android.flashalert.WIDGET"
-            intent.putExtra("KEY", value)
-            return PendingIntent.getBroadcast(context, value, intent, 0)
+            intent.action = ACTION_WIDGET
+            return PendingIntent.getBroadcast(context, 0, intent, 0)
         }
 
         internal fun updateAppWidget(context: Context, appWidgetManager: AppWidgetManager,
                                      appWidgetId: Int) {
 
             val views = RemoteViews(context.packageName, R.layout.widget)
-            views.setOnClickPendingIntent(R.id.imageView, getPendingIntent(context, 432))
-            views.setOnClickPendingIntent(R.id.imageView2,  getPendingIntent(context, 99))
+
+            // Changement de couleur du bouton 2 pour indiquer le status du widget
+
+            views.setOnClickPendingIntent(R.id.imageView, getPendingIntent(context))
+            views.setOnClickPendingIntent(R.id.imageView2,  getPendingIntent(context))
             appWidgetManager.updateAppWidget(appWidgetId, views)
         }
     }
