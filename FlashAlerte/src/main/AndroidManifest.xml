@@ -23,11 +23,11 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="false"
         android:theme="@style/Theme.AppCompat.DayNight">
-        <activity android:name=".ui.Informations"/>
+        <activity android:name=".ui.Informations" />
         <activity
             android:name=".MainActivity"
-            android:theme="@style/PreferenceScreen"
-            android:label="@string/app_name">
+            android:label="@string/app_name"
+            android:theme="@style/PreferenceScreen">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 
@@ -66,6 +66,17 @@
         <meta-data
             android:name="io.fabric.ApiKey"
             android:value="cd6b49e460340020f56fc6a78cfae11cb462527e" />
+
+        <receiver android:name=".ui.Widget">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="fr.jnda.android.flashalert.WIDGET" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_info" />
+        </receiver>
     </application>
 
 </manifest>
