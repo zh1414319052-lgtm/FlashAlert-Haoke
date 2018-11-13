@@ -13,6 +13,7 @@ import android.preference.PreferenceManager
 import android.provider.ContactsContract.PhoneLookup
 import android.provider.Settings
 import android.provider.Telephony
+import android.telephony.SmsMessage
 import android.telephony.TelephonyManager
 import fr.jnda.android.flashalert.impl.CameraImpl
 import java.util.*
@@ -101,11 +102,11 @@ class EventReceiver : BroadcastReceiver() {
 
     private fun doStuffSMS(intent: Intent){
 
-        val msgs = Telephony.Sms.Intents.getMessagesFromIntent(intent)
+        val msgs = getMessage(intent)
         val number = if (msgs == null){
             getMMSPhoneNumber(intent)
         } else {
-            msgs[0]?.displayOriginatingAddress
+            msgs[0].displayOriginatingAddress
         }
         if (contactAllowed(number)) {
             if (!FlashAlert.isRunning)
@@ -186,6 +187,27 @@ class EventReceiver : BroadcastReceiver() {
             Settings.Global.getInt(resolver, zenMode)
         } catch (e: Settings.SettingNotFoundException) {
             zenModeOff
+        }
+    }
+
+    /**
+     * Methode de vérification des messages suite à un bug constaté sur android M
+     * NPE getMessagesFromIntent ligne 1088
+     */
+    private fun getMessage(intent: Intent):Array<SmsMessage>? {
+        if (Build.VERSION.SDK_INT <= Build.VERSION_CODES.N){
+            val messages: Array<Any>?
+            try {
+                messages = intent.getSerializableExtra("pdus") as? Array<Any>?
+            } catch (e: ClassCastException) {
+                return null
+            }
+            return if (messages.isNullOrEmpty()) {
+                null
+            } else
+                Telephony.Sms.Intents.getMessagesFromIntent(intent)
+        } else {
+            return Telephony.Sms.Intents.getMessagesFromIntent(intent)
         }
     }
 }
