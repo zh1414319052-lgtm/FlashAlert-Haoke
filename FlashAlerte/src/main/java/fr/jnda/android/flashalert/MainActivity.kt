@@ -21,8 +21,7 @@ class MainActivity : AppCompatActivity(){
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setupActionBar()
-        val hasFlash = this.packageManager
-                .hasSystemFeature(PackageManager.FEATURE_CAMERA_FLASH)
+        val hasFlash = this.packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA_FLASH)
 
         if (!hasFlash){
             val alert = AlertDialog.Builder(this)
