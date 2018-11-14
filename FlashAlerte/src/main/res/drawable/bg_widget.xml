@@ -1,11 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
+
     <item>
         <shape>
+            <corners android:radius="5dp" />
             <gradient
                 android:angle="90"
-                android:endColor="#68ef6e"
-                android:startColor="#558358"
+                android:endColor="#9a9c9a"
+                android:startColor="#5c5e5d"
                 android:type="linear" />
         </shape>
     </item>
