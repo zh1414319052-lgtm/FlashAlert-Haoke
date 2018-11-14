@@ -21,4 +21,6 @@
     <string name="info_sources" translatable="false">Source Code : %s</string>
     <string name="info_premissions" translatable="false">Permissions info : %s</string>
     <string name="settings_night">Utiliser le mode nuit</string>
+    <string name="content_desc_icon" translatable="false">Icone de l\'application</string>
+    <string name="content_desc_status" translatable="false">Status de l\'application</string>
 </resources>

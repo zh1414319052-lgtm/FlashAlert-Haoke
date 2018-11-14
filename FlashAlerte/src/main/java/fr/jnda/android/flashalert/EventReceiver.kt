@@ -42,6 +42,10 @@ class EventReceiver : BroadcastReceiver() {
         if (!hasFlash)
             return
 
+        val isActive = sharedPreferences.getBoolean("isActivate",true)
+        if (!isActive)
+            return
+
         val onScreeOn = sharedPreferences.getBoolean("event_screenon",false)
         val isScreenOn = isScreenOn(mContext)
 
