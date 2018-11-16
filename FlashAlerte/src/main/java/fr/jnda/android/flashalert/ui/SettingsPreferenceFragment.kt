@@ -3,6 +3,7 @@ package fr.jnda.android.flashalert.ui
 import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Context
+import android.content.Intent
 import android.content.SharedPreferences
 import android.content.pm.PackageManager
 import android.os.Bundle
@@ -30,6 +31,11 @@ class SettingsPreferenceFragment : androidx.preference.PreferenceFragmentCompat(
     private lateinit var mContext: Context
     private lateinit var mActivity: MainActivity
 
+    override fun onResume() {
+        super.onResume()
+        val startSwitch = findPreference("isActivate") as androidx.preference.SwitchPreference
+        startSwitch.isChecked = PreferenceManager.getDefaultSharedPreferences(mContext).getBoolean("isActivate", true)
+    }
     override fun onPermissionEvent(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
 
         for (i in permissions.indices) {
@@ -83,6 +89,12 @@ class SettingsPreferenceFragment : androidx.preference.PreferenceFragmentCompat(
                         permissionHelper.askPermission(Manifest.permission.READ_CONTACTS)
                     else
                         disableOther(p1)
+                }
+                p1 == "isActivate" -> {
+                    val intent = Intent(context, Widget::class.java)
+                    intent.action = ACTION_WIDGET
+                    intent.putExtra("state",checked)
+                    mContext.sendBroadcast(intent)
                 }
                 checked -> disableOther(p1)
             }

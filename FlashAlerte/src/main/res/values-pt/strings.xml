@@ -18,4 +18,5 @@
     <string name="toolbar_info">Info</string>
     <string name="settings_night">"Use o modo escuro "</string>
     <string name="event_actif">Ativos</string>
+    <string name="title_activate">"Ativação do aplicativo "</string>
 </resources>

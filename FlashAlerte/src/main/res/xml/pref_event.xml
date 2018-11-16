@@ -3,11 +3,16 @@
 
 
     <PreferenceCategory
-        android:title="@string/title_event_type">
-
+        android:title="@string/title_activate">
         <SwitchPreference
             android:key="isActivate"
             android:title="@string/event_actif"/>
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:title="@string/title_event_type">
+
+
 
         <SwitchPreference
             android:key="event_call"
