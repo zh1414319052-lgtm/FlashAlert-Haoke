@@ -7,4 +7,7 @@
     <color name="colorPrimaryNight">#000000</color>
     <color name="colorPrimaryDarkNight">#000000</color>
     <color name="colorAccentNight">#aecaf2</color>
+
+    <color name="widget_text_on">#19fc00</color>
+    <color name="widget_text_off">#f90101</color>
 </resources>

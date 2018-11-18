@@ -6,10 +6,13 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.os.Build
 import android.preference.PreferenceManager
 import android.widget.RemoteViews
 import androidx.core.content.edit
 import fr.jnda.android.flashalert.R
+
+
 
 /**
  * Implementation of App Widget functionality.
@@ -47,10 +50,12 @@ class Widget : AppWidgetProvider() {
             val isEnabled = PreferenceManager.getDefaultSharedPreferences(context).getBoolean("isActivate",true)
 
             if (isEnabled) {
-                views.setTextViewText(R.id.status,"On")
+                views.setTextViewText(R.id.status,"ON")
+                views.setTextColor(R.id.status,getColorWrapper(context,R.color.widget_text_on))
             }
             else {
-                views.setTextViewText(R.id.status,"Off")
+                views.setTextViewText(R.id.status,"OFF")
+                views.setTextColor(R.id.status,getColorWrapper(context,R.color.widget_text_off))
             }
             views.setOnClickPendingIntent(R.id.imageView, getPendingIntent(context))
             val widgetManager = AppWidgetManager.getInstance(context)
@@ -59,6 +64,17 @@ class Widget : AppWidgetProvider() {
     }
 
     companion object {
+
+
+        internal fun getColorWrapper(context: Context, id: Int): Int {
+            return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                context.getColor(id)
+            } else {
+                @Suppress("DEPRECATION")
+                context.resources.getColor(id)
+            }
+        }
+
 
         internal fun getPendingIntent(context: Context): PendingIntent {
             val intent = Intent(context, Widget::class.java)
@@ -74,13 +90,17 @@ class Widget : AppWidgetProvider() {
             val isEnabled = PreferenceManager.getDefaultSharedPreferences(context).getBoolean("isActivate",true)
 
             if (isEnabled) {
-                views.setTextViewText(R.id.status,"On")
+                views.setTextViewText(R.id.status,"ON")
+                views.setTextColor(R.id.status,getColorWrapper(context,R.color.widget_text_on))
             }
             else {
-                views.setTextViewText(R.id.status,"Off")
+                views.setTextViewText(R.id.status,"OFF")
+                views.setTextColor(R.id.status,getColorWrapper(context,R.color.widget_text_off))
             }
             appWidgetManager.updateAppWidget(appWidgetId, views)
         }
     }
+
+
 }
 
