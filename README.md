@@ -8,13 +8,13 @@ Cette notification est réalisée grace au flash de l'appareil photo, si le devi
 
 # Options
 + Détection sur le type d'évenement :
-    ..+ Sur la réception d'un appel téléphonique
-    ..+ Sur la réception d'un SMS ou MMS
+    ..* Sur la réception d'un appel téléphonique
+    ..* Sur la réception d'un SMS ou MMS
     
    
 + Détéction sur le type de contact: 
-    ..+ Notification pour tous les contacts
-    ..+ Notification sur les contacts du téléphone.
+    ..* Notification pour tous les contacts
+    ..* Notification sur les contacts du téléphone.
     
 + Notification si l'écran est éteint 
 
