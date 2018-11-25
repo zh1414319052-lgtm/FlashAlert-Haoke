@@ -17,7 +17,9 @@ Cette notification est réalisée grace au flash de l'appareil photo, si le devi
   <dd>Notification sur les contacts du téléphone.</dd>
   
   <dt>Notification si l'écran est éteint</dt>
+  
   <dt>Gestion du mode ne pas déranger ( DND Mode )</dt>
+  
   <dt>Mode nuit </dt>
 </dl>
 
