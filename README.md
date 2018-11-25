@@ -7,20 +7,19 @@ Cette notification est réalisée grace au flash de l'appareil photo, si le devi
 
 
 # Options
-+ Détection sur le type d'évenement :
-    ..* Sur la réception d'un appel téléphonique
-    ..* Sur la réception d'un SMS ou MMS
-    
-   
-+ Détéction sur le type de contact: 
-    ..* Notification pour tous les contacts
-    ..* Notification sur les contacts du téléphone.
-    
-+ Notification si l'écran est éteint 
+<dl>
+  <dt>Détection sur le type d'évenement</dt>
+  <dd>Sur la réception d'un appel téléphonique.</dd>
+  <dd>Sur la réception d'un SMS ou MMS.</dd>
 
-+ Gestion du mode ne pas déranger ( DND Mode )
-
-+ Mode nuit 
+  <dt>Détéction sur le type de contact</dt>
+  <dd>Notification pour tous les contacts.</dd>
+  <dd>Notification sur les contacts du téléphone.</dd>
+  
+  <dt>Notification si l'écran est éteint</dt>
+  <dt>Gestion du mode ne pas déranger ( DND Mode )</dt>
+  <dt>Mode nuit </dt>
+</dl>
 
 # Status de compilation 
 
