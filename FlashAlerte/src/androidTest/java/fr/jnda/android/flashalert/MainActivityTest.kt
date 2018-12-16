@@ -18,10 +18,15 @@ import org.hamcrest.TypeSafeMatcher
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import tools.fastlane.screengrab.locale.LocaleTestRule
+import org.junit.ClassRule
+import org.junit.runners.JUnit4
+import tools.fastlane.screengrab.Screengrab
 
-@LargeTest
-@RunWith(AndroidJUnit4::class)
+
+@RunWith(JUnit4::class)
 class MainActivityTest {
+
 
     @Rule
     @JvmField
@@ -36,12 +41,13 @@ class MainActivityTest {
                     "android.permission.READ_CALL_LOG",
                     "android.permission.RECEIVE_MMS",
                     "android.permission.CAMERA",
-                    "android.permission.READ_PHONE_STATE")!!
+                    "android.permission.READ_PHONE_STATE",
+                    "android.permission.WRITE_EXTERNAL_STORAGE")!!
 
     @Test
     fun mainActivityTest() {
-
-        val linearLayout = onView(
+        Screengrab.screenshot("test")
+       val linearLayout = onView(
                 allOf(childAtPosition(
                         allOf(withId(R.id.recycler_view),
                                 childAtPosition(

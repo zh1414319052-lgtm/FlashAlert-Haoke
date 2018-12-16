@@ -1,0 +1,1 @@
+This application uses the flash of the camera, if it is present on the device, to be notified when receiving an SMS or MMS or during a call.

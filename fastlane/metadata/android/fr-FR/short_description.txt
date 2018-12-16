@@ -1,0 +1,1 @@
+Application permettant de faire flasher le terminal lors d'un SMS ou un appel
