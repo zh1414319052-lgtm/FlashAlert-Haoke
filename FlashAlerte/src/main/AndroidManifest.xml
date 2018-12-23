@@ -63,10 +63,6 @@
             </intent-filter>
         </receiver>
 
-        <meta-data
-            android:name="io.fabric.ApiKey"
-            android:value="cd6b49e460340020f56fc6a78cfae11cb462527e" />
-
         <receiver android:name=".ui.Widget">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
