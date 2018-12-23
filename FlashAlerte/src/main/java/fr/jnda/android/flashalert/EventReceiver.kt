@@ -177,12 +177,7 @@ class EventReceiver : BroadcastReceiver() {
 
     private fun isScreenOn(context: Context): Boolean {
         val pm = context.getSystemService(Context.POWER_SERVICE) as PowerManager
-        return if (android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT_WATCH) {
-            pm.isInteractive
-        } else {
-            @Suppress("DEPRECATION")
-            pm.isScreenOn
-        }
+        return pm.isInteractive
     }
 
     private fun getDNDMode(context: Context): Int{
