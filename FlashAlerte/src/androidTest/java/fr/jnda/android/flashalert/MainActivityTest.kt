@@ -47,7 +47,7 @@ class MainActivityTest {
     @Test
     fun mainActivityTest() {
         Screengrab.screenshot("test")
-       val linearLayout = onView(
+        val linearLayout = onView(
                 allOf(childAtPosition(
                         allOf(withId(R.id.recycler_view),
                                 childAtPosition(
