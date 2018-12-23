@@ -16,4 +16,4 @@ cache:
 build:
   stage: build
   script:
-    - ./gradlew assembleFdroidRelease
+    - ./gradlew assembleRelease
