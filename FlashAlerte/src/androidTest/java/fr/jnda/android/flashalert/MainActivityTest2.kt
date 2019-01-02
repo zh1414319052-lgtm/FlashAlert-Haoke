@@ -5,23 +5,30 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.action.ViewActions.click
+import androidx.test.espresso.action.ViewActions.scrollTo
 import androidx.test.espresso.matcher.ViewMatchers.*
+import androidx.test.filters.LargeTest
 import androidx.test.rule.ActivityTestRule
 import androidx.test.rule.GrantPermissionRule
+import androidx.test.runner.AndroidJUnit4
 import org.hamcrest.Description
 import org.hamcrest.Matcher
 import org.hamcrest.Matchers.`is`
 import org.hamcrest.Matchers.allOf
 import org.hamcrest.TypeSafeMatcher
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.junit.runners.JUnit4
+import tools.fastlane.screengrab.Screengrab
+import tools.fastlane.screengrab.UiAutomatorScreenshotStrategy
+import org.junit.BeforeClass
 
 
-@RunWith(JUnit4::class)
-class MainActivityTest {
 
+@LargeTest
+@RunWith(AndroidJUnit4::class)
+class MainActivityTest2 {
 
     @Rule
     @JvmField
@@ -37,17 +44,32 @@ class MainActivityTest {
                     "android.permission.RECEIVE_MMS",
                     "android.permission.CAMERA",
                     "android.permission.READ_PHONE_STATE",
-                    "android.permission.WRITE_EXTERNAL_STORAGE")!!
+                    "android.permission.CHANGE_CONFIGURATION",
+                    "android.permission.DISABLE_KEYGUARD",
+                    "android.permission.WAKE_LOCK",
+                    "android.permission.WRITE_EXTERNAL_STORAGE",
+                    "android.permission.READ_EXTERNAL_STORAGE")
+
+    companion object {
+
+        @BeforeClass
+        @JvmStatic
+        internal fun beforeAll() {
+            Screengrab.setDefaultScreenshotStrategy(UiAutomatorScreenshotStrategy())
+        }
+    }
 
     @Test
-    fun mainActivityTest() {
+    fun mainActivityTest2() {
+
+
         val linearLayout = onView(
                 allOf(childAtPosition(
                         allOf(withId(R.id.recycler_view),
                                 childAtPosition(
-                                        withClassName(`is`("android.widget.FrameLayout")),
+                                        withId(android.R.id.list_container),
                                         0)),
-                        1),
+                        3),
                         isDisplayed()))
         linearLayout.perform(click())
 
@@ -55,9 +77,9 @@ class MainActivityTest {
                 allOf(childAtPosition(
                         allOf(withId(R.id.recycler_view),
                                 childAtPosition(
-                                        withClassName(`is`("android.widget.FrameLayout")),
+                                        withId(android.R.id.list_container),
                                         0)),
-                        1),
+                        4),
                         isDisplayed()))
         linearLayout2.perform(click())
 
@@ -65,19 +87,20 @@ class MainActivityTest {
                 allOf(childAtPosition(
                         allOf(withId(R.id.recycler_view),
                                 childAtPosition(
-                                        withClassName(`is`("android.widget.FrameLayout")),
+                                        withId(android.R.id.list_container),
                                         0)),
-                        2),
+                        6),
                         isDisplayed()))
         linearLayout3.perform(click())
+
 
         val linearLayout4 = onView(
                 allOf(childAtPosition(
                         allOf(withId(R.id.recycler_view),
                                 childAtPosition(
-                                        withClassName(`is`("android.widget.FrameLayout")),
+                                        withId(android.R.id.list_container),
                                         0)),
-                        2),
+                        7),
                         isDisplayed()))
         linearLayout4.perform(click())
 
@@ -85,62 +108,53 @@ class MainActivityTest {
                 allOf(childAtPosition(
                         allOf(withId(R.id.recycler_view),
                                 childAtPosition(
-                                        withClassName(`is`("android.widget.FrameLayout")),
+                                        withId(android.R.id.list_container),
                                         0)),
-                        4),
+                        6),
                         isDisplayed()))
         linearLayout5.perform(click())
-
+        Screengrab.screenshot("screentheme2")
         val linearLayout6 = onView(
                 allOf(childAtPosition(
                         allOf(withId(R.id.recycler_view),
                                 childAtPosition(
-                                        withClassName(`is`("android.widget.FrameLayout")),
+                                        withId(android.R.id.list_container),
                                         0)),
-                        4),
+                        9),
                         isDisplayed()))
         linearLayout6.perform(click())
+        Screengrab.screenshot("screentheme1")
 
-
-        val linearLayout9 = onView(
+        val linearLayout7 = onView(
                 allOf(childAtPosition(
                         allOf(withId(R.id.recycler_view),
                                 childAtPosition(
-                                        withClassName(`is`("android.widget.FrameLayout")),
+                                        withId(android.R.id.list_container),
                                         0)),
-                        5),
+                        11),
                         isDisplayed()))
-        linearLayout9.perform(click())
+        linearLayout7.perform(click())
 
-        val linearLayout10 = onView(
-                allOf(childAtPosition(
-                        allOf(withId(R.id.recycler_view),
+        val actionMenuItemView = onView(
+                allOf(withId(R.id.action_info),
+                        childAtPosition(
                                 childAtPosition(
-                                        withClassName(`is`("android.widget.FrameLayout")),
-                                        0)),
-                        5),
+                                        withId(R.id.action_bar),
+                                        1),
+                                0),
                         isDisplayed()))
-        linearLayout10.perform(click())
+        actionMenuItemView.perform(click())
+        Screengrab.screenshot("screenapropos")
+        val appCompatImageButton = onView(
+                allOf(childAtPosition(
+                                allOf(withId(R.id.action_bar),
+                                        childAtPosition(
+                                                withId(R.id.action_bar_container),
+                                                0)),
+                                1),
+                        isDisplayed()))
+        appCompatImageButton.perform(click())
 
-        val linearLayout11 = onView(
-                allOf(childAtPosition(
-                        allOf(withId(R.id.recycler_view),
-                                childAtPosition(
-                                        withClassName(`is`("android.widget.FrameLayout")),
-                                        0)),
-                        7),
-                        isDisplayed()))
-        linearLayout11.perform(click())
-
-        val linearLayout12 = onView(
-                allOf(childAtPosition(
-                        allOf(withId(R.id.recycler_view),
-                                childAtPosition(
-                                        withClassName(`is`("android.widget.FrameLayout")),
-                                        0)),
-                        7),
-                        isDisplayed()))
-        linearLayout12.perform(click())
     }
 
     private fun childAtPosition(

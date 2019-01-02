@@ -26,7 +26,7 @@ class PermissionHelper(private val context: Activity){
             ContextCompat.checkSelfPermission(context,Manifest.permission.RECEIVE_MMS) == PackageManager.PERMISSION_GRANTED)
 
     fun callHasPermission() : Boolean {
-        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P){
+        return if (Build.VERSION.SDK_INT > Build.VERSION_CODES.O){
             (ContextCompat.checkSelfPermission(context, Manifest.permission.READ_CALL_LOG) == PackageManager.PERMISSION_GRANTED &&
                     ContextCompat.checkSelfPermission(context, Manifest.permission.READ_PHONE_STATE) == PackageManager.PERMISSION_GRANTED )
 
