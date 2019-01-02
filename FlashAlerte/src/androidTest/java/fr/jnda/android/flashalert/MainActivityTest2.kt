@@ -43,12 +43,7 @@ class MainActivityTest2 {
                     "android.permission.READ_CALL_LOG",
                     "android.permission.RECEIVE_MMS",
                     "android.permission.CAMERA",
-                    "android.permission.READ_PHONE_STATE",
-                    "android.permission.CHANGE_CONFIGURATION",
-                    "android.permission.DISABLE_KEYGUARD",
-                    "android.permission.WAKE_LOCK",
-                    "android.permission.WRITE_EXTERNAL_STORAGE",
-                    "android.permission.READ_EXTERNAL_STORAGE")
+                    "android.permission.READ_PHONE_STATE")
 
     companion object {
 
@@ -113,7 +108,7 @@ class MainActivityTest2 {
                         6),
                         isDisplayed()))
         linearLayout5.perform(click())
-        Screengrab.screenshot("screentheme2")
+       // Screengrab.screenshot("screentheme2")
         val linearLayout6 = onView(
                 allOf(childAtPosition(
                         allOf(withId(R.id.recycler_view),
@@ -123,7 +118,7 @@ class MainActivityTest2 {
                         9),
                         isDisplayed()))
         linearLayout6.perform(click())
-        Screengrab.screenshot("screentheme1")
+        //Screengrab.screenshot("screentheme1")
 
         val linearLayout7 = onView(
                 allOf(childAtPosition(
@@ -144,7 +139,7 @@ class MainActivityTest2 {
                                 0),
                         isDisplayed()))
         actionMenuItemView.perform(click())
-        Screengrab.screenshot("screenapropos")
+       // Screengrab.screenshot("screenapropos")
         val appCompatImageButton = onView(
                 allOf(childAtPosition(
                                 allOf(withId(R.id.action_bar),
