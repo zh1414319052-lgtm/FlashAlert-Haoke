@@ -15,12 +15,9 @@ import org.hamcrest.Description
 import org.hamcrest.Matcher
 import org.hamcrest.Matchers.allOf
 import org.hamcrest.TypeSafeMatcher
-import org.junit.BeforeClass
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import tools.fastlane.screengrab.Screengrab
-import tools.fastlane.screengrab.UiAutomatorScreenshotStrategy
 
 
 @LargeTest
@@ -41,15 +38,6 @@ class MainActivityTest2 {
                     "android.permission.RECEIVE_MMS",
                     "android.permission.CAMERA",
                     "android.permission.READ_PHONE_STATE")!!
-
-    companion object {
-
-        @BeforeClass
-        @JvmStatic
-        internal fun beforeAll() {
-            Screengrab.setDefaultScreenshotStrategy(UiAutomatorScreenshotStrategy())
-        }
-    }
 
     @Test
     fun mainActivityTest2() {
