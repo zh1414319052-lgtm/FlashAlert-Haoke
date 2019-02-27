@@ -1,5 +1,3 @@
-
-
 # FlashAlert
 
 Cette application permet d'avoir une notification visuelle lors de la réception d'un appel ou un message SMS/MMS.
