@@ -1,9 +1,10 @@
-node {
-        def project = 'flashlight-android'
-        def appName = 'FlashLight'
+def android = docker.image('circleci/android')
 
-        stage('Checkout') {
-           git url: 'https://gitlab.com/jnda/FlashAlert.git'
-        }
+node {
+    stage 'build'
+    git 'https://gitlab.com/jnda/FlashAlert.git'
+    android.inside {
+        sh 'gradle assembleRelease'
+    }
 
 }
