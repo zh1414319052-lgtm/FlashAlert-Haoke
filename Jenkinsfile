@@ -1,4 +1,4 @@
-def android = docker.image('circleci/android')
+def android = docker.image('runmymind/docker-android-sdk')
 
 node {
     stage('Initialize'){
