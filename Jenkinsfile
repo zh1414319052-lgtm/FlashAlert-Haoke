@@ -1,4 +1,4 @@
-def android = docker.image('runmymind/docker-android-sdk')
+def android = docker.image('mingc/android-build-box')
 
 node {
     stage('Initialize'){
