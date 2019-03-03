@@ -8,6 +8,7 @@ node {
     stage 'build'
     git 'https://gitlab.com/jnda/FlashAlert.git'
     android.inside {
+        sh 'whoami'
         sh 'gradle assembleRelease'
     }
 
