@@ -6,6 +6,7 @@ import android.os.Build
 import android.os.Bundle
 import android.preference.PreferenceManager
 import android.text.Html
+import android.util.Log
 import android.view.Menu
 import android.view.MenuItem
 import androidx.appcompat.app.AlertDialog
@@ -37,7 +38,7 @@ class MainActivity : AppCompatActivity(){
             alert.create().show()
         } else {
             if (savedInstanceState == null) {
-                supportFragmentManager.beginTransaction().add(android.R.id.content, SettingsPreferenceFragment()).commit()
+                supportFragmentManager.beginTransaction().add(android.R.id.content, SettingsPreferenceFragment()).addToBackStack("SETTINGS").commit()
             }
         }
     }
@@ -63,6 +64,15 @@ class MainActivity : AppCompatActivity(){
         return super.onOptionsItemSelected(item)
     }
 
+    override fun onBackPressed() {
+        if (supportFragmentManager.backStackEntryCount > 1) {
+            supportFragmentManager.popBackStack()
+        } else {
+            super.onBackPressed()
+            finish()
+        }
+    }
+
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         val fragment = supportFragmentManager.findFragmentById(android.R.id.content)
@@ -73,9 +83,6 @@ class MainActivity : AppCompatActivity(){
         }
     }
 
-    /**
-     * Set up the [android.app.ActionBar], if the API is available.
-     */
     private fun setupActionBar() {
         supportActionBar?.apply {
             setDisplayHomeAsUpEnabled(false)

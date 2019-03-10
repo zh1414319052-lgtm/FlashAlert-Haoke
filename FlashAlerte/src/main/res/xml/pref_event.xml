@@ -23,4 +23,9 @@
             android:title="@string/event_sms"/>
     </PreferenceCategory>
 
+        <Preference
+            android:key="event_apps"
+            android:summary="Détécter les notifications"
+            android:title="Notification des applications" >
+        </Preference>
 </PreferenceScreen>
