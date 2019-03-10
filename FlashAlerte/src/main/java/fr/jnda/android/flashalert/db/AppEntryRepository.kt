@@ -43,8 +43,12 @@ class AppEntryRepository(private val mDao: AppSelectorDao) {
         }
     }
 
-    fun clearAll() {
-        AppDatabase.INSTANCE?.clearAllTables()
+    suspend fun clearAll() {
+        GlobalScope.async {
+            AppDatabase.INSTANCE?.clearAllTables()
+            true
+        }.await()
+
     }
 }
 

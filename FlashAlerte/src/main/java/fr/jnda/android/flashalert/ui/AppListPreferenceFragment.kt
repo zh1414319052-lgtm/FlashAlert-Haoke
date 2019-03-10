@@ -30,7 +30,11 @@ class AppListPreferenceFragment : PreferenceFragmentCompat(), Preference.OnPrefe
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
         addPreferencesFromResource(R.xml.prefs_apps)
         screen = preferenceScreen
+        showDialog()
+        reloadAppList()
+    }
 
+    private fun showDialog(){
         fragmentManager?.beginTransaction()?.apply {
             val prev = fragmentManager?.findFragmentByTag("dialog")
             if (prev != null) {
@@ -40,14 +44,15 @@ class AppListPreferenceFragment : PreferenceFragmentCompat(), Preference.OnPrefe
             dialogFragment = WaitDialogFragment()
             dialogFragment.show(this, "dialog")
         }
-
-        reloadAppList()
     }
 
     fun refreshAppList(){
         screen.removeAll()
-        appEntry.clearAll()
-        reloadAppList()
+        showDialog()
+        GlobalScope.launch {
+            appEntry.clearAll()
+            reloadAppList()
+        }
     }
 
     private fun reloadAppList(){

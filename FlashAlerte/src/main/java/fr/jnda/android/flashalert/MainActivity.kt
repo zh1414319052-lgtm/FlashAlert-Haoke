@@ -12,6 +12,7 @@ import android.view.MenuItem
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
+import fr.jnda.android.flashalert.ui.AppListPreferenceFragment
 import fr.jnda.android.flashalert.ui.Informations
 import fr.jnda.android.flashalert.ui.SettingsPreferenceFragment
 
@@ -67,7 +68,10 @@ class MainActivity : AppCompatActivity(){
                     startActivity(intent)
                 }
                 R.id.action_refresh_apps -> {
-                    invalidateOptionsMenu()
+                    val fragment = supportFragmentManager.findFragmentByTag("NOTIFYAPP")
+                    if (fragment != null && fragment is AppListPreferenceFragment) {
+                        fragment.refreshAppList()
+                    }
                 }
                 else -> {
                 }
