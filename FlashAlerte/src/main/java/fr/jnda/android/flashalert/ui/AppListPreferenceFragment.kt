@@ -6,7 +6,6 @@ import android.os.Bundle
 import android.provider.Telephony
 import android.telecom.TelecomManager
 import androidx.core.content.ContextCompat
-import androidx.core.content.ContextCompat.getSystemService
 import androidx.preference.CheckBoxPreference
 import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
@@ -26,12 +25,23 @@ class AppListPreferenceFragment : PreferenceFragmentCompat(), Preference.OnPrefe
     lateinit var appEntry: AppEntryRepository
     lateinit var appList: MutableList<AppItem>
     lateinit var screen: PreferenceScreen
+    lateinit var dialogFragment: WaitDialogFragment
 
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
         addPreferencesFromResource(R.xml.prefs_apps)
         screen = preferenceScreen
-        reloadAppList()
 
+        fragmentManager?.beginTransaction()?.apply {
+            val prev = fragmentManager?.findFragmentByTag("dialog")
+            if (prev != null) {
+                remove(prev)
+            }
+            addToBackStack(null)
+            dialogFragment = WaitDialogFragment()
+            dialogFragment.show(this, "dialog")
+        }
+
+        reloadAppList()
     }
 
     fun refreshAppList(){
@@ -41,6 +51,8 @@ class AppListPreferenceFragment : PreferenceFragmentCompat(), Preference.OnPrefe
     }
 
     private fun reloadAppList(){
+        //val drawable = ChromeFloatingCirclesDrawable.Builder(context).build()
+
         val pm = context?.packageManager
         appList = mutableListOf()
 
@@ -92,10 +104,12 @@ class AppListPreferenceFragment : PreferenceFragmentCompat(), Preference.OnPrefe
                         if (addItem)
                             screen.addPreference(checkBoxPreference)
                     }
+                    dialogFragment.dismiss()
                 }
             }
         }
     }
+
     override fun onPreferenceClick(preference: Preference?): Boolean {
         if (preference != null && preference is CheckBoxPreference){
             appEntry.updateItemFromPackage(preference.key,preference.isChecked)
