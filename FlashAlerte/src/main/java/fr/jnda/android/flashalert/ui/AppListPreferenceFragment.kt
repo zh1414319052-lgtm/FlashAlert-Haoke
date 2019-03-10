@@ -1,46 +1,105 @@
 package fr.jnda.android.flashalert.ui
 
+import android.content.Context.TELECOM_SERVICE
 import android.content.pm.PackageManager
 import android.os.Bundle
-import android.util.Log
+import android.provider.Telephony
+import android.telecom.TelecomManager
+import androidx.core.content.ContextCompat
+import androidx.core.content.ContextCompat.getSystemService
 import androidx.preference.CheckBoxPreference
 import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
+import androidx.preference.PreferenceScreen
 import fr.jnda.android.flashalert.R
+import fr.jnda.android.flashalert.db.AppDatabase
+import fr.jnda.android.flashalert.db.AppEntryRepository
 import fr.jnda.android.flashalert.poko.AppItem
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.GlobalScope
+import kotlinx.coroutines.launch
 
 
-class AppListPreferenceFragment: PreferenceFragmentCompat(), Preference.OnPreferenceClickListener {
+class AppListPreferenceFragment : PreferenceFragmentCompat(), Preference.OnPreferenceClickListener {
 
     lateinit var checkBoxPreference: CheckBoxPreference
+    lateinit var appEntry: AppEntryRepository
+    lateinit var appList: MutableList<AppItem>
+    lateinit var screen: PreferenceScreen
+
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
         addPreferencesFromResource(R.xml.prefs_apps)
-        val screen = preferenceScreen
+        screen = preferenceScreen
+        reloadAppList()
 
-        val pm = context?.packageManager
-        val appList = mutableListOf<AppItem>()
-        pm?.let {
-
-            val packages = pm.getInstalledApplications(PackageManager.GET_META_DATA)
-            packages.filter { pm.getLaunchIntentForPackage(it.packageName) != null }.forEach {
-                appList.add(AppItem(pm.getApplicationLabel(it).toString(),it.packageName,false))
-            }
-
-        }?:Log.d("Apps","Liste empty")
-
-        appList.sortedBy { it.name.toString().toLowerCase() }.forEach {
-            checkBoxPreference = CheckBoxPreference(context)
-            checkBoxPreference.apply {
-                title =it.name
-                key = it.packageId
-                onPreferenceClickListener = this@AppListPreferenceFragment
-            }
-            screen.addPreference(checkBoxPreference)
-        }
     }
 
+    fun refreshAppList(){
+        screen.removeAll()
+        appEntry.clearAll()
+        reloadAppList()
+    }
+
+    private fun reloadAppList(){
+        val pm = context?.packageManager
+        appList = mutableListOf()
+
+        GlobalScope.launch {
+            val selectorDao = AppDatabase.INSTANCE?.appSelector()
+
+            if (selectorDao != null) {
+                appEntry = AppEntryRepository(selectorDao)
+                appList.addAll(appEntry.getAllApps())
+
+                if (appList.size == 0) {
+                    pm?.let {
+
+                        val packages = pm.getInstalledApplications(PackageManager.GET_META_DATA)
+                        lateinit var appItem: AppItem
+                        packages.filter { pm.getLaunchIntentForPackage(it.packageName) != null && it.dataDir.startsWith("/data/user/") }.forEach {
+
+
+                            appItem = AppItem(pm.getApplicationLabel(it).toString(), it.packageName, false)
+                            val defaultSMS =Telephony.Sms.getDefaultSmsPackage(context)
+                            val manger = context?.getSystemService(TELECOM_SERVICE) as TelecomManager?
+                            val dialer = manger?.defaultDialerPackage?:packages
+
+                            if (it.packageName != defaultSMS && it.packageName != dialer ) {
+                                appList.add(appItem)
+                                appEntry.inserAppItem(appItem)
+                            }
+                        }
+                    }
+                }
+
+                GlobalScope.launch(Dispatchers.Main) {
+                    var addItem = true
+                    appList.sortedBy { it.name.toLowerCase() }.forEach {
+                        checkBoxPreference = CheckBoxPreference(context)
+                        checkBoxPreference.apply {
+                            title = it.name
+                            key = it.packageId
+                            isChecked = it.selected
+                            icon = try {
+                                pm?.getApplicationIcon(it.packageId)
+                            } catch( e: PackageManager.NameNotFoundException){
+                                appEntry.deleteAppItem(it)
+                                addItem = false
+                                ContextCompat.getDrawable(context, R.mipmap.ic_default_icon)
+                            }
+                            onPreferenceClickListener = this@AppListPreferenceFragment
+                        }
+                        if (addItem)
+                            screen.addPreference(checkBoxPreference)
+                    }
+                }
+            }
+        }
+    }
     override fun onPreferenceClick(preference: Preference?): Boolean {
-        Log.d("Onclick","Option selectionnée ${preference?.key}")
+        if (preference != null && preference is CheckBoxPreference){
+            appEntry.updateItemFromPackage(preference.key,preference.isChecked)
+        }
         return true
     }
 }

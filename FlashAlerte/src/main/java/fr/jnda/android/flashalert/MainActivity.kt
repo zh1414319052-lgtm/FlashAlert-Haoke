@@ -48,6 +48,16 @@ class MainActivity : AppCompatActivity(){
         return true
     }
 
+    override fun onPrepareOptionsMenu(menu: Menu?): Boolean {
+        val fragment = supportFragmentManager.findFragmentByTag("NOTIFYAPP")
+        val refresh = fragment != null && fragment.isVisible
+        val item = menu?.findItem(R.id.action_refresh_apps)
+        item?.apply {
+            isVisible = refresh
+        }
+        return super.onPrepareOptionsMenu(menu)
+    }
+
     override fun onOptionsItemSelected(item: MenuItem?): Boolean {
         item?.run {
             when(this.itemId){
@@ -56,7 +66,9 @@ class MainActivity : AppCompatActivity(){
                     intent.putExtra("nightmode",PreferenceManager.getDefaultSharedPreferences(this@MainActivity).getBoolean("settings_dayAndNight",false))
                     startActivity(intent)
                 }
-
+                R.id.action_refresh_apps -> {
+                    invalidateOptionsMenu()
+                }
                 else -> {
                 }
             }
@@ -65,6 +77,7 @@ class MainActivity : AppCompatActivity(){
     }
 
     override fun onBackPressed() {
+        invalidateOptionsMenu()
         if (supportFragmentManager.backStackEntryCount > 1) {
             supportFragmentManager.popBackStack()
         } else {

@@ -24,4 +24,5 @@
     <string name="content_desc_icon" translatable="false">Icone de l\'application</string>
     <string name="event_actif">Actif</string>
     <string name="title_activate">Activation de l\'application</string>
+    <string name="refresh_apps" translatable="false">Refresh</string>
 </resources>

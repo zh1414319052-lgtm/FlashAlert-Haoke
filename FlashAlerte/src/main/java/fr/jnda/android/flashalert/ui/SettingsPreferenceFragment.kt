@@ -7,9 +7,10 @@ import android.content.Intent
 import android.content.SharedPreferences
 import android.content.pm.PackageManager
 import android.os.Bundle
-import android.preference.Preference
 import android.preference.PreferenceManager
 import android.util.Log
+import androidx.preference.Preference
+import androidx.preference.PreferenceScreen
 import fr.jnda.android.flashalert.MainActivity
 import fr.jnda.android.flashalert.R
 import fr.jnda.android.flashalert.impl.IPermissionCallBack
@@ -104,12 +105,11 @@ class SettingsPreferenceFragment : androidx.preference.PreferenceFragmentCompat(
         }
     }
 
-    override fun onAttach(context: Context?) {
+    override fun onAttach(context: Context) {
         super.onAttach(context)
-        context?.let {
-            mContext = context
-            mActivity = context as MainActivity
-        }
+        mContext = context
+        mActivity = context as MainActivity
+
         PreferenceManager.getDefaultSharedPreferences(mContext).registerOnSharedPreferenceChangeListener(this)
 
     }
@@ -136,11 +136,11 @@ class SettingsPreferenceFragment : androidx.preference.PreferenceFragmentCompat(
         switchCall.isChecked = (PreferenceManager.getDefaultSharedPreferences(activity).getBoolean("event_call", false) && permissionHelper.callHasPermission())
         switchContact.isChecked = (PreferenceManager.getDefaultSharedPreferences(activity).getBoolean("settings_contacts", false) && permissionHelper.contactsHasPermission())
 
-        val nottifyapps = findPreference("event_apps")
+        val nottifyapps = findPreference<Preference>("event_apps")
         nottifyapps.setOnPreferenceClickListener{
-            Log.d("OnClick","Cliclerd ${it.title}")
-            mActivity.supportFragmentManager.beginTransaction().replace(android.R.id.content, AppListPreferenceFragment()).addToBackStack("NOTIFYAPP").commit()
-             true
+            mActivity.invalidateOptionsMenu()
+            mActivity.supportFragmentManager.beginTransaction().replace(android.R.id.content, AppListPreferenceFragment(),"NOTIFYAPP").addToBackStack("NOTIFYAPP").commit()
+            true
         }
     }
 
