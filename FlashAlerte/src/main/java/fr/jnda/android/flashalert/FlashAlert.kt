@@ -4,7 +4,6 @@ import android.app.Application
 import android.preference.PreferenceManager
 import androidx.appcompat.app.AppCompatDelegate
 import fr.jnda.android.flashalert.db.AppDatabase
-import fr.jnda.android.flashalert.db.AppSelectorDao
 
 
 /**

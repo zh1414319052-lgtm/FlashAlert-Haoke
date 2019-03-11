@@ -17,7 +17,6 @@ import fr.jnda.android.flashalert.ui.Informations
 import fr.jnda.android.flashalert.ui.SettingsPreferenceFragment
 
 
-
 class MainActivity : AppCompatActivity(){
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -118,5 +117,10 @@ class MainActivity : AppCompatActivity(){
             delegate.setLocalNightMode(AppCompatDelegate.MODE_NIGHT_YES)
         else
             delegate.setLocalNightMode(AppCompatDelegate.MODE_NIGHT_NO)
+    }
+
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        Log.d("JNDA","=> $requestCode -- $resultCode -- $data")
     }
 }

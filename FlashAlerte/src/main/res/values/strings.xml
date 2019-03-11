@@ -25,5 +25,7 @@
     <string name="event_actif">Actif</string>
     <string name="title_activate">Activation de l\'application</string>
     <string name="refresh_apps" translatable="false">Refresh</string>
-    <string name="load_in_progress">Chargement en cours</string>
+    <string name="load_in_progress" translatable="false">Chargement en cours</string>
+    <string name="notification_listener_permission" translatable="false">Demande d\'accès</string>
+    <string name="notification_listener_permission_explanation" translatable="false">Pour utiliser cette fonctionnalité, vous accorder l\'accès aux notifications. Veuillez activer l\'application dans l\'écran suivant</string>
 </resources>

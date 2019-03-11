@@ -21,11 +21,11 @@ import kotlinx.coroutines.launch
 
 class AppListPreferenceFragment : PreferenceFragmentCompat(), Preference.OnPreferenceClickListener {
 
-    lateinit var checkBoxPreference: CheckBoxPreference
-    lateinit var appEntry: AppEntryRepository
-    lateinit var appList: MutableList<AppItem>
-    lateinit var screen: PreferenceScreen
-    lateinit var dialogFragment: WaitDialogFragment
+    private lateinit var checkBoxPreference: CheckBoxPreference
+    private lateinit var appEntry: AppEntryRepository
+    private lateinit var appList: MutableList<AppItem>
+    private lateinit var screen: PreferenceScreen
+    private lateinit var dialogFragment: WaitDialogFragment
 
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
         addPreferencesFromResource(R.xml.prefs_apps)

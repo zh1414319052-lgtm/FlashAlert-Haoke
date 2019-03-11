@@ -2,15 +2,17 @@ package fr.jnda.android.flashalert.ui
 
 import android.Manifest
 import android.annotation.SuppressLint
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
 import android.content.pm.PackageManager
 import android.os.Bundle
 import android.preference.PreferenceManager
+import android.provider.Settings
+import android.text.TextUtils
 import android.util.Log
 import androidx.preference.Preference
-import androidx.preference.PreferenceScreen
 import fr.jnda.android.flashalert.MainActivity
 import fr.jnda.android.flashalert.R
 import fr.jnda.android.flashalert.impl.IPermissionCallBack
@@ -34,6 +36,7 @@ class SettingsPreferenceFragment : androidx.preference.PreferenceFragmentCompat(
     private lateinit var mContext: Context
     private lateinit var mActivity: MainActivity
 
+
     override fun onResume() {
         super.onResume()
         val startSwitch = findPreference("isActivate") as androidx.preference.SwitchPreference
@@ -42,6 +45,7 @@ class SettingsPreferenceFragment : androidx.preference.PreferenceFragmentCompat(
     override fun onPermissionEvent(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
 
         for (i in permissions.indices) {
+            Log.d("JNDA","Permissions " + permissions[i])
             when (permissions[i]) {
                 "android.permission.RECEIVE_MMS",
                 "android.permission.RECEIVE_SMS" -> {
@@ -64,6 +68,9 @@ class SettingsPreferenceFragment : androidx.preference.PreferenceFragmentCompat(
                     } else {
                         disableOther("settings_contacts")
                     }
+                }
+                "android.permission.BIND_NOTIFICATION_LISTENER_SERVICE" -> {
+Log.d("JNDA","Notification")
                 }
             }
         }
@@ -136,10 +143,22 @@ class SettingsPreferenceFragment : androidx.preference.PreferenceFragmentCompat(
         switchCall.isChecked = (PreferenceManager.getDefaultSharedPreferences(activity).getBoolean("event_call", false) && permissionHelper.callHasPermission())
         switchContact.isChecked = (PreferenceManager.getDefaultSharedPreferences(activity).getBoolean("settings_contacts", false) && permissionHelper.contactsHasPermission())
 
-        val nottifyapps = findPreference<Preference>("event_apps")
-        nottifyapps.setOnPreferenceClickListener{
-            mActivity.invalidateOptionsMenu()
-            mActivity.supportFragmentManager.beginTransaction().replace(android.R.id.content, AppListPreferenceFragment(),"NOTIFYAPP").addToBackStack("NOTIFYAPP").commit()
+        val notifyapps = findPreference<Preference>("event_apps")
+
+        val granted = permissionHelper.canReadNotifications()
+
+        if(granted)
+            notifyapps.summary = "Application à notifier"
+        else
+            notifyapps.summary ="Permission a demander"
+
+        notifyapps.setOnPreferenceClickListener{
+            if (granted) {
+                mActivity.invalidateOptionsMenu()
+                mActivity.supportFragmentManager.beginTransaction().replace(android.R.id.content, AppListPreferenceFragment(), "NOTIFYAPP").addToBackStack("NOTIFYAPP").commit()
+            } else {
+                permissionHelper.buildNotificationServiceAlertDialog().show()
+            }
             true
         }
     }
