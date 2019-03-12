@@ -6,7 +6,6 @@ import android.os.Build
 import android.os.Bundle
 import android.preference.PreferenceManager
 import android.text.Html
-import android.util.Log
 import android.view.Menu
 import android.view.MenuItem
 import androidx.appcompat.app.AlertDialog
@@ -121,6 +120,13 @@ class MainActivity : AppCompatActivity(){
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
-        Log.d("JNDA","=> $requestCode -- $resultCode -- $data")
+        if(requestCode == 6719){
+            val fragment = supportFragmentManager.findFragmentById(android.R.id.content)
+            fragment?.takeIf {
+                it is SettingsPreferenceFragment
+            }?.let {
+                (it as SettingsPreferenceFragment).onPermissionEvent(requestCode, arrayOf("android.permission.BIND_NOTIFICATION_LISTENER_SERVICE"), IntArray(1){PackageManager.PERMISSION_GRANTED})
+            }
+        }
     }
 }

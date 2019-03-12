@@ -46,7 +46,7 @@ class NotificationService : NotificationListenerService() {
             if (selectorDao != null) {
                 val appEntry = AppEntryRepository(selectorDao)
                 val item = appEntry.getItemByPackage(pack)
-                if (item != null){
+                if (item != null && item.selected){
                     if (!FlashAlert.isRunning)
                         FlashAlert.isRunning = mCameraImpl.toggleStroboscope()
 

@@ -2,15 +2,12 @@ package fr.jnda.android.flashalert.ui
 
 import android.Manifest
 import android.annotation.SuppressLint
-import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
 import android.content.pm.PackageManager
 import android.os.Bundle
 import android.preference.PreferenceManager
-import android.provider.Settings
-import android.text.TextUtils
 import android.util.Log
 import androidx.preference.Preference
 import fr.jnda.android.flashalert.MainActivity
@@ -70,7 +67,13 @@ class SettingsPreferenceFragment : androidx.preference.PreferenceFragmentCompat(
                     }
                 }
                 "android.permission.BIND_NOTIFICATION_LISTENER_SERVICE" -> {
-Log.d("JNDA","Notification")
+                    Log.d("JNDA","Notification")
+                    val notification = findPreference<Preference>("event_apps")
+                    if (grantResults[i] != PackageManager.PERMISSION_GRANTED) {
+                        notification.summary = getString(R.string.notify_list_apps)
+                    } else {
+                        notification.summary = getString(R.string.notify_grant_permission)
+                    }
                 }
             }
         }
@@ -148,9 +151,9 @@ Log.d("JNDA","Notification")
         val granted = permissionHelper.canReadNotifications()
 
         if(granted)
-            notifyapps.summary = "Application à notifier"
+            notifyapps.summary = getString(R.string.notify_list_apps)
         else
-            notifyapps.summary ="Permission a demander"
+            notifyapps.summary = getString(R.string.notify_grant_permission)
 
         notifyapps.setOnPreferenceClickListener{
             if (granted) {
