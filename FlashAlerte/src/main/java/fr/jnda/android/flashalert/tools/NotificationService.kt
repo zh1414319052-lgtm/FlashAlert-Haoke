@@ -26,21 +26,10 @@ class NotificationService : NotificationListenerService() {
 
     override fun onNotificationPosted(sbn: StatusBarNotification) {
         val pack = sbn.packageName
-        var ticker = ""
-        if (sbn.notification.tickerText != null) {
-            ticker = sbn.notification.tickerText.toString()
-        }
 
-        val extras = sbn.notification.extras
-        val title = extras.getString("android.title")
-        val text = extras.getCharSequence("android.text")
-        val id = sbn.id
+        if (! DeviceController.continueEvent(mContext))
+            return
 
-        Log.i("Notification", "Package $pack")
-        Log.i("Notification","Ticker $ticker")
-        Log.i("Notification","Title $title")
-        Log.i("Notification","Text $text")
-        Log.i("Notification","Id $id")
         GlobalScope.launch {
             val selectorDao = AppDatabase.INSTANCE?.appSelector()
             if (selectorDao != null) {
