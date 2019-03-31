@@ -16,7 +16,7 @@ android {
         minSdkVersion 23
         targetSdkVersion 28
         versionCode vCode
-        versionName "2.0.0"
+        versionName "2.0.1"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
     buildTypes {
@@ -31,7 +31,7 @@ android {
 }
 
 dependencies {
-    def room_version = "2.1.0-alpha04"
+    def room_version = "2.1.0-alpha06"
     implementation fileTree(dir: 'libs', include: ['*.jar'])
     implementation "org.jetbrains.kotlin:kotlin-stdlib-jdk7:$kotlin_version"
     implementation 'androidx.core:core-ktx:1.1.0-alpha05'

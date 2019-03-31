@@ -69,7 +69,7 @@ class SettingsPreferenceFragment : androidx.preference.PreferenceFragmentCompat(
                 }
                 "android.permission.BIND_NOTIFICATION_LISTENER_SERVICE" -> {
                     val notification = findPreference<Preference>("event_apps")
-                    if (grantResults[i] != PackageManager.PERMISSION_GRANTED) {
+                    if (grantResults[i] == PackageManager.PERMISSION_GRANTED) {
                         notification?.summary = getString(R.string.notify_list_apps)
                     } else {
                         notification?.summary = getString(R.string.notify_grant_permission)
@@ -155,7 +155,7 @@ class SettingsPreferenceFragment : androidx.preference.PreferenceFragmentCompat(
                 it.summary = getString(R.string.notify_grant_permission)
 
             it.setOnPreferenceClickListener{
-                if (granted) {
+                if (permissionHelper.canReadNotifications()) {
                     mActivity.invalidateOptionsMenu()
                     mActivity.supportFragmentManager.beginTransaction().replace(android.R.id.content, AppListPreferenceFragment(), "NOTIFYAPP").addToBackStack("NOTIFYAPP").commit()
                 } else {
