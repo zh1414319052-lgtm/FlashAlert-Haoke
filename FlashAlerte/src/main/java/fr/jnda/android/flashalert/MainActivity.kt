@@ -11,9 +11,9 @@ import android.view.MenuItem
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
+import fr.jnda.android.flashalert.ui.AppListPreferenceFragment
 import fr.jnda.android.flashalert.ui.Informations
 import fr.jnda.android.flashalert.ui.SettingsPreferenceFragment
-
 
 
 class MainActivity : AppCompatActivity(){
@@ -37,7 +37,7 @@ class MainActivity : AppCompatActivity(){
             alert.create().show()
         } else {
             if (savedInstanceState == null) {
-                supportFragmentManager.beginTransaction().add(android.R.id.content, SettingsPreferenceFragment()).commit()
+                supportFragmentManager.beginTransaction().add(android.R.id.content, SettingsPreferenceFragment()).addToBackStack("SETTINGS").commit()
             }
         }
     }
@@ -45,6 +45,16 @@ class MainActivity : AppCompatActivity(){
     override fun onCreateOptionsMenu(menu: Menu?): Boolean {
         menuInflater.inflate(R.menu.main, menu)
         return true
+    }
+
+    override fun onPrepareOptionsMenu(menu: Menu?): Boolean {
+        val fragment = supportFragmentManager.findFragmentByTag("NOTIFYAPP")
+        val refresh = fragment != null && fragment.isVisible
+        val item = menu?.findItem(R.id.action_refresh_apps)
+        item?.apply {
+            isVisible = refresh
+        }
+        return super.onPrepareOptionsMenu(menu)
     }
 
     override fun onOptionsItemSelected(item: MenuItem?): Boolean {
@@ -55,12 +65,27 @@ class MainActivity : AppCompatActivity(){
                     intent.putExtra("nightmode",PreferenceManager.getDefaultSharedPreferences(this@MainActivity).getBoolean("settings_dayAndNight",false))
                     startActivity(intent)
                 }
-
+                R.id.action_refresh_apps -> {
+                    val fragment = supportFragmentManager.findFragmentByTag("NOTIFYAPP")
+                    if (fragment != null && fragment is AppListPreferenceFragment) {
+                        fragment.refreshAppList()
+                    }
+                }
                 else -> {
                 }
             }
         }
         return super.onOptionsItemSelected(item)
+    }
+
+    override fun onBackPressed() {
+        invalidateOptionsMenu()
+        if (supportFragmentManager.backStackEntryCount > 1) {
+            supportFragmentManager.popBackStack()
+        } else {
+            super.onBackPressed()
+            finish()
+        }
     }
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
@@ -73,9 +98,6 @@ class MainActivity : AppCompatActivity(){
         }
     }
 
-    /**
-     * Set up the [android.app.ActionBar], if the API is available.
-     */
     private fun setupActionBar() {
         supportActionBar?.apply {
             setDisplayHomeAsUpEnabled(false)
@@ -94,5 +116,17 @@ class MainActivity : AppCompatActivity(){
             delegate.setLocalNightMode(AppCompatDelegate.MODE_NIGHT_YES)
         else
             delegate.setLocalNightMode(AppCompatDelegate.MODE_NIGHT_NO)
+    }
+
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if(requestCode == 6719){
+            val fragment = supportFragmentManager.findFragmentById(android.R.id.content)
+            fragment?.takeIf {
+                it is SettingsPreferenceFragment
+            }?.let {
+                (it as SettingsPreferenceFragment).onPermissionEvent(requestCode, arrayOf("android.permission.BIND_NOTIFICATION_LISTENER_SERVICE"), IntArray(1){PackageManager.PERMISSION_GRANTED})
+            }
+        }
     }
 }

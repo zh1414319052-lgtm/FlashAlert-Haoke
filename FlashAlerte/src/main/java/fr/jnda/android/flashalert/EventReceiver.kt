@@ -4,21 +4,17 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
-import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
-import android.os.PowerManager
 import android.preference.PreferenceManager
 import android.provider.ContactsContract.PhoneLookup
-import android.provider.Settings
 import android.provider.Telephony
 import android.telephony.SmsMessage
 import android.telephony.TelephonyManager
 import fr.jnda.android.flashalert.impl.CameraImpl
+import fr.jnda.android.flashalert.tools.DeviceController
 import java.util.*
-
-
 
 
 class EventReceiver : BroadcastReceiver() {
@@ -28,38 +24,17 @@ class EventReceiver : BroadcastReceiver() {
     private lateinit var mContext: Context
     private val actionMMSReceived = "android.provider.Telephony.WAP_PUSH_RECEIVED"
     private val mmsDataType = "application/vnd.wap.mms-message"
-    private val zenMode = "zen_mode"
-    private val zenModeOff = 0
+
 
     override fun onReceive(context: Context, intent: Intent) {
 
         sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context)
         mCameraImpl = CameraImpl.newInstance(context)
         mContext = context
-        val hasFlash = context.packageManager
-                .hasSystemFeature(PackageManager.FEATURE_CAMERA_FLASH)
 
-        if (!hasFlash)
+        if(!DeviceController.continueEvent(mContext))
             return
 
-        val isActive = sharedPreferences.getBoolean("isActivate",true)
-        if (!isActive)
-            return
-
-        val onScreeOn = sharedPreferences.getBoolean("event_screenon",false)
-        val isScreenOn = isScreenOn(mContext)
-
-        if (onScreeOn && isScreenOn && !FlashAlert.isRunning)
-            return
-
-        val dnd = getDNDMode(context)
-        // 0 - If DnD is off.
-        // 1 - If DnD is on -RenderScript.Priority Only
-        // 2 - If DnD is on - Total Silence
-        // 3 - If DnD is on - Alarms Only
-        if (dnd > 0 && !sharedPreferences.getBoolean("event_dnd", false) && !FlashAlert.isRunning){
-            return
-        }
         when(intent.action){
             "android.provider.Telephony.SMS_RECEIVED",
             "android.provider.Telephony.WAP_PUSH_RECEIVED" -> {
@@ -172,20 +147,6 @@ class EventReceiver : BroadcastReceiver() {
                 false
             }
             else -> return false
-        }
-    }
-
-    private fun isScreenOn(context: Context): Boolean {
-        val pm = context.getSystemService(Context.POWER_SERVICE) as PowerManager
-        return pm.isInteractive
-    }
-
-    private fun getDNDMode(context: Context): Int{
-        val resolver = context.contentResolver
-        return try {
-            Settings.Global.getInt(resolver, zenMode)
-        } catch (e: Settings.SettingNotFoundException) {
-            zenModeOff
         }
     }
 

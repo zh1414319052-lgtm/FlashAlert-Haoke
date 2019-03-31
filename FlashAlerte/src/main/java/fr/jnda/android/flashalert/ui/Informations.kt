@@ -8,9 +8,9 @@ import android.text.Html
 import android.view.MenuItem
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
+import androidx.core.content.pm.PackageInfoCompat
 import fr.jnda.android.flashalert.R
 import kotlinx.android.synthetic.main.activity_informations.*
-
 
 
 class Informations : AppCompatActivity() {
@@ -42,7 +42,7 @@ class Informations : AppCompatActivity() {
         }
 
         txtVersion.text     = String.format(getString(R.string.info_version),pInfo?.versionName?: "99.99.99")
-        txtVersionCode.text = String.format(getString(R.string.info_version_code), pInfo?.let { "${it.versionCode}" }?: "00000000")
+        txtVersionCode.text = String.format(getString(R.string.info_version_code), pInfo?.let {PackageInfoCompat.getLongVersionCode(pInfo).toString() }?: "00000000")
         txtPermissions.text = String.format(getString(R.string.info_premissions),"http://bit.ly/2E3NkWf")
         txtSources.text     = String.format(getString(R.string.info_sources),"https://gitlab.com/jnda/FlashAlert")
     }

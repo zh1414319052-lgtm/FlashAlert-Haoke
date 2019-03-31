@@ -3,6 +3,7 @@ package fr.jnda.android.flashalert
 import android.app.Application
 import android.preference.PreferenceManager
 import androidx.appcompat.app.AppCompatDelegate
+import fr.jnda.android.flashalert.db.AppDatabase
 
 
 /**
@@ -27,5 +28,7 @@ class FlashAlert: Application() {
         } else {
             AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO)
         }
+
+        AppDatabase.getAppDataBase(this)
     }
 }
