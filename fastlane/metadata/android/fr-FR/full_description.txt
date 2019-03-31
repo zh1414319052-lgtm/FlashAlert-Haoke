@@ -1,1 +1,3 @@
-Cette application utilise le flash de la caméra, si celui ci est présent sur le device, afin d'être notifié lors de la réception d'un SMS ou MMS ou lors d'un appel.
+Cette application utilise le flash de la caméra, si celui ci est présent sur le device, afin
+d'être notifié lors de la réception d'un SMS ou MMS, lors d'un appel, ou de l'affichage d'une
+notification applicative

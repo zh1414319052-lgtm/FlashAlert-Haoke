@@ -1,1 +1,2 @@
-Application to flash the terminal during an SMS or a call
+Application for blinking the terminal when receiving a call, SMS or
+an application notification
