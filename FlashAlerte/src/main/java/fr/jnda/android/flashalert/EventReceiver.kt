@@ -158,6 +158,7 @@ class EventReceiver : BroadcastReceiver() {
         if (Build.VERSION.SDK_INT <= Build.VERSION_CODES.N){
             val messages: Array<Any>?
             try {
+                @Suppress("UNCHECKED_CAST")
                 messages = intent.getSerializableExtra("pdus") as? Array<Any>?
             } catch (e: ClassCastException) {
                 return null

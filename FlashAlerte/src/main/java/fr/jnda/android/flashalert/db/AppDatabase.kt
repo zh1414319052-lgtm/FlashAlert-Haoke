@@ -6,7 +6,7 @@ import androidx.room.Room
 import androidx.room.RoomDatabase
 import fr.jnda.android.flashalert.poko.AppItem
 
-@Database(entities = [AppItem::class], version = 1)
+@Database(entities = [AppItem::class], version = 1, exportSchema = false)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun appSelector(): AppSelectorDao
 
