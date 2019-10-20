@@ -1,33 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name" translatable="false">FlashAlert</string>
-    <string name="settings_all">Tous contacts</string>
-    <string name="settings_contacts">Uniquement mes contacts</string>
-    <string name="camera_error">Échec de l\'obtention de l\'appareil photo</string>
-    <string name="title_event_type">Type d\'événement</string>
-    <string name="title_contact">Type de contact</string>
-    <string name="title_config">Paramètres</string>
-    <string name="event_call">Sur les appels</string>
-    <string name="event_sms">Sur les messages</string>
-    <string name="event_screen">Uniquement si l\'écran est éteint</string>
-    <string name="event_dnd">Outrepasser le mode ne pas déranger</string>
-    <string name="alert_title">Permission Caméra</string>
-    <string name="alert_message">Pour acceder au flash de la caméra il est nécessaire d\'accorder la permission CAMERA. Si celle ci n\'est pas accordée, l\'application ne pourra pas fonctionner.</string>
-    <string name="alert_positivebtn">Demander</string>
-    <string name="error">Erreur</string>
-    <string name="alert_no_flash">Votre terminal semble ne pas avoir de flash.L\'application ne pourra pas fonctionner.</string>
-    <string name="toolbar_info">A propos</string>
-    <string name="info_version" translatable="false">Version Application : %s</string>
-    <string name="info_version_code" translatable="false">Version Code : %s</string>
-    <string name="info_sources" translatable="false">Source Code : %s</string>
-    <string name="info_premissions" translatable="false">Permissions info : %s</string>
-    <string name="settings_night">Utiliser le mode nuit</string>
-    <string name="content_desc_icon" translatable="false">Icone de l\'application</string>
-    <string name="event_actif">Actif</string>
-    <string name="title_activate">Activation de l\'application</string>
+    <string name="settings_all">All contacts</string>
+    <string name="settings_contacts">Only my contacts</string>
+    <string name="camera_error">Failed to get the camera</string>
+    <string name="title_event_type">Event type</string>
+    <string name="title_contact">Type of contact</string>
+    <string name="title_config">Settings</string>
+    <string name="event_call">On the calls</string>
+    <string name="event_sms">On messages</string>
+    <string name="event_screen">Only if the screen is off</string>
+    <string name="alert_title">Camera Permission</string>
+    <string name="alert_message">To access the camera flash it is necessary to grant CAMERA permission. If it is not granted, the application will not work.</string>
+    <string name="alert_positivebtn">Request</string>
+    <string name="error">Error</string>
+    <string name="alert_no_flash">Your device does not seem to have a flash. The application will not work.</string>
+    <string name="event_dnd">Bypass do not disturb mode</string>
+    <string name="toolbar_info">Info</string>
+    <string name="settings_night">"Use dark mode "</string>
+    <string name="event_actif">Active</string>
+    <string name="title_activate">Activation of the application</string>
     <string name="refresh_apps" >Refresh</string>
-    <string name="load_in_progress" >Chargement en cours</string>
-    <string name="notification_listener_permission">Demande d\'accès</string>
-    <string name="notification_listener_permission_explanation">Pour utiliser cette fonctionnalité, vous accorder l\'accès aux notifications. Veuillez activer l\'application dans l\'écran suivant</string>
-    <string name="notify_grant_permission">Permission non accordée</string>
-    <string name="notify_list_apps">Liste des applications à notifier</string>
+    <string name="load_in_progress" >Loading …</string>
+    <string name="notification_listener_permission">Accès request</string>
+    <string name="notification_listener_permission_explanation">To use this feature, you grant access to notifications. Please activate the application in the following screen</string>
+    <string name="notify_grant_permission">Permission not grantede</string>
+    <string name="notify_list_apps">List of applications to notify</string>
 </resources>
