@@ -1,8 +1,11 @@
-2.0.3
+## 2.0.4
+Ajout de la langue allemande
+Mise de la langue EN par défaut
+## 2.0.3
 Passage de gradle 5.3 à gradle 4.10.1
-2.0.2
-Securisation du wrapper gradle 
-2.0.1
+## 2.0.2
+Sécurisation du wrapper gradle
+## 2.0.1
 Notification sur les applications
-1.9.5
+## 1.9.5
 Suppression des dépendances google
