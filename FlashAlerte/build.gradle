@@ -8,6 +8,7 @@ apply plugin: 'kotlin-kapt'
 
 
 //def vCode = (int) (((new Date().getTime() / 1000) - 1538344800) / 10)
+//println "Vcode is : " +vCode
 
 android {
     compileSdkVersion 29
@@ -15,8 +16,8 @@ android {
         applicationId "fr.jnda.android.flashalert"
         minSdkVersion 23
         targetSdkVersion 29
-        versionCode 1597445
-        versionName "2.0.3"
+        versionCode 3330769
+        versionName "2.0.4"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
     buildTypes {
