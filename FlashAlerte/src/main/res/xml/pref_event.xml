@@ -12,8 +12,6 @@
     <PreferenceCategory
         android:title="@string/title_event_type">
 
-
-
         <SwitchPreference
             android:key="event_call"
             android:title="@string/event_call"/>

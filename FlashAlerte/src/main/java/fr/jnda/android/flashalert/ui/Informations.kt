@@ -56,8 +56,8 @@ class Informations : AppCompatActivity() {
 
     private fun changeNightStyle(bool: Boolean){
         if (bool)
-            delegate.setLocalNightMode(AppCompatDelegate.MODE_NIGHT_YES)
+            delegate.localNightMode = AppCompatDelegate.MODE_NIGHT_YES
         else
-            delegate.setLocalNightMode(AppCompatDelegate.MODE_NIGHT_NO)
+            delegate.localNightMode = AppCompatDelegate.MODE_NIGHT_NO
     }
 }

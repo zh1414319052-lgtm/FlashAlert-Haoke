@@ -4,13 +4,14 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
-import android.preference.PreferenceManager
 import android.text.Html
+import android.util.Log
 import android.view.Menu
 import android.view.MenuItem
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
+import androidx.preference.PreferenceManager
 import fr.jnda.android.flashalert.ui.AppListPreferenceFragment
 import fr.jnda.android.flashalert.ui.Informations
 import fr.jnda.android.flashalert.ui.SettingsPreferenceFragment
@@ -39,6 +40,7 @@ class MainActivity : AppCompatActivity(){
             if (savedInstanceState == null) {
                 supportFragmentManager.beginTransaction().add(android.R.id.content, SettingsPreferenceFragment()).addToBackStack("SETTINGS").commit()
             }
+
         }
     }
 
@@ -51,6 +53,7 @@ class MainActivity : AppCompatActivity(){
         val fragment = supportFragmentManager.findFragmentByTag("NOTIFYAPP")
         val refresh = fragment != null && fragment.isVisible
         val item = menu?.findItem(R.id.action_refresh_apps)
+        Log.d("MainActivity","Is null $refresh")
         item?.apply {
             isVisible = refresh
         }
@@ -67,15 +70,21 @@ class MainActivity : AppCompatActivity(){
                 }
                 R.id.action_refresh_apps -> {
                     val fragment = supportFragmentManager.findFragmentByTag("NOTIFYAPP")
-                    if (fragment != null && fragment is AppListPreferenceFragment) {
+                    if (fragment == null || fragment !is AppListPreferenceFragment) {
+                    } else {
                         fragment.refreshAppList()
                     }
+                }
+                android.R.id.home -> {
+                    supportFragmentManager.popBackStackImmediate()
+                    supportActionBar?.setDisplayHomeAsUpEnabled(false)
+                    invalidateOptionsMenu()
                 }
                 else -> {
                 }
             }
         }
-        return super.onOptionsItemSelected(item)
+        return true
     }
 
     override fun onBackPressed() {
@@ -113,9 +122,9 @@ class MainActivity : AppCompatActivity(){
 
     fun changeNightStyle(bool: Boolean){
         if (bool)
-            delegate.setLocalNightMode(AppCompatDelegate.MODE_NIGHT_YES)
+            delegate.localNightMode = AppCompatDelegate.MODE_NIGHT_YES
         else
-            delegate.setLocalNightMode(AppCompatDelegate.MODE_NIGHT_NO)
+            delegate.localNightMode = AppCompatDelegate.MODE_NIGHT_NO
     }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {

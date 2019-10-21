@@ -7,9 +7,9 @@ import android.content.Intent
 import android.content.SharedPreferences
 import android.content.pm.PackageManager
 import android.os.Bundle
-import android.preference.PreferenceManager
 import android.util.Log
 import androidx.preference.Preference
+import androidx.preference.PreferenceManager
 import androidx.preference.SwitchPreference
 import fr.jnda.android.flashalert.MainActivity
 import fr.jnda.android.flashalert.R
@@ -156,8 +156,8 @@ class SettingsPreferenceFragment : androidx.preference.PreferenceFragmentCompat(
 
             it.setOnPreferenceClickListener{
                 if (permissionHelper.canReadNotifications()) {
-                    mActivity.invalidateOptionsMenu()
                     mActivity.supportFragmentManager.beginTransaction().replace(android.R.id.content, AppListPreferenceFragment(), "NOTIFYAPP").addToBackStack("NOTIFYAPP").commit()
+                    mActivity.invalidateOptionsMenu()
                 } else {
                     permissionHelper.buildNotificationServiceAlertDialog().show()
                 }

@@ -6,6 +6,7 @@ import android.content.pm.PackageManager
 import android.os.Bundle
 import android.provider.Telephony
 import android.telecom.TelecomManager
+import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.preference.CheckBoxPreference
 import androidx.preference.Preference
@@ -31,6 +32,10 @@ class AppListPreferenceFragment : PreferenceFragmentCompat(), Preference.OnPrefe
 
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
         addPreferencesFromResource(R.xml.prefs_apps)
+        if( activity is AppCompatActivity && activity != null){
+            val appCompatActivity: AppCompatActivity = activity as AppCompatActivity
+            appCompatActivity.supportActionBar?.setDisplayHomeAsUpEnabled(true)
+        }
         screen = preferenceScreen
         showDialog()
         reloadAppList()
