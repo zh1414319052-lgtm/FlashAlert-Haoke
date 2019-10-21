@@ -1,5 +1,4 @@
 <resources>
-    <string name="app_name" translatable="false">FlashAlert</string>
     <string name="settings_all">Tous contacts</string>
     <string name="settings_contacts">Uniquement mes contacts</string>
     <string name="camera_error">Échec de l\'obtention de l\'appareil photo</string>
@@ -16,12 +15,7 @@
     <string name="error">Erreur</string>
     <string name="alert_no_flash">Votre terminal semble ne pas avoir de flash.L\'application ne pourra pas fonctionner.</string>
     <string name="toolbar_info">A propos</string>
-    <string name="info_version" translatable="false">Version Application : %s</string>
-    <string name="info_version_code" translatable="false">Version Code : %s</string>
-    <string name="info_sources" translatable="false">Source Code : %s</string>
-    <string name="info_premissions" translatable="false">Permissions info : %s</string>
     <string name="settings_night">Utiliser le mode nuit</string>
-    <string name="content_desc_icon" translatable="false">Icone de l\'application</string>
     <string name="event_actif">Actif</string>
     <string name="title_activate">Activation de l\'application</string>
     <string name="refresh_apps" >Refresh</string>

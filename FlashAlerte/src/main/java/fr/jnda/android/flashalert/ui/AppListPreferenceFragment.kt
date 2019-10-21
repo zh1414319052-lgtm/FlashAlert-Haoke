@@ -1,5 +1,6 @@
 package fr.jnda.android.flashalert.ui
 
+import android.annotation.SuppressLint
 import android.content.Context.TELECOM_SERVICE
 import android.content.pm.PackageManager
 import android.os.Bundle
@@ -17,6 +18,7 @@ import fr.jnda.android.flashalert.poko.AppItem
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
+import java.util.*
 
 
 class AppListPreferenceFragment : PreferenceFragmentCompat(), Preference.OnPreferenceClickListener {
@@ -55,6 +57,7 @@ class AppListPreferenceFragment : PreferenceFragmentCompat(), Preference.OnPrefe
         }
     }
 
+    @SuppressLint("SdCardPath")
     private fun reloadAppList(){
         //val drawable = ChromeFloatingCirclesDrawable.Builder(context).build()
 
@@ -91,7 +94,7 @@ class AppListPreferenceFragment : PreferenceFragmentCompat(), Preference.OnPrefe
 
                 GlobalScope.launch(Dispatchers.Main) {
                     var addItem = true
-                    appList.sortedBy { it.name.toLowerCase() }.forEach {
+                    appList.sortedBy { it.name.toLowerCase(Locale.ENGLISH) }.forEach {
                         checkBoxPreference = CheckBoxPreference(context)
                         checkBoxPreference.apply {
                             title = it.name

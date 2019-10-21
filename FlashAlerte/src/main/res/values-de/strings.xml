@@ -1,5 +1,4 @@
 <resources>
-    <string name="app_name" translatable="false">FlashAlert</string>
     <string name="settings_all">Alle Kontakte</string>
     <string name="settings_contacts">Nur meine Kontakte</string>
     <string name="camera_error">Fehler bei der Verbindung zur Kamera</string>
@@ -15,13 +14,8 @@
     <string name="alert_positivebtn">Berechtigung erteilen</string>
     <string name="error">Fehler</string>
     <string name="alert_no_flash">Ihr Gerät scheint keinen Blitz zu haben. Die App funktioniert nicht.</string>
-    <string name="toolbar_info">Übrigens...</string>
-    <string name="info_version" translatable="false">Anwendungsversion : %s</string>
-    <string name="info_version_code" translatable="false">Code-Version : %s</string>
-    <string name="info_sources" translatable="false">Quellcode : %s</string>
-    <string name="info_premissions" translatable="false">Berechtigungsinformationen : %s</string>
+    <string name="toolbar_info">Übrigens…</string>
     <string name="settings_night">Nutzung des Nachtmodus</string>
-    <string name="content_desc_icon" translatable="false">Anwendungssymbol</string>
     <string name="event_actif">Aktiviert</string>
     <string name="title_activate">Programmaktivierung</string>
     <string name="refresh_apps" >Aktualisieren</string>

@@ -9,11 +9,11 @@ interface AppSelectorDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     fun insertApp(item: AppItem)
 
-    @Update
-    fun updateApp(item: AppItem)
+//    @Update
+//    fun updateApp(item: AppItem)
 
-    @Query("UPDATE appitem SET selected= :selected WHERE name= :name")
-    fun updateFromName(name: String, selected: Boolean)
+//    @Query("UPDATE appitem SET selected= :selected WHERE name= :name")
+//    fun updateFromName(name: String, selected: Boolean)
 
     @Query("UPDATE appitem SET selected= :selected WHERE packageId= :packageId")
     fun updateFromPackage(packageId: String, selected: Boolean)
