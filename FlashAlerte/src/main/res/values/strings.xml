@@ -5,7 +5,6 @@
     <string name="info_version_code" translatable="false">Version Code : %s</string>
     <string name="info_sources" translatable="false">Source Code : %s</string>
     <string name="info_premissions" translatable="false">Permissions info : %s</string>
-    <string name="content_desc_icon" translatable="false">Icone de l\'application</string>
 
     <string name="settings_all">All contacts</string>
     <string name="settings_contacts">Only my contacts</string>
@@ -32,4 +31,6 @@
     <string name="notification_listener_permission_explanation">To use this feature, you grant access to notifications. Please activate the application in the following screen</string>
     <string name="notify_grant_permission">Permission not grantede</string>
     <string name="notify_list_apps">List of applications to notify</string>
+    <string name="tile_enabled">FlashAlert Enabled</string>
+    <string name="tile_disabled">FlashAlert Disabled</string>
 </resources>
