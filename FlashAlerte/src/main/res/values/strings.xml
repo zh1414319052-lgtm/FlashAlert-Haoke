@@ -32,4 +32,6 @@
     <string name="notification_listener_permission_explanation">To use this feature, you grant access to notifications. Please activate the application in the following screen</string>
     <string name="notify_grant_permission">Permission not grantede</string>
     <string name="notify_list_apps">List of applications to notify</string>
+    <string name="tile_enabled">FlashAlert Enabled</string>
+    <string name="tile_disabled">FlashAlert Disabled</string>
 </resources>

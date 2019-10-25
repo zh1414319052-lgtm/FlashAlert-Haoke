@@ -3,7 +3,6 @@ package fr.jnda.android.flashalert.ui
 import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Context
-import android.content.Intent
 import android.content.SharedPreferences
 import android.content.pm.PackageManager
 import android.os.Bundle
@@ -81,7 +80,6 @@ class SettingsPreferenceFragment : androidx.preference.PreferenceFragmentCompat(
 
     @SuppressLint("InflateParams")
     override fun onSharedPreferenceChanged(p0: SharedPreferences?, p1: String?) {
-
         if (p0 != null && p1 != null) {
             val checked = p0.getBoolean(p1, false)
 
@@ -104,10 +102,8 @@ class SettingsPreferenceFragment : androidx.preference.PreferenceFragmentCompat(
                         disableOther(p1)
                 }
                 p1 == "isActivate" -> {
-                    val intent = Intent(context, Widget::class.java)
-                    intent.action = ACTION_WIDGET
-                    intent.putExtra("state",checked)
-                    mContext.sendBroadcast(intent)
+                    val startSwitch = findPreference<SwitchPreference>("isActivate")
+                    startSwitch?.isChecked = PreferenceManager.getDefaultSharedPreferences(mContext).getBoolean("isActivate", true)
                 }
                 checked -> disableOther(p1)
             }

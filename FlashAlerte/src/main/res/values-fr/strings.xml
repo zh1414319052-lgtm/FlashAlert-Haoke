@@ -24,4 +24,6 @@
     <string name="notification_listener_permission_explanation">Pour utiliser cette fonctionnalité, vous accorder l\'accès aux notifications. Veuillez activer l\'application dans l\'écran suivant</string>
     <string name="notify_grant_permission">Permission non accordée</string>
     <string name="notify_list_apps">Liste des applications à notifier</string>
+    <string name="tile_enabled">FlashAlerte Activé</string>
+    <string name="tile_disabled">FlashAlerte Désactivé</string>
 </resources>
