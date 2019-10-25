@@ -5,7 +5,6 @@
     <string name="info_version_code" translatable="false">Version Code : %s</string>
     <string name="info_sources" translatable="false">Source Code : %s</string>
     <string name="info_premissions" translatable="false">Permissions info : %s</string>
-    <string name="content_desc_icon" translatable="false">Icone de l\'application</string>
 
     <string name="settings_all">All contacts</string>
     <string name="settings_contacts">Only my contacts</string>
