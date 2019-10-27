@@ -8,16 +8,14 @@ import kotlin.math.*
 
 
 class CompassInfo(private val callback: DeviceController.DeviceControllerCallBack) : SensorEventListener2 {
-    val TAG = "CompassInfo"
+    private val TAG = "CompassInfo"
     private var pitch = 0.0
     private var tilt:Double = 0.0
     private val degreeTolerance: Double = 10.0
 
     override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) { }
 
-    override fun onFlushCompleted(sensor: Sensor?) {
-        Log.d("CompassInfo","onFlushCompleted " + sensor?.type)
-    }
+    override fun onFlushCompleted(sensor: Sensor?) { }
 
     override fun onSensorChanged(event: SensorEvent?) {
 

@@ -6,7 +6,6 @@ import android.hardware.Sensor
 import android.hardware.SensorManager
 import android.os.PowerManager
 import android.provider.Settings
-import android.util.Log
 import androidx.appcompat.app.AppCompatActivity
 import androidx.preference.PreferenceManager
 import fr.jnda.android.flashalert.FlashAlert
@@ -77,7 +76,6 @@ object DeviceController {
         val accelerometer = mSensorManager.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR);
         var state = false
         mSensorManager.registerListener(compassInfo, accelerometer, SensorManager.SENSOR_DELAY_UI);
-        Log.d("DeviceController","State $state")
         delay(500)
         state = compassInfo.flatEnough()
 
