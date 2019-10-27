@@ -5,7 +5,6 @@ import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
 import android.text.Html
-import android.util.Log
 import android.view.Menu
 import android.view.MenuItem
 import androidx.appcompat.app.AlertDialog
@@ -24,13 +23,13 @@ class MainActivity : AppCompatActivity(){
         setupActionBar()
         val hasFlash = this.packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA_FLASH)
 
-        if (!hasFlash){
+        if (!hasFlash) {
             val alert = AlertDialog.Builder(this)
             alert.apply {
                 setTitle(getString(R.string.error))
                 setMessage(getString(R.string.alert_no_flash))
                 setCancelable(false)
-                setPositiveButton(android.R.string.ok){dialog, _ ->
+                setPositiveButton(android.R.string.ok) { dialog, _ ->
                     dialog.dismiss()
                     finish()
                 }
@@ -40,9 +39,9 @@ class MainActivity : AppCompatActivity(){
             if (savedInstanceState == null) {
                 supportFragmentManager.beginTransaction().add(android.R.id.content, SettingsPreferenceFragment()).addToBackStack("SETTINGS").commit()
             }
-
         }
     }
+
 
     override fun onCreateOptionsMenu(menu: Menu?): Boolean {
         menuInflater.inflate(R.menu.main, menu)
@@ -53,7 +52,6 @@ class MainActivity : AppCompatActivity(){
         val fragment = supportFragmentManager.findFragmentByTag("NOTIFYAPP")
         val refresh = fragment != null && fragment.isVisible
         val item = menu?.findItem(R.id.action_refresh_apps)
-        Log.d("MainActivity","Is null $refresh")
         item?.apply {
             isVisible = refresh
         }

@@ -7,13 +7,15 @@ import android.content.SharedPreferences
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
-import android.preference.PreferenceManager
 import android.provider.ContactsContract.PhoneLookup
 import android.provider.Telephony
 import android.telephony.SmsMessage
 import android.telephony.TelephonyManager
+import androidx.preference.PreferenceManager
 import fr.jnda.android.flashalert.impl.CameraImpl
 import fr.jnda.android.flashalert.tools.DeviceController
+import kotlinx.coroutines.GlobalScope
+import kotlinx.coroutines.launch
 import java.util.*
 
 
@@ -32,19 +34,21 @@ class EventReceiver : BroadcastReceiver() {
         mCameraImpl = CameraImpl.newInstance(context)
         mContext = context
 
-        if(!DeviceController.continueEvent(mContext))
-            return
+        GlobalScope.launch {
+            if (DeviceController.continueEvent(mContext)) {
 
-        when(intent.action){
-            "android.provider.Telephony.SMS_RECEIVED",
-            "android.provider.Telephony.WAP_PUSH_RECEIVED" -> {
-                if (sharedPreferences.getBoolean("event_sms",false)){
-                    doStuffSMS(intent)
-                }
-            }
-            "android.intent.action.PHONE_STATE" -> {
-                if (sharedPreferences.getBoolean("event_call",false)){
-                    doStuffCall(intent)
+                when (intent.action) {
+                    "android.provider.Telephony.SMS_RECEIVED",
+                    "android.provider.Telephony.WAP_PUSH_RECEIVED" -> {
+                        if (sharedPreferences.getBoolean("event_sms", false)) {
+                            doStuffSMS(intent)
+                        }
+                    }
+                    "android.intent.action.PHONE_STATE" -> {
+                        if (sharedPreferences.getBoolean("event_call", false)) {
+                            doStuffCall(intent)
+                        }
+                    }
                 }
             }
         }

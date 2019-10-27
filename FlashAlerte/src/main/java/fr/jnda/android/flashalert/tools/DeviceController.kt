@@ -2,17 +2,22 @@ package fr.jnda.android.flashalert.tools
 
 import android.content.Context
 import android.content.pm.PackageManager
+import android.hardware.Sensor
+import android.hardware.SensorManager
 import android.os.PowerManager
-import android.preference.PreferenceManager
 import android.provider.Settings
+import androidx.appcompat.app.AppCompatActivity
+import androidx.preference.PreferenceManager
 import fr.jnda.android.flashalert.FlashAlert
+import kotlinx.coroutines.delay
 
 object DeviceController {
 
     private const val zenMode = "zen_mode"
     private const val zenModeOff = 0
+    private lateinit var compassInfo: CompassInfo
 
-    fun continueEvent(context: Context): Boolean{
+    suspend fun continueEvent(context: Context): Boolean{
         val sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context)
         // Controle si le device a une camera avec flash
         val hasFlash = context.packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA_FLASH)
@@ -38,6 +43,12 @@ object DeviceController {
         if (dnd > 0 && !sharedPreferences.getBoolean("event_dnd", false) && !FlashAlert.isRunning){
             return false
         }
+
+        val onlyFlat = sharedPreferences.getBoolean("event_onlyflat",false)
+        val deviceIsFlat =  deviceIsFlat(context)
+        if (onlyFlat && !deviceIsFlat)
+            return false
+
         return true
     }
 
@@ -53,6 +64,26 @@ object DeviceController {
         } catch (e: Settings.SettingNotFoundException) {
             zenModeOff
         }
+    }
+
+    private suspend fun deviceIsFlat(mContext:Context):Boolean{
+        val mSensorManager = mContext.getSystemService(AppCompatActivity.SENSOR_SERVICE) as SensorManager
+         compassInfo = CompassInfo(object : DeviceControllerCallBack{
+            override fun onSensorEvent() {
+                mSensorManager.unregisterListener(compassInfo)
+            }
+        })
+        val accelerometer = mSensorManager.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR);
+        var state = false
+        mSensorManager.registerListener(compassInfo, accelerometer, SensorManager.SENSOR_DELAY_UI);
+        delay(500)
+        state = compassInfo.flatEnough()
+
+        return state
+    }
+
+    interface DeviceControllerCallBack {
+        fun onSensorEvent()
     }
 
 }

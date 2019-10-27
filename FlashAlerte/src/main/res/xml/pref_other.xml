@@ -13,6 +13,11 @@
             android:title="@string/event_dnd"/>
 
         <SwitchPreference
+            android:key="event_onlyflat"
+            android:title="@string/event_onlyflat"/>
+
+
+        <SwitchPreference
             android:key="settings_dayAndNight"
             android:title="@string/settings_night" />
     </PreferenceCategory>

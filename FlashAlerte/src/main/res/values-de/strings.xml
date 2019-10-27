@@ -26,4 +26,5 @@
     <string name="notify_list_apps">Liste der Anwendungen zur Benachrichtigung</string>
     <string name="tile_enabled">FlashAlert Aktiviert</string>
     <string name="tile_disabled">FlashAlert Deaktiviert</string>
+    <string name="event_onlyflat">Nur wenn das Telefon liegt</string>
 </resources>
