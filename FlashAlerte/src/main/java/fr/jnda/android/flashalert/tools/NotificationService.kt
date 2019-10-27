@@ -27,27 +27,29 @@ class NotificationService : NotificationListenerService() {
     override fun onNotificationPosted(sbn: StatusBarNotification) {
         val pack = sbn.packageName
 
-        if (! DeviceController.continueEvent(mContext))
-            return
+
 
         GlobalScope.launch {
-            val selectorDao = AppDatabase.INSTANCE?.appSelector()
-            if (selectorDao != null) {
-                val appEntry = AppEntryRepository(selectorDao)
-                val item = appEntry.getItemByPackage(pack)
-                Log.d("FLASH","=> $item")
-                if (item != null && item.selected){
-                    if (!FlashAlert.isRunning)
-                        FlashAlert.isRunning = mCameraImpl.toggleStroboscope()
+            if (DeviceController.continueEvent(mContext)) {
 
-                    Timer().schedule(object : TimerTask() {
-                        override fun run() {
-                            if (FlashAlert.isRunning) {
-                                FlashAlert.isRunning = false
-                                mCameraImpl.stopStroboscope()
+                val selectorDao = AppDatabase.INSTANCE?.appSelector()
+                if (selectorDao != null) {
+                    val appEntry = AppEntryRepository(selectorDao)
+                    val item = appEntry.getItemByPackage(pack)
+                    Log.d("FLASH", "=> $item")
+                    if (item != null && item.selected) {
+                        if (!FlashAlert.isRunning)
+                            FlashAlert.isRunning = mCameraImpl.toggleStroboscope()
+
+                        Timer().schedule(object : TimerTask() {
+                            override fun run() {
+                                if (FlashAlert.isRunning) {
+                                    FlashAlert.isRunning = false
+                                    mCameraImpl.stopStroboscope()
+                                }
                             }
-                        }
-                    }, 1500)
+                        }, 1500)
+                    }
                 }
             }
         }

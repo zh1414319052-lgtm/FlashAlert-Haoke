@@ -27,4 +27,5 @@
     <string name="notify_list_apps">List of applications to notify</string>
     <string name="tile_enabled">FlashAlert Enabled</string>
     <string name="tile_disabled">FlashAlert Disabled</string>
+    <string name="event_onlyflat">Only if the phone is lying down</string>
 </resources>

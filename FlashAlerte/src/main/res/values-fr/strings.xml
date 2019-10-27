@@ -26,4 +26,5 @@
     <string name="notify_list_apps">Liste des applications à notifier</string>
     <string name="tile_enabled">FlashAlerte Activé</string>
     <string name="tile_disabled">FlashAlerte Désactivé</string>
+    <string name="event_onlyflat">Seulement si le téléphone est à plat</string>
 </resources>
