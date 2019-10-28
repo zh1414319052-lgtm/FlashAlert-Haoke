@@ -4,6 +4,7 @@
     <string name="info_version" translatable="false">Version Application : %s</string>
     <string name="info_version_code" translatable="false">Version Code : %s</string>
     <string name="info_sources" translatable="false">Source Code : %s</string>
+    <string name="info_changelog" translatable="false">Changelog : %s</string>
     <string name="info_premissions" translatable="false">Permissions info : %s</string>
 
     <string name="settings_all">All contacts</string>
