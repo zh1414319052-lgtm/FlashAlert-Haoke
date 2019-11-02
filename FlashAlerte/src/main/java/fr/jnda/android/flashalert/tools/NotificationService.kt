@@ -30,7 +30,7 @@ class NotificationService : NotificationListenerService() {
         val pack = sbn.packageName
 
         GlobalScope.launch {
-            val smsPackage = Telephony.Sms.getDefaultSmsPackage(mContext);
+            val smsPackage = Telephony.Sms.getDefaultSmsPackage(mContext)
             val callerPackage = mContext.getSystemService(TelecomManager::class.java)?.defaultDialerPackage?:"empty"
 
             if (pack != smsPackage && pack != callerPackage && DeviceController.continueEvent(mContext)) {

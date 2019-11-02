@@ -19,23 +19,23 @@ class SoundDetector {
     }
 
 
-    public fun start() {
+    fun start() {
         mRecorder?.run {
-            setAudioSource(MediaRecorder.AudioSource.MIC);
-            setOutputFormat(MediaRecorder.OutputFormat.THREE_GPP);
-            setAudioEncoder(MediaRecorder.AudioEncoder.AMR_NB);
-            setOutputFile("/dev/null");
+            setAudioSource(MediaRecorder.AudioSource.MIC)
+            setOutputFormat(MediaRecorder.OutputFormat.THREE_GPP)
+            setAudioEncoder(MediaRecorder.AudioEncoder.AMR_NB)
+            setOutputFile("/dev/null")
             recorder = RecorderTask(this)
-            timer =  Timer();
-            timer.scheduleAtFixedRate(recorder, 0, 50);
+            timer =  Timer()
+            timer.scheduleAtFixedRate(recorder, 0, 50)
 
             try {
-                prepare();
-                start();
+                prepare()
+                start()
             } catch (e :IllegalStateException) {
-                e.printStackTrace();
+                e.printStackTrace()
             } catch (e: IOException) {
-                e.printStackTrace();
+                e.printStackTrace()
             }
         }
 
@@ -72,7 +72,7 @@ class SoundDetector {
     fun getLastValue(): Double = averageList.lastOrNull()?:0.0
 
     private val averageList = mutableListOf<Double>()
-    private inner class RecorderTask(val recorder:MediaRecorder) : TimerTask() { ;
+    private inner class RecorderTask(val recorder:MediaRecorder) : TimerTask() {
 
         var isRunning = false
 

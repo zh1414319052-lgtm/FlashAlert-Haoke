@@ -16,8 +16,8 @@ import java.text.DecimalFormat
 
 class AlertDialogSoundSelector : DialogFragment() {
     private val df2: DecimalFormat = DecimalFormat("#.##")
-    val soundListener = SoundDetector()
-    lateinit var dispatcherJob: Job
+    private val soundListener = SoundDetector()
+    private lateinit var dispatcherJob: Job
 
     override fun onDetach() {
         soundListener.stop()

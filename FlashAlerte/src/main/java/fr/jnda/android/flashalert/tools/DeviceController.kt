@@ -17,7 +17,7 @@ object DeviceController {
     private const val zenMode = "zen_mode"
     private const val zenModeOff = 0
     private lateinit var compassInfo: CompassInfo
-    private val TAG = "DeviceController"
+    private const val TAG = "DeviceController"
 
     @Synchronized
     suspend fun continueEvent(context: Context): Boolean{
@@ -81,9 +81,9 @@ object DeviceController {
                 mSensorManager.unregisterListener(compassInfo)
             }
         })
-        val accelerometer = mSensorManager.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR);
+        val accelerometer = mSensorManager.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR)
         var state = false
-        mSensorManager.registerListener(compassInfo, accelerometer, SensorManager.SENSOR_DELAY_UI);
+        mSensorManager.registerListener(compassInfo, accelerometer, SensorManager.SENSOR_DELAY_UI)
         delay(500)
         state = compassInfo.flatEnough()
 
@@ -95,7 +95,7 @@ object DeviceController {
         sound.start()
         val value = sound.getAverageLevel()
         Log.d(TAG, "Value sound : $value")
-        return value > limit;
+        return value > limit
     }
 
     interface DeviceControllerCallBack {
