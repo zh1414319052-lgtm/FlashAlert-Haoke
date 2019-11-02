@@ -16,6 +16,13 @@
             android:key="event_onlyflat"
             android:title="@string/event_onlyflat"/>
 
+        <SwitchPreference
+            android:key="event_noisedetector"
+            android:title="Limite sonore"/>
+        <Preference
+            android:dependency="event_noisedetector"
+            android:key="event_noiselimit"
+            android:title="Limite"/>
 
         <SwitchPreference
             android:key="settings_dayAndNight"

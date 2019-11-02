@@ -3,7 +3,6 @@ package fr.jnda.android.flashalert.tools
 import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener2
-import android.util.Log
 import kotlin.math.*
 
 
@@ -45,15 +44,13 @@ class CompassInfo(private val callback: DeviceController.DeviceControllerCallBac
                 (Math.PI / 2).withSign(sinT) * (180 / Math.PI);
             else
                 asin(sinT) * (180 / Math.PI);
-
-
-            Log.d(TAG,"Value ${flatEnough()}")
-            if( tilt != 0.0 && pitch != 0.0)
-                callback.onSensorEvent()
         }
     }
 
-    fun flatEnough(): Boolean =  isTilt() && ((isPitch()) || (isReversePitch()))
+    fun flatEnough(): Boolean {
+        callback.onSensorEvent()
+        return isTilt() && ((isPitch()) || (isReversePitch()))
+    }
 
     private fun isTilt():Boolean = tilt <= degreeTolerance && tilt >= -degreeTolerance
     private fun isPitch():Boolean = pitch <= degreeTolerance && pitch >= -degreeTolerance

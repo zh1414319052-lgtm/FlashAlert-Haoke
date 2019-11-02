@@ -35,4 +35,6 @@
     <string name="notify_list_apps">List of applications to notify</string>
     <string name="tile_enabled">FlashAlert Enabled</string>
     <string name="tile_disabled">FlashAlert Disabled</string>
+    <string name="sound_current_value" translatable="false">La valeur actuelle est de %s</string>
+    <string name="sound_selected_value" translatable="false">La valeur séléctionnée est de %s</string>
 </resources>

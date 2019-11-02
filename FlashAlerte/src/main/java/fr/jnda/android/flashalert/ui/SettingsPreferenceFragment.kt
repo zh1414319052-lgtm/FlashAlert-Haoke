@@ -38,7 +38,12 @@ class SettingsPreferenceFragment : androidx.preference.PreferenceFragmentCompat(
         super.onResume()
         val startSwitch = findPreference<SwitchPreference>("isActivate")
         startSwitch?.isChecked = PreferenceManager.getDefaultSharedPreferences(mContext).getBoolean("isActivate", true)
+
+        val screenSound = findPreference<Preference>("event_noiselimit")
+        screenSound?.summary = (PreferenceManager.getDefaultSharedPreferences(mContext).getInt("event_noiselimit", 0)).toString()
+
     }
+
     override fun onPermissionEvent(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
 
         for (i in permissions.indices) {
@@ -74,13 +79,21 @@ class SettingsPreferenceFragment : androidx.preference.PreferenceFragmentCompat(
                         notification?.summary = getString(R.string.notify_grant_permission)
                     }
                 }
+                "android.permission.RECORD_AUDIO" -> {
+                    if (grantResults[i] != PackageManager.PERMISSION_GRANTED) {
+                        val switch = findPreference<SwitchPreference>("event_noisedetector")
+                        switch?.isChecked = false
+                    } else {
+                        disableOther("event_noisedetector")
+                    }
+                }
             }
         }
     }
 
     @SuppressLint("InflateParams")
     override fun onSharedPreferenceChanged(p0: SharedPreferences?, p1: String?) {
-        if (p0 != null && p1 != null) {
+        if (p0 != null && p1 != null && p1 != "event_noiselimit") {
             val checked = p0.getBoolean(p1, false)
 
             when {
@@ -101,10 +114,17 @@ class SettingsPreferenceFragment : androidx.preference.PreferenceFragmentCompat(
                     else
                         disableOther(p1)
                 }
+                p1 == "event_noisedetector" && checked -> {
+                    if (!permissionHelper.soundHasPermission())
+                        permissionHelper.askPermission(Manifest.permission.RECORD_AUDIO)
+                    else
+                        disableOther(p1)
+                }
                 p1 == "isActivate" -> {
                     val startSwitch = findPreference<SwitchPreference>("isActivate")
                     startSwitch?.isChecked = PreferenceManager.getDefaultSharedPreferences(mContext).getBoolean("isActivate", true)
                 }
+
                 checked -> disableOther(p1)
             }
 
@@ -131,18 +151,27 @@ class SettingsPreferenceFragment : androidx.preference.PreferenceFragmentCompat(
         if (!permissionHelper.cameraHasPermission()) {
             permissionHelper.displayInfo()
         }
-
+        val sharedPreferences = PreferenceManager.getDefaultSharedPreferences(activity)
         addPreferencesFromResource(R.xml.pref_event)
         addPreferencesFromResource(R.xml.pref_settings)
         addPreferencesFromResource(R.xml.pref_other)
         val switchSMS = findPreference<SwitchPreference>("event_sms")
         val switchCall = findPreference<SwitchPreference>("event_call")
         val switchContact = findPreference<SwitchPreference>("settings_contacts")
-        switchSMS?.isChecked = (PreferenceManager.getDefaultSharedPreferences(activity).getBoolean("event_sms", false) && permissionHelper.smsHasPermission())
-        switchCall?.isChecked = (PreferenceManager.getDefaultSharedPreferences(activity).getBoolean("event_call", false) && permissionHelper.callHasPermission())
-        switchContact?.isChecked = (PreferenceManager.getDefaultSharedPreferences(activity).getBoolean("settings_contacts", false) && permissionHelper.contactsHasPermission())
+        val switchSound = findPreference<SwitchPreference>("event_noisedetector")
+        val screenSound = findPreference<Preference>("event_noiselimit")
+        switchSMS?.isChecked = (sharedPreferences.getBoolean("event_sms", false) && permissionHelper.smsHasPermission())
+        switchCall?.isChecked = (sharedPreferences.getBoolean("event_call", false) && permissionHelper.callHasPermission())
+        switchContact?.isChecked = (sharedPreferences.getBoolean("settings_contacts", false) && permissionHelper.contactsHasPermission())
+        switchSound?.isChecked = (sharedPreferences.getBoolean("event_noisedetector", false) && permissionHelper.soundHasPermission())
+        screenSound?.summary = (sharedPreferences.getInt("event_noiselimit", 0)).toString()
 
-       findPreference<Preference>("event_apps")?.let {
+        screenSound?.setOnPreferenceClickListener {
+            AlertDialogSoundSelector().show(mActivity.supportFragmentManager, "tag")
+            true
+        }
+
+        findPreference<Preference>("event_apps")?.let {
             val granted = permissionHelper.canReadNotifications()
 
             if(granted)
