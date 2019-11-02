@@ -36,7 +36,6 @@ class EventReceiver : BroadcastReceiver() {
 
         GlobalScope.launch {
             if (DeviceController.continueEvent(mContext)) {
-
                 when (intent.action) {
                     "android.provider.Telephony.SMS_RECEIVED",
                     "android.provider.Telephony.WAP_PUSH_RECEIVED" -> {

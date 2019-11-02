@@ -6,6 +6,7 @@ import android.hardware.Sensor
 import android.hardware.SensorManager
 import android.os.PowerManager
 import android.provider.Settings
+import android.util.Log
 import androidx.appcompat.app.AppCompatActivity
 import androidx.preference.PreferenceManager
 import fr.jnda.android.flashalert.FlashAlert
@@ -16,7 +17,9 @@ object DeviceController {
     private const val zenMode = "zen_mode"
     private const val zenModeOff = 0
     private lateinit var compassInfo: CompassInfo
+    private const val TAG = "DeviceController"
 
+    @Synchronized
     suspend fun continueEvent(context: Context): Boolean{
         val sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context)
         // Controle si le device a une camera avec flash
@@ -45,9 +48,14 @@ object DeviceController {
         }
 
         val onlyFlat = sharedPreferences.getBoolean("event_onlyflat",false)
-        val deviceIsFlat =  deviceIsFlat(context)
-        if (onlyFlat && !deviceIsFlat)
+        if (onlyFlat && !FlashAlert.isRunning && !deviceIsFlat(context))
             return false
+
+        val perferenceNoise = sharedPreferences.getBoolean("event_noisedetector",true)
+        val noiseLimit = sharedPreferences.getInt("event_noiselimit",80)
+        if(perferenceNoise && !FlashAlert.isRunning && !noiseIsImportant(noiseLimit)){
+            return false
+        }
 
         return true
     }
@@ -68,18 +76,26 @@ object DeviceController {
 
     private suspend fun deviceIsFlat(mContext:Context):Boolean{
         val mSensorManager = mContext.getSystemService(AppCompatActivity.SENSOR_SERVICE) as SensorManager
-         compassInfo = CompassInfo(object : DeviceControllerCallBack{
+        compassInfo = CompassInfo(object : DeviceControllerCallBack{
             override fun onSensorEvent() {
                 mSensorManager.unregisterListener(compassInfo)
             }
         })
-        val accelerometer = mSensorManager.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR);
+        val accelerometer = mSensorManager.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR)
         var state = false
-        mSensorManager.registerListener(compassInfo, accelerometer, SensorManager.SENSOR_DELAY_UI);
+        mSensorManager.registerListener(compassInfo, accelerometer, SensorManager.SENSOR_DELAY_UI)
         delay(500)
         state = compassInfo.flatEnough()
 
         return state
+    }
+
+    private suspend fun noiseIsImportant(limit: Int): Boolean{
+        val sound = SoundDetector()
+        sound.start()
+        val value = sound.getAverageLevel()
+        Log.d(TAG, "Value sound : $value")
+        return value > limit
     }
 
     interface DeviceControllerCallBack {

@@ -1,8 +1,10 @@
 package fr.jnda.android.flashalert.tools
 
 import android.content.Context
+import android.provider.Telephony
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
+import android.telecom.TelecomManager
 import android.util.Log
 import fr.jnda.android.flashalert.FlashAlert
 import fr.jnda.android.flashalert.db.AppDatabase
@@ -27,10 +29,11 @@ class NotificationService : NotificationListenerService() {
     override fun onNotificationPosted(sbn: StatusBarNotification) {
         val pack = sbn.packageName
 
-
-
         GlobalScope.launch {
-            if (DeviceController.continueEvent(mContext)) {
+            val smsPackage = Telephony.Sms.getDefaultSmsPackage(mContext)
+            val callerPackage = mContext.getSystemService(TelecomManager::class.java)?.defaultDialerPackage?:"empty"
+
+            if (pack != smsPackage && pack != callerPackage && DeviceController.continueEvent(mContext)) {
 
                 val selectorDao = AppDatabase.INSTANCE?.appSelector()
                 if (selectorDao != null) {
