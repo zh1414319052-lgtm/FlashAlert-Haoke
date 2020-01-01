@@ -37,4 +37,5 @@
     <string name="tile_disabled">FlashAlert Disabled</string>
     <string name="sound_current_value" translatable="false">La valeur actuelle est de %s</string>
     <string name="sound_selected_value" translatable="false">La valeur séléctionnée est de %s</string>
+    <string name="info_issues" translatable="false">Issues  : %s</string>
 </resources>

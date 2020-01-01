@@ -38,10 +38,6 @@ class SettingsPreferenceFragment : androidx.preference.PreferenceFragmentCompat(
         super.onResume()
         val startSwitch = findPreference<SwitchPreference>("isActivate")
         startSwitch?.isChecked = PreferenceManager.getDefaultSharedPreferences(mContext).getBoolean("isActivate", true)
-
-        val screenSound = findPreference<Preference>("event_noiselimit")
-        screenSound?.summary = (PreferenceManager.getDefaultSharedPreferences(mContext).getInt("event_noiselimit", 0)).toString()
-
     }
 
     override fun onPermissionEvent(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
@@ -167,7 +163,13 @@ class SettingsPreferenceFragment : androidx.preference.PreferenceFragmentCompat(
         screenSound?.summary = (sharedPreferences.getInt("event_noiselimit", 0)).toString()
 
         screenSound?.setOnPreferenceClickListener {
-            AlertDialogSoundSelector().show(mActivity.supportFragmentManager, "tag")
+            val alertDialogSound =  AlertDialogSoundSelector()
+            alertDialogSound.show(mActivity.supportFragmentManager, "tag")
+            alertDialogSound.addDialogCloseListener(object : OnDialogCloseListener{
+                override fun onDialogClose() {
+                    refreshSoundLevel()
+                }
+            })
             true
         }
 
@@ -189,8 +191,11 @@ class SettingsPreferenceFragment : androidx.preference.PreferenceFragmentCompat(
                 true
             }
         }
+    }
 
-
+    private fun refreshSoundLevel(){
+        val screenSound = findPreference<Preference>("event_noiselimit")
+        screenSound?.summary = (PreferenceManager.getDefaultSharedPreferences(mContext).getInt("event_noiselimit", 0)).toString()
     }
 
     private fun disableOther(str: String) {

@@ -46,6 +46,7 @@ class Informations : AppCompatActivity() {
         txtPermissions.text = String.format(getString(R.string.info_premissions),"http://bit.ly/2E3NkWf")
         txtSources.text     = String.format(getString(R.string.info_sources),"https://gitlab.com/jnda/FlashAlert")
         txtChangeLog.text   = String.format(getString(R.string.info_changelog),"https://gitlab.com/jnda/FlashAlert/blob/master/CHANGELOG")
+        txtIssues.text   = String.format(getString(R.string.info_issues),"https://gitlab.com/jnda/FlashAlert/issues")
     }
 
     override fun onOptionsItemSelected(menuItem: MenuItem): Boolean {

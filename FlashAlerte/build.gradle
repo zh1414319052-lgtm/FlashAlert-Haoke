@@ -16,8 +16,8 @@ android {
         applicationId "fr.jnda.android.flashalert"
         minSdkVersion 23
         targetSdkVersion 29
-        versionCode 3434710
-        versionName "2.0.7"
+        versionCode 3954782
+        versionName "2.0.8"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
     buildTypes {

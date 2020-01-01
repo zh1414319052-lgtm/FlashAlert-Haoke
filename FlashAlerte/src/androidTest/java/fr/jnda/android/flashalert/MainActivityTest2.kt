@@ -42,7 +42,6 @@ class MainActivityTest2 {
     @Test
     fun mainActivityTest2() {
 
-
         val linearLayout = onView(
                 allOf(childAtPosition(
                         allOf(withId(R.id.recycler_view),

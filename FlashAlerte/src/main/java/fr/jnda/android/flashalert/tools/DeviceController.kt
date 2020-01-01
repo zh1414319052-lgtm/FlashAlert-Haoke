@@ -8,6 +8,7 @@ import android.os.PowerManager
 import android.provider.Settings
 import android.util.Log
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.edit
 import androidx.preference.PreferenceManager
 import fr.jnda.android.flashalert.FlashAlert
 import kotlinx.coroutines.delay
@@ -18,6 +19,8 @@ object DeviceController {
     private const val zenModeOff = 0
     private lateinit var compassInfo: CompassInfo
     private const val TAG = "DeviceController"
+    private const val delayFlash = 5000
+    private const val keyLastFlash = "lastFlash"
 
     @Synchronized
     suspend fun continueEvent(context: Context): Boolean{
@@ -32,6 +35,10 @@ object DeviceController {
 
         if (!isActive)
             return false
+
+        if ((sharedPreferences.getLong(keyLastFlash,-1) + delayFlash ) < System.currentTimeMillis()){
+            return false
+        }
 
         val onScreeOn = sharedPreferences.getBoolean("event_screenon",false)
         val isScreenOn = isScreenOn(context)
@@ -57,6 +64,9 @@ object DeviceController {
             return false
         }
 
+        sharedPreferences.edit {
+            putLong(keyLastFlash,System.currentTimeMillis())
+        }
         return true
     }
 

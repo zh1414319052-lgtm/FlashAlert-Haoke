@@ -18,6 +18,7 @@ class AlertDialogSoundSelector : DialogFragment() {
     private val df2: DecimalFormat = DecimalFormat("#.##")
     private val soundListener = SoundDetector()
     private lateinit var dispatcherJob: Job
+    private var listener: OnDialogCloseListener? = null
 
     override fun onDetach() {
         soundListener.stop()
@@ -65,11 +66,20 @@ class AlertDialogSoundSelector : DialogFragment() {
                     sharedPreferences.edit {
                         putInt("event_noiselimit",soundSlider.progress)
                     }
+                    listener?.onDialogClose()
                 }
             }
             builder.setCancelable(false)
             builder.create()
         }?: throw IllegalStateException("Activity cannot be null")
-
     }
+
+
+    fun addDialogCloseListener(listerner: OnDialogCloseListener){
+        this.listener = listerner
+    }
+}
+
+interface OnDialogCloseListener{
+    fun onDialogClose()
 }
