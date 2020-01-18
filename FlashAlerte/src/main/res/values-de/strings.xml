@@ -27,4 +27,9 @@
     <string name="tile_enabled">FlashAlert Aktiviert</string>
     <string name="tile_disabled">FlashAlert Deaktiviert</string>
     <string name="event_onlyflat">Nur wenn das Telefon liegt</string>
+    <string name="sound_current_value">Der aktuelle Wert beträgt %s</string>
+    <string name="sound_selected_value">Der ausgewählte Grenzwert ist %s</string>
+    <string name="event_apps">Benachrichtigungen von Anwendungen</string>
+    <string name="event_noisedetector">Bei Überschreiten eines akustischen Grenzwerts</string>
+    <string name="event_noiselimit">Akustischer Grenzwert</string>
 </resources>
