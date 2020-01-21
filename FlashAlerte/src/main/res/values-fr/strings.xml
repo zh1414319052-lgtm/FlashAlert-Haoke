@@ -27,4 +27,9 @@
     <string name="tile_enabled">FlashAlerte Activé</string>
     <string name="tile_disabled">FlashAlerte Désactivé</string>
     <string name="event_onlyflat">Seulement si le téléphone est à plat</string>
+    <string name="event_apps">Notifications d\'application</string>
+    <string name="event_noisedetector">Lorsqu\'une limite acoustique est dépassée</string>
+    <string name="event_noiselimit">Limite acoustique</string>
+    <string name="sound_current_value" >La valeur actuelle est de %s</string>
+    <string name="sound_selected_value" >La valeur actuelle est de %s</string>
 </resources>

@@ -24,6 +24,6 @@
         <Preference
             android:key="event_apps"
             android:summary="Détécter les notifications"
-            android:title="Notification des applications" >
+            android:title="@string/event_apps" >
         </Preference>
 </PreferenceScreen>

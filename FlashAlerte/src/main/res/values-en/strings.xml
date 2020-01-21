@@ -28,4 +28,9 @@
     <string name="tile_enabled">FlashAlert Enabled</string>
     <string name="tile_disabled">FlashAlert Disabled</string>
     <string name="event_onlyflat">Only if the phone is lying down</string>
+    <string name="sound_current_value" translatable="false">Current value %s</string>
+    <string name="sound_selected_value" translatable="false">" The selected value is %s"</string>
+    <string name="event_noisedetector">When an acoustic limit is exceeded</string>
+    <string name="event_noiselimit">Acoustic limit</string>
+    <string name="event_apps">Application notification</string>
 </resources>
