@@ -1,3 +1,7 @@
+## 2.0.9
+Correction pour Android 11
+Suppresion du contrôle du son environnant pour android 11+ ( impossible de garder la permission micro )
+Corrections internes
 ## 2.0.8
 Correction sur le slider de son
 Ajout d'un délai entre deux alertes

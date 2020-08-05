@@ -1,1 +1,0 @@
-Diese Anwendung nutzt das Kamerablitzes des Gerätes als optische Anzeige bei einem eingehendem Anruf, einer neuen SMS oder einer neuen Nachricht.
