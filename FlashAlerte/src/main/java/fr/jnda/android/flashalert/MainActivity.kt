@@ -58,8 +58,8 @@ class MainActivity : AppCompatActivity(){
         return super.onPrepareOptionsMenu(menu)
     }
 
-    override fun onOptionsItemSelected(item: MenuItem?): Boolean {
-        item?.run {
+    override fun onOptionsItemSelected(item: MenuItem): Boolean {
+        item.run {
             when(this.itemId){
                 R.id.action_info -> {
                     val intent = Intent(this@MainActivity,Informations::class.java)
@@ -68,8 +68,7 @@ class MainActivity : AppCompatActivity(){
                 }
                 R.id.action_refresh_apps -> {
                     val fragment = supportFragmentManager.findFragmentByTag("NOTIFYAPP")
-                    if (fragment == null || fragment !is AppListPreferenceFragment) {
-                    } else {
+                    if (fragment != null && fragment is AppListPreferenceFragment) {
                         fragment.refreshAppList()
                     }
                 }

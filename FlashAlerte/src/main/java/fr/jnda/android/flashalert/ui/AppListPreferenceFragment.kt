@@ -1,6 +1,5 @@
 package fr.jnda.android.flashalert.ui
 
-import android.annotation.SuppressLint
 import android.content.Context.TELECOM_SERVICE
 import android.content.pm.PackageManager
 import android.os.Bundle
@@ -62,7 +61,6 @@ class AppListPreferenceFragment : PreferenceFragmentCompat(), Preference.OnPrefe
         }
     }
 
-    @SuppressLint("SdCardPath")
     private fun reloadAppList(){
         //val drawable = ChromeFloatingCirclesDrawable.Builder(context).build()
 
@@ -78,11 +76,9 @@ class AppListPreferenceFragment : PreferenceFragmentCompat(), Preference.OnPrefe
 
                 if (appList.size == 0) {
                     pm?.let {
-
                         val packages = pm.getInstalledApplications(PackageManager.GET_META_DATA)
                         lateinit var appItem: AppItem
-                        packages.filter { pm.getLaunchIntentForPackage(it.packageName) != null && it.dataDir.startsWith("/data/user/") }.forEach {
-
+                        packages.filter { pm.getLaunchIntentForPackage(it.packageName) != null }.forEach {
 
                             appItem = AppItem(pm.getApplicationLabel(it).toString(), it.packageName, false)
                             val defaultSMS =Telephony.Sms.getDefaultSmsPackage(context)

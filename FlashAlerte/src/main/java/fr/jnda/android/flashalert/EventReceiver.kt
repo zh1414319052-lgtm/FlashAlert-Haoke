@@ -130,12 +130,12 @@ class EventReceiver : BroadcastReceiver() {
     }
 
     private fun contactAllowed(number: String?) : Boolean{
-        if (number == null)
-            return false
 
         when {
             sharedPreferences.getBoolean("settings_all",false) -> return true
             sharedPreferences.getBoolean("settings_contacts",false) -> return try {
+                if (number == null)
+                    return false
                 val resolver = mContext.contentResolver
                 val uri = Uri.withAppendedPath(PhoneLookup.CONTENT_FILTER_URI, Uri.encode(number))
                 val c = resolver.query(uri, arrayOf(PhoneLookup.DISPLAY_NAME), null, null, null)

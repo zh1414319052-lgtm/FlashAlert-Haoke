@@ -5,8 +5,9 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.content.SharedPreferences
 import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
-import android.util.Log
+import androidx.core.content.edit
 import androidx.preference.Preference
 import androidx.preference.PreferenceManager
 import androidx.preference.SwitchPreference
@@ -43,7 +44,6 @@ class SettingsPreferenceFragment : androidx.preference.PreferenceFragmentCompat(
     override fun onPermissionEvent(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
 
         for (i in permissions.indices) {
-            Log.d("JNDA","Permissions " + permissions[i])
             when (permissions[i]) {
                 "android.permission.RECEIVE_MMS",
                 "android.permission.RECEIVE_SMS" -> {
@@ -87,9 +87,10 @@ class SettingsPreferenceFragment : androidx.preference.PreferenceFragmentCompat(
         }
     }
 
+    private val listNotBoolean = listOf("lastFlash","event_noiselimit")
     @SuppressLint("InflateParams")
     override fun onSharedPreferenceChanged(p0: SharedPreferences?, p1: String?) {
-        if (p0 != null && p1 != null && p1 != "event_noiselimit") {
+        if (p0 != null && p1 != null && !listNotBoolean.contains(p1)) {
             val checked = p0.getBoolean(p1, false)
 
             when {
@@ -143,8 +144,8 @@ class SettingsPreferenceFragment : androidx.preference.PreferenceFragmentCompat(
     }
 
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
-        permissionHelper = PermissionHelper(activity!!)
-        if (!permissionHelper.cameraHasPermission()) {
+        permissionHelper = PermissionHelper(requireActivity())
+        if ((Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && Build.VERSION.SDK_INT < Build.VERSION_CODES.R) && !permissionHelper.cameraHasPermission()) {
             permissionHelper.displayInfo()
         }
         val sharedPreferences = PreferenceManager.getDefaultSharedPreferences(activity)
@@ -189,6 +190,14 @@ class SettingsPreferenceFragment : androidx.preference.PreferenceFragmentCompat(
                     permissionHelper.buildNotificationServiceAlertDialog().show()
                 }
                 true
+            }
+        }
+        if ((Build.VERSION.SDK_INT >= Build.VERSION_CODES.R)) {
+            switchSound?.isVisible = false
+            screenSound?.isVisible = false
+            sharedPreferences.edit(commit = true) {
+                putBoolean("event_noisedetector", false)
+                putInt("event_noiselimit", 0)
             }
         }
     }
