@@ -6,7 +6,6 @@ import android.hardware.Sensor
 import android.hardware.SensorManager
 import android.os.PowerManager
 import android.provider.Settings
-import android.util.Log
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.edit
 import androidx.preference.PreferenceManager
@@ -18,7 +17,6 @@ object DeviceController {
     private const val zenMode = "zen_mode"
     private const val zenModeOff = 0
     private lateinit var compassInfo: CompassInfo
-    private const val TAG = "DeviceController"
     private const val delayFlash = 5000
     private const val keyLastFlash = "lastFlash"
 
@@ -36,7 +34,11 @@ object DeviceController {
         if (!isActive)
             return false
 
-        if ((sharedPreferences.getLong(keyLastFlash,-1) + delayFlash ) < System.currentTimeMillis()){
+
+        val now = System.currentTimeMillis()
+        val defaultTime = (now + delayFlash + 2)
+
+        if ((sharedPreferences.getLong(keyLastFlash,defaultTime) + delayFlash ) > now){
             return false
         }
 
@@ -104,7 +106,6 @@ object DeviceController {
         val sound = SoundDetector()
         sound.start()
         val value = sound.getAverageLevel()
-        Log.d(TAG, "Value sound : $value")
         return value > limit
     }
 

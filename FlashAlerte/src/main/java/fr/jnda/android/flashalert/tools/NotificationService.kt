@@ -1,6 +1,7 @@
 package fr.jnda.android.flashalert.tools
 
 import android.content.Context
+import android.content.Intent
 import android.provider.Telephony
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
@@ -59,7 +60,19 @@ class NotificationService : NotificationListenerService() {
     }
 
     override fun onNotificationRemoved(sbn: StatusBarNotification) {
-        Log.i("Msg", "Notification Removed")
 
+        Log.i("Msg", "Notification Removed ${sbn.packageName}")
+        if (isDefaultDialer(mContext,sbn.packageName)){
+            mCameraImpl.stopStroboscope()
+        }
+
+    }
+
+    private fun isDefaultDialer(context: Context, packageNameToCheck: String = context.packageName): Boolean {
+        val dialingIntent = Intent(Intent.ACTION_DIAL)
+        val resolveInfoList = packageManager.queryIntentActivities(dialingIntent, 0)
+        if (resolveInfoList.size != 1)
+            return false
+        return packageNameToCheck == resolveInfoList[0].activityInfo.packageName
     }
 }

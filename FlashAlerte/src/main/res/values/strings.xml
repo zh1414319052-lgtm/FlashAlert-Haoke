@@ -35,10 +35,8 @@
     <string name="notify_list_apps">List of applications to notify</string>
     <string name="tile_enabled">FlashAlert Enabled</string>
     <string name="tile_disabled">FlashAlert Disabled</string>
-    <string name="sound_current_value">La valeur actuelle est de %s</string>
-    <string name="sound_selected_value">La valeur séléctionnée est de %s</string>
+    <string name="sound_current_value">The current value is  %s</string>
+    <string name="sound_selected_value">The selected value is %s</string>
     <string name="info_issues" translatable="false">Issues  : %s</string>
-    <string name="event_noiselimit">"Acoustic limit "</string>
-    <string name="event_noisedetector">When an acoustic limit is exceeded</string>
     <string name="event_apps">Application notification</string>
 </resources>
