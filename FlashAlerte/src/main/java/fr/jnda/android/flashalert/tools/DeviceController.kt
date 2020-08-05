@@ -21,11 +21,11 @@ object DeviceController {
     private const val keyLastFlash = "lastFlash"
 
     @Synchronized
-    suspend fun continueEvent(context: Context): Boolean{
+    suspend fun continueEvent(context: Context, test: Boolean = false): Boolean{
         val sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context)
         // Controle si le device a une camera avec flash
         val hasFlash = context.packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA_FLASH)
-        if (!hasFlash)
+        if (!hasFlash && !test)
             return false
 
         // Controle si l'application est active ou non
@@ -36,9 +36,8 @@ object DeviceController {
 
 
         val now = System.currentTimeMillis()
-        val defaultTime = (now + delayFlash + 2)
 
-        if ((sharedPreferences.getLong(keyLastFlash,defaultTime) + delayFlash ) > now){
+        if ((sharedPreferences.getLong(keyLastFlash,(now- delayFlash) ) + delayFlash) > now){
             return false
         }
 
