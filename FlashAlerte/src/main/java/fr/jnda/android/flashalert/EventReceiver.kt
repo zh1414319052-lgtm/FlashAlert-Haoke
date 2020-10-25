@@ -11,6 +11,7 @@ import android.provider.ContactsContract.PhoneLookup
 import android.provider.Telephony
 import android.telephony.SmsMessage
 import android.telephony.TelephonyManager
+import android.util.Log
 import androidx.preference.PreferenceManager
 import fr.jnda.android.flashalert.impl.CameraImpl
 import fr.jnda.android.flashalert.tools.DeviceController
@@ -26,7 +27,7 @@ class EventReceiver : BroadcastReceiver() {
     private lateinit var mContext: Context
     private val actionMMSReceived = "android.provider.Telephony.WAP_PUSH_RECEIVED"
     private val mmsDataType = "application/vnd.wap.mms-message"
-
+    private val whiteListEvent = listOf("")
 
     override fun onReceive(context: Context, intent: Intent) {
 
@@ -35,7 +36,8 @@ class EventReceiver : BroadcastReceiver() {
         mContext = context
 
         GlobalScope.launch {
-            if (DeviceController.continueEvent(mContext)) {
+            Log.d(TAG, "onReceive: action ${intent.action}")
+            if (DeviceController.continueEvent(mContext) || intent.isWhiteListed()) {
                 when (intent.action) {
                     "android.provider.Telephony.SMS_RECEIVED",
                     "android.provider.Telephony.WAP_PUSH_RECEIVED" -> {
@@ -49,11 +51,24 @@ class EventReceiver : BroadcastReceiver() {
                         }
                     }
                 }
+            } else {
+                Log.d(TAG, "onReceive: DeviceController false")
+                if(intent.action == "android.intent.action.PHONE_STATE"){
+                    for (value in intent.extras?.keySet()!!){
+                        Log.d(TAG, "doStuffCall KO : key $value -- value ${intent.extras!!.get(value)}")
+                    }
+                }
             }
         }
     }
 
+    private fun Intent.isWhiteListed(): Boolean {
+        return if(this.action == "android.intent.action.PHONE_STATE" ){
+            return this.hasExtra("state") && (this.getStringExtra("state") == "OFFHOOK")
+        }
+        else false
 
+    }
 
     private fun getMMSPhoneNumber(intent: Intent?): String?{
         val action = intent?.action
@@ -105,6 +120,7 @@ class EventReceiver : BroadcastReceiver() {
         }
     }
 
+    private val TAG = "EventReceiver"
     private fun doStuffCall(intent: Intent){
         val state = intent.getStringExtra(TelephonyManager.EXTRA_STATE)
         val number = intent.getStringExtra(TelephonyManager.EXTRA_INCOMING_NUMBER)

@@ -24,6 +24,7 @@ object DeviceController {
     suspend fun continueEvent(context: Context, test: Boolean = false): Boolean{
         val sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context)
         // Controle si le device a une camera avec flash
+
         val hasFlash = context.packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA_FLASH)
         if (!hasFlash && !test)
             return false
