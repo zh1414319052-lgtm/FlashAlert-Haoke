@@ -64,7 +64,8 @@ class EventReceiver : BroadcastReceiver() {
 
     private fun Intent.isWhiteListed(): Boolean {
         return if(this.action == "android.intent.action.PHONE_STATE" ){
-            return this.hasExtra("state") && (this.getStringExtra("state") == "OFFHOOK")
+            return this.hasExtra("state") &&
+                    (this.getStringExtra("state") == "OFFHOOK" || this.getStringExtra("state") =="IDLE")
         }
         else false
 
