@@ -27,7 +27,6 @@ class EventReceiver : BroadcastReceiver() {
     private lateinit var mContext: Context
     private val actionMMSReceived = "android.provider.Telephony.WAP_PUSH_RECEIVED"
     private val mmsDataType = "application/vnd.wap.mms-message"
-    private val whiteListEvent = listOf("")
 
     override fun onReceive(context: Context, intent: Intent) {
 
@@ -49,13 +48,6 @@ class EventReceiver : BroadcastReceiver() {
                         if (sharedPreferences.getBoolean("event_call", false)) {
                             doStuffCall(intent)
                         }
-                    }
-                }
-            } else {
-                Log.d(TAG, "onReceive: DeviceController false")
-                if(intent.action == "android.intent.action.PHONE_STATE"){
-                    for (value in intent.extras?.keySet()!!){
-                        Log.d(TAG, "doStuffCall KO : key $value -- value ${intent.extras!!.get(value)}")
                     }
                 }
             }
