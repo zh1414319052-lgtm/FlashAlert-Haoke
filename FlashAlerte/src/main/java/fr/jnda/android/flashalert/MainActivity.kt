@@ -51,10 +51,7 @@ class MainActivity : AppCompatActivity(){
     override fun onPrepareOptionsMenu(menu: Menu?): Boolean {
         val fragment = supportFragmentManager.findFragmentByTag("NOTIFYAPP")
         val refresh = fragment != null && fragment.isVisible
-        val item = menu?.findItem(R.id.action_refresh_apps)
-        item?.apply {
-            isVisible = refresh
-        }
+        menu?.findItem(R.id.action_refresh_apps)?.apply { isVisible = refresh }
         return super.onPrepareOptionsMenu(menu)
     }
 

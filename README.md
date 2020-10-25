@@ -1,30 +1,33 @@
-# FlashAlert
+## FlashAlert ##
 
-Cette application permet d'avoir une notification visuelle lors de la réception d'un appel ou un message SMS/MMS.
-Cette notification est réalisée grace au flash de l'appareil photo, si le device en est équipé.
+Cette application permet d'avoir une alerte visuelle lors de la réception d'un appel, un message SMS/MMS ou lors de la réception d'une notification.
 
-[<img src="https://fdroid.gitlab.io/artwork/badge/get-it-on.png"
+Cette alerte est réalisée grâce au flash de l'appareil photo, si le terminal en est équipé.
+
+Alerte proposée sur les événements  :
+ * Alerte sur les appels
+ * Alerte sur les messages SMS / MMS
+ * Alerte sur les notifications applicatives ( Whatsapp, Banque .... )
+ 
+Alerte activée sur des conditions : 
+
+ * Sur l'ensemble des appels / SMS ou uniquement sur les contacts du terminal.
+ * Si l'écran est éteint 
+ * Si le terminal est à plat.
+ * Peut passer outre le mode ne pas déranger.
+
+Paramétrage possible: 
+
+ * Mode jour / nuit.
+
+ -------------------------
+ 
+ L'application est disponible sur le magasin FDroid ( cliquez sur l'icône pour y accéder )
+ 
+ [<img src="https://fdroid.gitlab.io/artwork/badge/get-it-on.png"
      alt="Get it on F-Droid"
      height="80">](https://f-droid.org/packages/fr.jnda.android.flashalert/)
 
-# Options
-<dl>
-  <dt>Détection sur le type d'évenement</dt>
-  <dd>Sur la réception d'un appel téléphonique.</dd>
-  <dd>Sur la réception d'un SMS ou MMS.</dd>
-  <dd>Sur une notification applicative.</dd>
+Dernière état de la compilation :  
 
-  <dt>Détéction sur le type de contact</dt>
-  <dd>Notification pour tous les contacts.</dd>
-  <dd>Notification sur les contacts du téléphone.</dd>
-  
-  <dt>Notification si l'écran est éteint</dt>
-  
-  <dt>Gestion du mode ne pas déranger ( DND Mode )</dt>
-  
-  <dt>Mode nuit </dt>
-</dl>
-
-# Status de compilation 
-
-Etat de la dernière compilation : [![build status](https://gitlab.com/jnda/FlashAlert/badges/master/build.svg)](https://gitlab.com/jnda/FlashAlert/builds)
+[![pipeline status](https://gitlab.com/jnda/FlashAlert/badges/master/pipeline.svg)](https://gitlab.com/jnda/FlashAlert/-/commits/master)
