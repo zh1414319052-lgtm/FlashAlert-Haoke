@@ -6,12 +6,8 @@
         <item name="colorPrimary">@color/colorPrimaryNight</item>
         <item name="colorPrimaryDark">@color/colorPrimaryDarkNight</item>
         <item name="colorAccent">@color/colorAccentNight</item>
-        <item name="android:listSeparatorTextViewStyle">@style/ListSeparatorText</item>
     </style>
 
-    <style name="ListSeparatorText" parent="android:Widget.TextView">
-        <item name="android:background">@color/colorPrimary</item>
-    </style>
 
     <style name="PreferenceScreen" parent="Theme.AppCompat.DayNight">
         <item name="android:textColor">@color/colorPrimary</item>

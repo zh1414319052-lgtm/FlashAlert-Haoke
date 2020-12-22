@@ -6,6 +6,7 @@ import android.hardware.Sensor
 import android.hardware.SensorManager
 import android.os.PowerManager
 import android.provider.Settings
+import android.util.Log
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.edit
 import androidx.preference.PreferenceManager
@@ -19,7 +20,8 @@ object DeviceController {
     private lateinit var compassInfo: CompassInfo
     private const val delayFlash = 5000
     private const val keyLastFlash = "lastFlash"
-
+    private const val TAG = "DeviceController"
+    
     @Synchronized
     suspend fun continueEvent(context: Context, test: Boolean = false): Boolean{
         val sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context)
@@ -28,26 +30,27 @@ object DeviceController {
         val hasFlash = context.packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA_FLASH)
         if (!hasFlash && !test)
             return false
-
+        Log.d(TAG, "continueEvent: 1 ")
         // Controle si l'application est active ou non
         val isActive = sharedPreferences.getBoolean("isActivate",true)
 
         if (!isActive)
             return false
 
-
+        Log.d(TAG, "continueEvent: 2")
         val now = System.currentTimeMillis()
 
         if ((sharedPreferences.getLong(keyLastFlash,(now- delayFlash) ) + delayFlash) > now){
             return false
         }
-
+        Log.d(TAG, "continueEvent: 3")
         val onScreeOn = sharedPreferences.getBoolean("event_screenon",false)
         val isScreenOn = isScreenOn(context)
         if (onScreeOn && isScreenOn && !FlashAlert.isRunning)
             return false
-
+        Log.d(TAG, "continueEvent: 4")
         val dnd = getDNDMode(context)
+        Log.d(TAG, "continueEvent: DND $dnd")
         // 0 - If DnD is off.
         // 1 - If DnD is on -RenderScript.Priority Only
         // 2 - If DnD is on - Total Silence
@@ -55,17 +58,17 @@ object DeviceController {
         if (dnd > 0 && !sharedPreferences.getBoolean("event_dnd", false) && !FlashAlert.isRunning){
             return false
         }
-
+        Log.d(TAG, "continueEvent: 5")
         val onlyFlat = sharedPreferences.getBoolean("event_onlyflat",false)
         if (onlyFlat && !FlashAlert.isRunning && !deviceIsFlat(context))
             return false
-
+        Log.d(TAG, "continueEvent: 6")
         val perferenceNoise = sharedPreferences.getBoolean("event_noisedetector",true)
         val noiseLimit = sharedPreferences.getInt("event_noiselimit",80)
         if(perferenceNoise && !FlashAlert.isRunning && !noiseIsImportant(noiseLimit)){
             return false
         }
-
+        Log.d(TAG, "continueEvent: 7")
         sharedPreferences.edit {
             putLong(keyLastFlash,System.currentTimeMillis())
         }

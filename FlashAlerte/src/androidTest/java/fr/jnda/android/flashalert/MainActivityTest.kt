@@ -18,12 +18,10 @@ import org.hamcrest.Matcher
 import org.hamcrest.Matchers.allOf
 import org.hamcrest.TypeSafeMatcher
 import org.junit.Before
-import org.junit.ClassRule
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import tools.fastlane.screengrab.Screengrab
-import java.util.*
 
 
 @LargeTest
@@ -50,11 +48,6 @@ class MainActivityTest {
     @Before
     fun setUp() {
        context = InstrumentationRegistry.getInstrumentation().context
-    }
-    companion object{
-        @ClassRule
-        @JvmField
-        val localeTestRule = ForceLocaleRule(Locale.ENGLISH)
     }
 
     @Test

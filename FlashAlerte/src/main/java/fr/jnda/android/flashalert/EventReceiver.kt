@@ -117,7 +117,7 @@ class EventReceiver : BroadcastReceiver() {
     private fun doStuffCall(intent: Intent){
         val state = intent.getStringExtra(TelephonyManager.EXTRA_STATE)
         val number = intent.getStringExtra(TelephonyManager.EXTRA_INCOMING_NUMBER)
-
+        Log.d(TAG, "doStuffCall state : $state")
         state?.apply {
             when (this) {
                 "RINGING" -> {
