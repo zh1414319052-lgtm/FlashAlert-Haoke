@@ -69,7 +69,7 @@ assembleDebug:
     - ./gradlew assembleRelease
   artifacts:
     paths:
-      - app/build/outputs/
+      - FlashAlerte/build/outputs/
 
 # Run all tests, if any fails, interrupt the pipeline(fail it)
 debugTests:
