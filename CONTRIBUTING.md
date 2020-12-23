@@ -1,2 +1,2 @@
-- Jose N
+- Jose N (https://gitlab.com/users/jnda)
 - Eike (https://gitlab.com/eiked)
