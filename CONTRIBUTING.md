@@ -1,3 +1,2 @@
-Jose N
-
-Eike (https://gitlab.com/eiked)
+- Jose N
+- Eike (https://gitlab.com/eiked)
