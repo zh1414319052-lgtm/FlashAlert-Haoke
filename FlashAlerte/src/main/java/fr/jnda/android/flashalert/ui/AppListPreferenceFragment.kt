@@ -41,8 +41,8 @@ class AppListPreferenceFragment : PreferenceFragmentCompat(), Preference.OnPrefe
     }
 
     private fun showDialog(){
-        fragmentManager?.beginTransaction()?.apply {
-            val prev = fragmentManager?.findFragmentByTag("dialog")
+        requireActivity().supportFragmentManager.beginTransaction().apply {
+            val prev = requireActivity().supportFragmentManager.findFragmentByTag("dialog")
             if (prev != null) {
                 remove(prev)
             }

@@ -31,4 +31,6 @@
     <string name="event_apps">Application notification</string>
     <string name="sound_current_value">The current value is  %s</string>
     <string name="sound_selected_value">The selected value is %s</string>
+    <string name="ok">Ok</string>
+    <string name="cancel">Cancel</string>
 </resources>

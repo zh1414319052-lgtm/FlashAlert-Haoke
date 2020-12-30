@@ -1,0 +1,2 @@
+* Mise à jour des librairies
+* Corrections sur des actions dépréciées

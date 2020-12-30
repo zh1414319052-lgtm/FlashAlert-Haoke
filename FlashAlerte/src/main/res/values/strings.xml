@@ -39,4 +39,6 @@
     <string name="sound_selected_value">The selected value is %s</string>
     <string name="info_issues" translatable="false">Issues  : %s</string>
     <string name="event_apps">Application notification</string>
+    <string name="ok">Ok</string>
+    <string name="cancel">Cancel</string>
 </resources>

@@ -77,9 +77,9 @@ class PermissionHelper(private val context: Activity){
         val alertDialogBuilder = AlertDialog.Builder(context)
         alertDialogBuilder.setTitle(R.string.notification_listener_permission)
         alertDialogBuilder.setMessage(R.string.notification_listener_permission_explanation)
-        alertDialogBuilder.setPositiveButton(android.R.string.yes
+        alertDialogBuilder.setPositiveButton(R.string.ok
         ) { _, _ -> context.startActivityForResult(Intent(ACTION_NOTIFICATION_LISTENER_SETTINGS),6719) }
-        alertDialogBuilder.setNegativeButton(android.R.string.no
+        alertDialogBuilder.setNegativeButton(R.string.cancel
         ) { dialog, _ -> dialog.dismiss()  }
         return alertDialogBuilder.create()
     }

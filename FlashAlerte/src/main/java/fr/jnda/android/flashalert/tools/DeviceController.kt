@@ -97,12 +97,10 @@ object DeviceController {
             }
         })
         val accelerometer = mSensorManager.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR)
-        var state = false
         mSensorManager.registerListener(compassInfo, accelerometer, SensorManager.SENSOR_DELAY_UI)
         delay(500)
-        state = compassInfo.flatEnough()
 
-        return state
+        return compassInfo.flatEnough()
     }
 
     private suspend fun noiseIsImportant(limit: Int): Boolean{

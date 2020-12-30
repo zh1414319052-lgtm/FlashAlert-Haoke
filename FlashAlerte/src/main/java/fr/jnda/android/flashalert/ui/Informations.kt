@@ -10,14 +10,16 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.content.pm.PackageInfoCompat
 import fr.jnda.android.flashalert.R
-import kotlinx.android.synthetic.main.activity_informations.*
-
+import fr.jnda.android.flashalert.databinding.ActivityInformationsBinding
 
 class Informations : AppCompatActivity() {
 
+    private lateinit var binding: ActivityInformationsBinding
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_informations)
+        binding = ActivityInformationsBinding.inflate(layoutInflater)
+        setContentView(binding.root)
         intent?.extras?.let {
             changeNightStyle(it.getBoolean("nightmode",false))
         }
@@ -41,12 +43,12 @@ class Informations : AppCompatActivity() {
             setHomeAsUpIndicator(R.drawable.ic_arrow_back_black_24dp)
         }
 
-        txtVersion.text     = String.format(getString(R.string.info_version),pInfo?.versionName?: "99.99.99")
-        txtVersionCode.text = String.format(getString(R.string.info_version_code), pInfo?.let {PackageInfoCompat.getLongVersionCode(pInfo).toString() }?: "00000000")
-        txtPermissions.text = String.format(getString(R.string.info_premissions),"http://bit.ly/2E3NkWf")
-        txtSources.text     = String.format(getString(R.string.info_sources),"https://gitlab.com/jnda/FlashAlert")
-        txtChangeLog.text   = String.format(getString(R.string.info_changelog),"https://gitlab.com/jnda/FlashAlert/blob/master/CHANGELOG")
-        txtIssues.text   = String.format(getString(R.string.info_issues),"https://gitlab.com/jnda/FlashAlert/issues")
+        binding.txtVersion.text     = String.format(getString(R.string.info_version),pInfo?.versionName?: "99.99.99")
+        binding.txtVersionCode.text = String.format(getString(R.string.info_version_code), pInfo?.let {PackageInfoCompat.getLongVersionCode(pInfo).toString() }?: "00000000")
+        binding.txtPermissions.text = String.format(getString(R.string.info_premissions),"http://bit.ly/2E3NkWf")
+        binding.txtSources.text     = String.format(getString(R.string.info_sources),"https://gitlab.com/jnda/FlashAlert")
+        binding.txtChangeLog.text   = String.format(getString(R.string.info_changelog),"https://gitlab.com/jnda/FlashAlert/blob/master/CHANGELOG")
+        binding.txtIssues.text   = String.format(getString(R.string.info_issues),"https://gitlab.com/jnda/FlashAlert/issues")
     }
 
     override fun onOptionsItemSelected(menuItem: MenuItem): Boolean {
