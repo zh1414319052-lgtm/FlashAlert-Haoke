@@ -1,4 +1,4 @@
-##2.1.0
+## 2.1.0
 * Mise à jour des librairies
 * Corrections sur des actions dépréciées
 * Suppression des fichiers inutilisés
