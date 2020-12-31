@@ -15,7 +15,7 @@
     <string name="error">Fehler</string>
     <string name="alert_no_flash">Ihr Gerät scheint keinen Blitz zu haben. Die App funktioniert nicht.</string>
     <string name="toolbar_info">Übrigens…</string>
-    <string name="settings_night">Nutzung des Nachtmodus</string>
+    <string name="settings_night">Thema</string>
     <string name="event_actif">Aktiviert</string>
     <string name="title_activate">Programmaktivierung</string>
     <string name="refresh_apps" >Aktualisieren</string>

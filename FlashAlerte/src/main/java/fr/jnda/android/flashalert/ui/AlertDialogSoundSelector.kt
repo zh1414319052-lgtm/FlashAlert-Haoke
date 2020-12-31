@@ -79,7 +79,3 @@ class AlertDialogSoundSelector : DialogFragment() {
         this.listener = listerner
     }
 }
-
-interface OnDialogCloseListener{
-    fun onDialogClose()
-}

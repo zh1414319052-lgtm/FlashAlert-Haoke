@@ -1,3 +1,4 @@
 * Upgrade libraries
 * Fix deprecated methods
 * Remove unsed files
+* Improved theme change

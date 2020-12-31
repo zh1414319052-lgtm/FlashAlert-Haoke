@@ -9,8 +9,6 @@ import android.view.Menu
 import android.view.MenuItem
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
-import androidx.appcompat.app.AppCompatDelegate
-import androidx.preference.PreferenceManager
 import fr.jnda.android.flashalert.ui.AppListPreferenceFragment
 import fr.jnda.android.flashalert.ui.Informations
 import fr.jnda.android.flashalert.ui.SettingsPreferenceFragment
@@ -59,9 +57,7 @@ class MainActivity : AppCompatActivity(){
         item.run {
             when(this.itemId){
                 R.id.action_info -> {
-                    val intent = Intent(this@MainActivity,Informations::class.java)
-                    intent.putExtra("nightmode",PreferenceManager.getDefaultSharedPreferences(this@MainActivity).getBoolean("settings_dayAndNight",false))
-                    startActivity(intent)
+                    startActivity(Intent(this@MainActivity,Informations::class.java))
                 }
                 R.id.action_refresh_apps -> {
                     val fragment = supportFragmentManager.findFragmentByTag("NOTIFYAPP")
@@ -112,13 +108,6 @@ class MainActivity : AppCompatActivity(){
                 this.title = Html.fromHtml(title)
             }
         }
-    }
-
-    fun changeNightStyle(bool: Boolean){
-        if (bool)
-            delegate.localNightMode = AppCompatDelegate.MODE_NIGHT_YES
-        else
-            delegate.localNightMode = AppCompatDelegate.MODE_NIGHT_NO
     }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {

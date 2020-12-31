@@ -7,10 +7,10 @@ import android.os.Bundle
 import android.text.Html
 import android.view.MenuItem
 import androidx.appcompat.app.AppCompatActivity
-import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.content.pm.PackageInfoCompat
 import fr.jnda.android.flashalert.R
 import fr.jnda.android.flashalert.databinding.ActivityInformationsBinding
+import fr.jnda.android.flashalert.tools.ThemeSelector
 
 class Informations : AppCompatActivity() {
 
@@ -20,9 +20,8 @@ class Informations : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivityInformationsBinding.inflate(layoutInflater)
         setContentView(binding.root)
-        intent?.extras?.let {
-            changeNightStyle(it.getBoolean("nightmode",false))
-        }
+        delegate.localNightMode = ThemeSelector.getTheme(this.applicationContext)
+
         var pInfo : PackageInfo? = null
         try {
              pInfo = packageManager.getPackageInfo(packageName, 0)
@@ -56,12 +55,5 @@ class Informations : AppCompatActivity() {
            finish()
         }
         return super.onOptionsItemSelected(menuItem)
-    }
-
-    private fun changeNightStyle(bool: Boolean){
-        if (bool)
-            delegate.localNightMode = AppCompatDelegate.MODE_NIGHT_YES
-        else
-            delegate.localNightMode = AppCompatDelegate.MODE_NIGHT_NO
     }
 }

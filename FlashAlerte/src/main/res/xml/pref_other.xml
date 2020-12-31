@@ -24,8 +24,8 @@
             android:key="event_noiselimit"
             android:title="Limite"/>
 
-        <SwitchPreference
-            android:key="settings_dayAndNight"
+        <Preference
+            android:key="settings_theme"
             android:title="@string/settings_night" />
     </PreferenceCategory>
 

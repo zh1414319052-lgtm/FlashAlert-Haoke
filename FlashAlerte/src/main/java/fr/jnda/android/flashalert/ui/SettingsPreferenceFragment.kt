@@ -15,6 +15,7 @@ import fr.jnda.android.flashalert.MainActivity
 import fr.jnda.android.flashalert.R
 import fr.jnda.android.flashalert.impl.IPermissionCallBack
 import fr.jnda.android.flashalert.tools.PermissionHelper
+import fr.jnda.android.flashalert.tools.ThemeSelector
 
 
 /**
@@ -87,16 +88,12 @@ class SettingsPreferenceFragment : androidx.preference.PreferenceFragmentCompat(
         }
     }
 
-    private val listNotBoolean = listOf("lastFlash","event_noiselimit")
     @SuppressLint("InflateParams")
     override fun onSharedPreferenceChanged(p0: SharedPreferences?, p1: String?) {
-        if (p0 != null && p1 != null && !listNotBoolean.contains(p1)) {
+        if (p0 != null && p1 != null && isBooleanPreferences(p0,p1)) {
             val checked = p0.getBoolean(p1, false)
 
             when {
-                p1 == "settings_dayAndNight" -> {
-                    mActivity.changeNightStyle(checked)
-                }
                 p1 == "event_call" && checked -> {
                     if (!permissionHelper.callHasPermission())
                         permissionHelper.askPermission(Manifest.permission.READ_PHONE_STATE, Manifest.permission.READ_CALL_LOG)
@@ -128,6 +125,11 @@ class SettingsPreferenceFragment : androidx.preference.PreferenceFragmentCompat(
         }
     }
 
+    private fun isBooleanPreferences(prefs: SharedPreferences, key: String): Boolean{
+        val all = prefs.all
+        return if (all[key] != null) all[key] is Boolean else false
+    }
+
     override fun onAttach(context: Context) {
         super.onAttach(context)
         mContext = context
@@ -157,11 +159,26 @@ class SettingsPreferenceFragment : androidx.preference.PreferenceFragmentCompat(
         val switchContact = findPreference<SwitchPreference>("settings_contacts")
         val switchSound = findPreference<SwitchPreference>("event_noisedetector")
         val screenSound = findPreference<Preference>("event_noiselimit")
+        val dayAndNight = findPreference<Preference>("settings_theme")
+
         switchSMS?.isChecked = (sharedPreferences.getBoolean("event_sms", false) && permissionHelper.smsHasPermission())
         switchCall?.isChecked = (sharedPreferences.getBoolean("event_call", false) && permissionHelper.callHasPermission())
+
         switchContact?.isChecked = (sharedPreferences.getBoolean("settings_contacts", false) && permissionHelper.contactsHasPermission())
+
         switchSound?.isChecked = (sharedPreferences.getBoolean("event_noisedetector", false) && permissionHelper.soundHasPermission())
         screenSound?.summary = (sharedPreferences.getInt("event_noiselimit", 0)).toString()
+
+        dayAndNight?.setOnPreferenceClickListener {
+            val alertDialogTheme =  AlertDialogThemeSelector()
+            alertDialogTheme.show(mActivity.supportFragmentManager, "tag")
+            alertDialogTheme.addDialogCloseListener(object : OnDialogCloseListener {
+                override fun onDialogClose() {
+                    mActivity.delegate.localNightMode = ThemeSelector.getTheme(requireContext())
+                }
+            })
+            true
+        }
 
         screenSound?.setOnPreferenceClickListener {
             val alertDialogSound =  AlertDialogSoundSelector()

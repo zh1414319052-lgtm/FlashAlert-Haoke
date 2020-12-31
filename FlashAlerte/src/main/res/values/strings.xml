@@ -24,7 +24,7 @@
     <string name="event_dnd">Bypass do not disturb mode</string>
     <string name="event_onlyflat">Only if the phone is lying down</string>
     <string name="toolbar_info">Info</string>
-    <string name="settings_night">"Use dark mode "</string>
+    <string name="settings_night">Theme</string>
     <string name="event_actif">Active</string>
     <string name="title_activate">Activation of the application</string>
     <string name="refresh_apps" >Refresh</string>
