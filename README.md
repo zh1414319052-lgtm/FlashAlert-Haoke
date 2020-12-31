@@ -42,12 +42,33 @@ Paramétrage possible:
   * "Utiliser le mode nuit" force l'application à se mettre avec des couleurs plus sombres.
   Si votre terminal utilise déjà un thème sombre se dernier sera automatiquement utilisé.
 
+-------------------------
+
+Permissions utilisées :
+  * android.permission.CAMERA = Permet d'accéder au flash de la camera
+  * android.permission.FLASHLIGHT = Permet d'accéder au flash de la camera
+  * android.permission.RECEIVE_SMS = Permet de détecter la réception d'un SMS
+  * android.permission.RECEIVE_MMS = Permet de détecter la réception d'un MMS
+  * android.permission.READ_PHONE_STATE =  = Permet de détecter la réception d'un appels
+  * android.permission.READ_CONTACTS  = Permet de vérifier si le contact appelant ( ou émetteur d'un message) se trouve dans vos contact.
+  * android.permission.READ_CALL_LOG = Permet d'obtenir le numéro de téléphone d'un appelant
+  * android.permission.RECORD_AUDIO = Permet d'utiliser le contrôle de bruit environnant
+  * android.permission.QUERY_ALL_PACKAGES = Permet de lister les applications pour les notifications.
+
+
+-------------------------
+Dernière état de la compilation :  
+
+[![pipeline status](https://gitlab.com/jnda/FlashAlert/badges/master/pipeline.svg)](https://gitlab.com/jnda/FlashAlert/-/commits/master)
+
+Compilation :
+
+  > ./gradlew assembleRelease
+
+-------------------------
+
  L'application est disponible sur le magasin FDroid ( cliquez sur l'icône pour y accéder )
 
  [<img src="https://fdroid.gitlab.io/artwork/badge/get-it-on.png"
      alt="Get it on F-Droid"
      height="80">](https://f-droid.org/packages/fr.jnda.android.flashalert/)
-
-Dernière état de la compilation :  
-
-[![pipeline status](https://gitlab.com/jnda/FlashAlert/badges/master/pipeline.svg)](https://gitlab.com/jnda/FlashAlert/-/commits/master)
