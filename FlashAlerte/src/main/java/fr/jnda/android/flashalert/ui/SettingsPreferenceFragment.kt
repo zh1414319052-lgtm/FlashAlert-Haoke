@@ -147,7 +147,7 @@ class SettingsPreferenceFragment : androidx.preference.PreferenceFragmentCompat(
 
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
         permissionHelper = PermissionHelper(requireActivity())
-        if ((Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && Build.VERSION.SDK_INT < Build.VERSION_CODES.R) && !permissionHelper.cameraHasPermission()) {
+        if ((Build.VERSION.SDK_INT < Build.VERSION_CODES.R) && !permissionHelper.cameraHasPermission()) {
             permissionHelper.displayInfo()
         }
         val sharedPreferences = PreferenceManager.getDefaultSharedPreferences(activity)

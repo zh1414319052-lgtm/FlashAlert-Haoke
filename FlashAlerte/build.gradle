@@ -9,11 +9,11 @@ def vCode = (int) (((new Date().getTime() / 1000) - 1538344800) / 10)
 println "Vcode is : " +vCode
 
 android {
-    compileSdkVersion 30
+    compileSdkVersion 31
     defaultConfig {
         applicationId "fr.jnda.android.flashalert"
         minSdkVersion 23
-        targetSdkVersion 30
+        targetSdkVersion 31
         versionCode 9242801
         versionName "2.1.1"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"

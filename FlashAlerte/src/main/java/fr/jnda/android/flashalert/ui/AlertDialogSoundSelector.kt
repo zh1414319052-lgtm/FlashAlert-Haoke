@@ -19,6 +19,7 @@ class AlertDialogSoundSelector : DialogFragment() {
     private val soundListener = SoundDetector()
     private lateinit var dispatcherJob: Job
     private var listener: OnDialogCloseListener? = null
+    private val soundScope = MainScope()
 
     override fun onDetach() {
         soundListener.stop()
@@ -45,7 +46,7 @@ class AlertDialogSoundSelector : DialogFragment() {
 
                 soundListener.start()
                 soundSlider.max = soundListener.getMaxLevel().toInt()
-                dispatcherJob = GlobalScope.launch(Dispatchers.Main) {
+                dispatcherJob = soundScope.launch(Dispatchers.Main) {
                     while(soundListener.timerIsRunning()){
                         if(this@AlertDialogSoundSelector.isAdded)
                             currentText.text =  String.format(getString(R.string.sound_current_value), df2.format(soundListener.getLastValue()))

@@ -5,6 +5,7 @@ import kotlinx.coroutines.*
 
 class AppEntryRepository(private val mDao: AppSelectorDao) {
 
+    private val bddScope = MainScope()
 
     suspend fun getAllApps(): List<AppItem>{
         return withContext(Dispatchers.Default) {
@@ -18,19 +19,19 @@ class AppEntryRepository(private val mDao: AppSelectorDao) {
         }
     }
     fun inserAppItem(appItem: AppItem): Job{
-        return GlobalScope.launch {
+        return bddScope.launch(Dispatchers.IO) {
             mDao.insertApp(appItem)
         }
     }
 
     fun deleteAppItem(appItem: AppItem): Job{
-        return GlobalScope.launch {
+        return bddScope.launch(Dispatchers.IO)  {
             mDao.deleteApp(appItem)
         }
     }
 
     fun updateItemFromPackage(packageId: String,selected: Boolean): Job{
-        return GlobalScope.launch {
+        return bddScope.launch(Dispatchers.IO)  {
             mDao.updateFromPackage(packageId, selected)
         }
     }

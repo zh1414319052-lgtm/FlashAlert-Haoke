@@ -15,9 +15,7 @@ import fr.jnda.android.flashalert.R
 import fr.jnda.android.flashalert.db.AppDatabase
 import fr.jnda.android.flashalert.db.AppEntryRepository
 import fr.jnda.android.flashalert.poko.AppItem
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.GlobalScope
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.*
 import java.util.*
 
 
@@ -28,6 +26,7 @@ class AppListPreferenceFragment : PreferenceFragmentCompat(), Preference.OnPrefe
     private lateinit var appList: MutableList<AppItem>
     private lateinit var screen: PreferenceScreen
     private lateinit var dialogFragment: WaitDialogFragment
+    private val appScope = MainScope()
 
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
         addPreferencesFromResource(R.xml.prefs_apps)
@@ -55,7 +54,7 @@ class AppListPreferenceFragment : PreferenceFragmentCompat(), Preference.OnPrefe
     fun refreshAppList(){
         screen.removeAll()
         showDialog()
-        GlobalScope.launch {
+        appScope.launch(Dispatchers.IO)  {
             appEntry.clearAll()
             reloadAppList()
         }
@@ -67,7 +66,7 @@ class AppListPreferenceFragment : PreferenceFragmentCompat(), Preference.OnPrefe
         val pm = context?.packageManager
         appList = mutableListOf()
 
-        GlobalScope.launch {
+        appScope.launch(Dispatchers.IO)  {
             val selectorDao = AppDatabase.INSTANCE?.appSelector()
 
             if (selectorDao != null) {
@@ -93,9 +92,9 @@ class AppListPreferenceFragment : PreferenceFragmentCompat(), Preference.OnPrefe
                     }
                 }
 
-                GlobalScope.launch(Dispatchers.Main) {
+                appScope.launch(Dispatchers.Main) {
                     var addItem = true
-                    appList.sortedBy { it.name.toLowerCase(Locale.ENGLISH) }.forEach {
+                    appList.sortedBy { it.name.lowercase(Locale.ENGLISH) }.forEach {
                         checkBoxPreference = CheckBoxPreference(context)
                         checkBoxPreference.apply {
                             title = it.name

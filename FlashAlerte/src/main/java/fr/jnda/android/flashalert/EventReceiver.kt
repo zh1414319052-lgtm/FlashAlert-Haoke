@@ -13,28 +13,31 @@ import android.telephony.SmsMessage
 import android.telephony.TelephonyManager
 import android.util.Log
 import androidx.preference.PreferenceManager
-import fr.jnda.android.flashalert.impl.CameraImpl
+import fr.jnda.android.flashalert.impl.CameraAccess
 import fr.jnda.android.flashalert.tools.DeviceController
-import kotlinx.coroutines.GlobalScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
 import java.util.*
 
+private const val TAG = "EventReceiver"
 
 class EventReceiver : BroadcastReceiver() {
 
-    lateinit var mCameraImpl: CameraImpl
+    lateinit var mCameraImpl: CameraAccess
     private lateinit var sharedPreferences: SharedPreferences
     private lateinit var mContext: Context
     private val actionMMSReceived = "android.provider.Telephony.WAP_PUSH_RECEIVED"
     private val mmsDataType = "application/vnd.wap.mms-message"
+    private val evenScope = MainScope()
 
     override fun onReceive(context: Context, intent: Intent) {
 
         sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context)
-        mCameraImpl = CameraImpl.newInstance(context)
+        mCameraImpl = CameraAccess(context)//CameraImpl.newInstance(context)
         mContext = context
 
-        GlobalScope.launch {
+        evenScope.launch(Dispatchers.IO)  {
             Log.d(TAG, "onReceive: action ${intent.action}")
             if (DeviceController.continueEvent(mContext) || intent.isWhiteListed()) {
                 when (intent.action) {
@@ -113,7 +116,6 @@ class EventReceiver : BroadcastReceiver() {
         }
     }
 
-    private val TAG = "EventReceiver"
     private fun doStuffCall(intent: Intent){
         val state = intent.getStringExtra(TelephonyManager.EXTRA_STATE)
         val number = intent.getStringExtra(TelephonyManager.EXTRA_INCOMING_NUMBER)
