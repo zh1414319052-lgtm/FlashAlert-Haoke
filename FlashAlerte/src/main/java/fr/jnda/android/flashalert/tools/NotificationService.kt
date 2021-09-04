@@ -11,6 +11,7 @@ import fr.jnda.android.flashalert.FlashAlert
 import fr.jnda.android.flashalert.db.AppDatabase
 import fr.jnda.android.flashalert.db.AppEntryRepository
 import fr.jnda.android.flashalert.impl.CameraAccess
+import fr.jnda.android.flashalert.impl.default
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
@@ -45,7 +46,7 @@ class NotificationService : NotificationListenerService() {
                     Log.d("FLASH", "=> $item")
                     if (item != null && item.selected) {
                         if (!FlashAlert.isRunning)
-                            FlashAlert.isRunning = mCameraImpl.toggleStroboscope()
+                            FlashAlert.isRunning = mCameraImpl.toggleStroboscope(default)
 
                         Timer().schedule(object : TimerTask() {
                             override fun run() {
