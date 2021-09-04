@@ -26,20 +26,20 @@ before_script:
 
   - chmod +x ./gradlew
 
-lintDebug:
+lintRelease:
   interruptible: true
   stage: build
   script:
     - ./gradlew -Pci --console=plain lint -PbuildDir=lint
 
-assembleDebug:
+assembleRelease:
   interruptible: true
   stage: build
   script:
     - ./gradlew assembleRelease
   artifacts:
     paths:
-      - app/build/outputs/
+      - FlashAlerte/build/outputs/
 
 debugTests:
   interruptible: true
