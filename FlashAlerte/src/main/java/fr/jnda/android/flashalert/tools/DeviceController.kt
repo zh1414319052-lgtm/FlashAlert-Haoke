@@ -1,5 +1,6 @@
 package fr.jnda.android.flashalert.tools
 
+import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
 import android.hardware.Sensor
@@ -8,6 +9,7 @@ import android.os.PowerManager
 import android.provider.Settings
 import android.util.Log
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.app.ActivityCompat
 import androidx.core.content.edit
 import androidx.preference.PreferenceManager
 import fr.jnda.android.flashalert.FlashAlert
@@ -65,7 +67,7 @@ object DeviceController {
         Log.d(TAG, "continueEvent: 6")
         val perferenceNoise = sharedPreferences.getBoolean("event_noisedetector",true)
         val noiseLimit = sharedPreferences.getInt("event_noiselimit",80)
-        if(perferenceNoise && !FlashAlert.isRunning && !noiseIsImportant(noiseLimit)){
+        if(perferenceNoise && !FlashAlert.isRunning && !noiseIsImportant(noiseLimit,context)){
             return false
         }
         Log.d(TAG, "continueEvent: 7")
@@ -103,12 +105,17 @@ object DeviceController {
         return compassInfo.flatEnough()
     }
 
-    private suspend fun noiseIsImportant(limit: Int): Boolean{
-        val sound = SoundDetector()
-        sound.start()
-        val value = sound.getAverageLevel()
-        return value > limit
+    private suspend fun noiseIsImportant(limit: Int,context: Context): Boolean{
+        return if (PackageManager.PERMISSION_GRANTED == ActivityCompat.checkSelfPermission(context.applicationContext,
+                Manifest.permission.RECORD_AUDIO)) {
+            val sound = SoundDetector()
+            sound.start()
+            val value = sound.getAverageLevel()
+            value > limit
+        } else {
+            true        }
     }
+
 
     interface DeviceControllerCallBack {
         fun onSensorEvent()
