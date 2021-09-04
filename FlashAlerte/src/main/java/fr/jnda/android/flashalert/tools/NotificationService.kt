@@ -10,8 +10,9 @@ import android.util.Log
 import fr.jnda.android.flashalert.FlashAlert
 import fr.jnda.android.flashalert.db.AppDatabase
 import fr.jnda.android.flashalert.db.AppEntryRepository
-import fr.jnda.android.flashalert.impl.CameraImpl
-import kotlinx.coroutines.GlobalScope
+import fr.jnda.android.flashalert.impl.CameraAccess
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
 import java.util.*
 
@@ -19,18 +20,19 @@ import java.util.*
 class NotificationService : NotificationListenerService() {
 
     private lateinit var mContext: Context
-    lateinit var mCameraImpl: CameraImpl
+    lateinit var mCameraImpl: CameraAccess//CameraImpl
+    private val notificationScope = MainScope()
 
     override fun onCreate() {
         super.onCreate()
         mContext = applicationContext
-        mCameraImpl = CameraImpl.newInstance(mContext)
+        mCameraImpl = CameraAccess(mContext)
     }
 
     override fun onNotificationPosted(sbn: StatusBarNotification) {
         val pack = sbn.packageName
 
-        GlobalScope.launch {
+        notificationScope.launch(Dispatchers.IO)  {
             val smsPackage = Telephony.Sms.getDefaultSmsPackage(mContext)
             val callerPackage = mContext.getSystemService(TelecomManager::class.java)?.defaultDialerPackage?:"empty"
 

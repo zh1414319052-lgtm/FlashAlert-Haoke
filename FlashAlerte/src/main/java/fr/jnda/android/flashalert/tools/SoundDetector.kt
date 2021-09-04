@@ -9,10 +9,10 @@ import kotlin.math.log10
 
 class SoundDetector {
     private var mRecorder: MediaRecorder? = null
-    private val REFERENCE = 0.1
+    private val reference = 0.1
     private lateinit var recorder: RecorderTask
     private lateinit var timer: Timer
-    private val MAXVALUE = 32762
+    private val maxvalue = 32762
 
     init {
         mRecorder = MediaRecorder()
@@ -41,10 +41,10 @@ class SoundDetector {
 
     }
 
-    fun getMaxLevel():Double = getNoiseLevel(MAXVALUE)
+    fun getMaxLevel():Double = getNoiseLevel(maxvalue)
 
     fun getNoiseLevel(amplitude: Int): Double {
-        val db = 20 * log10(amplitude / REFERENCE)
+        val db = 20 * log10(amplitude / reference)
         return if (db > 0) {
             db
         } else {
