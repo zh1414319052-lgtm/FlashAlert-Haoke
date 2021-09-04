@@ -10,11 +10,12 @@ import android.util.Log
 
 class CameraAccess(private val mContext: Context) {
     companion object {
-        var isFlashlightOn = false
-        private const val stroboFrequency = 50L
+        private var isFlashlightOn = false
         private var shouldStroboscopeStop = false
         private var isStroboscopeRunning = false
         private var shouldEnableFlashlight = false
+        private var template = default
+        private var index = 0
     }
 
     private val camManager = mContext.getSystemService(Context.CAMERA_SERVICE) as CameraManager
@@ -24,7 +25,8 @@ class CameraAccess(private val mContext: Context) {
         shouldStroboscopeStop = true
     }
 
-    fun toggleStroboscope(): Boolean {
+    fun toggleStroboscope(templates: Array<Long> = default): Boolean {
+        template = templates
         if (!isStroboscopeRunning) {
             disableFlashlight()
         }
@@ -56,14 +58,16 @@ class CameraAccess(private val mContext: Context) {
             Log.d("CameraAccess", "isTorchAvailable: $isTorchAvailable")
 
             if(isTorchAvailable) {
-
+                index = 0
                 while (!shouldStroboscopeStop) {
                     try {
                         camManager.setTorchMode(cameraId, true)
-                        Thread.sleep(stroboFrequency)
+                        Thread.sleep(template.getTemplateInterval())
                         camManager.setTorchMode(cameraId, false)
-                        Thread.sleep(stroboFrequency)
+                        Thread.sleep(template.getTemplateInterval())
+                        Log.d("CameraAccess", "Pass ")
                     } catch (e: Exception) {
+                        e.printStackTrace()
                         shouldStroboscopeStop = true
                     }
                 }
@@ -81,10 +85,19 @@ class CameraAccess(private val mContext: Context) {
         }
     }
 
+    private fun Array<Long>.getTemplateInterval():Long{
+        if(size <= index){
+            index = 0
+        }
+        val value = this[index]
+        Log.d("CameraAccess", "getTemplateInterval: ${this[index]}")
+        index++
+        return value
+    }
+
     private fun stateChanged(isEnabled: Boolean) {
         isFlashlightOn = isEnabled
     }
-
 
     private fun disableFlashlight() {
         if (isStroboscopeRunning) {

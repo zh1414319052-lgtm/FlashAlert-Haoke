@@ -14,6 +14,8 @@ import android.telephony.TelephonyManager
 import android.util.Log
 import androidx.preference.PreferenceManager
 import fr.jnda.android.flashalert.impl.CameraAccess
+import fr.jnda.android.flashalert.impl.call
+import fr.jnda.android.flashalert.impl.sms
 import fr.jnda.android.flashalert.tools.DeviceController
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.MainScope
@@ -103,7 +105,7 @@ class EventReceiver : BroadcastReceiver() {
         }
         if (contactAllowed(number)) {
             if (!FlashAlert.isRunning)
-                FlashAlert.isRunning = mCameraImpl.toggleStroboscope()
+                FlashAlert.isRunning = mCameraImpl.toggleStroboscope(sms)
 
             Timer().schedule(object : TimerTask() {
                 override fun run() {
@@ -125,7 +127,7 @@ class EventReceiver : BroadcastReceiver() {
                 "RINGING" -> {
                     if (contactAllowed(number)) {
                         if (!FlashAlert.isRunning)
-                            FlashAlert.isRunning = mCameraImpl.toggleStroboscope()
+                            FlashAlert.isRunning = mCameraImpl.toggleStroboscope(call)
                     }
                 }
                 "IDLE","OFFHOOK" -> {

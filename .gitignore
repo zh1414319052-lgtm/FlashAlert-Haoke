@@ -86,9 +86,6 @@ lint/reports/
 
 # Android Profiling
 *.hprof
-
-
-*.iml
 .gradle
 /local.properties
 /.idea/caches/build_file_checksums.ser
@@ -98,5 +95,4 @@ lint/reports/
 .DS_Store
 /build
 /captures
-.externalNativeBuild
 .idea
