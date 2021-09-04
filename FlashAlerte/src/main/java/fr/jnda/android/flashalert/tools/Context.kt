@@ -1,6 +1,8 @@
 package fr.jnda.android.flashalert.tools
 
 import android.content.Context
+import android.os.Handler
+import android.os.Looper
 import android.widget.Toast
 
 /**
@@ -12,5 +14,7 @@ import android.widget.Toast
  *
  */
 fun Context.toast(id: Int, length: Int = Toast.LENGTH_SHORT) {
-    Toast.makeText(this, id, length).show()
+    Handler(Looper.getMainLooper()).post {
+        Toast.makeText(this, id, length).show()
+    }
 }
