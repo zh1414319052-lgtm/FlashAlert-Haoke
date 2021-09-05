@@ -1,48 +1,64 @@
+# You can override the included template(s) by including variable overrides
+# SAST customization: https://docs.gitlab.com/ee/user/application_security/sast/#customizing-the-sast-settings
+# Secret Detection customization: https://docs.gitlab.com/ee/user/application_security/secret_detection/#customizing-settings
+# Dependency Scanning customization: https://docs.gitlab.com/ee/user/application_security/dependency_scanning/#customizing-the-dependency-scanning-settings
+# Note that environment variables can be set in several places
+# See https://docs.gitlab.com/ee/ci/variables/#cicd-variable-precedence
 image: openjdk:11-jdk
-
 variables:
-  ANDROID_COMPILE_SDK: "29"
-  ANDROID_BUILD_TOOLS: "31.0.0"
-  ANDROID_SDK_TOOLS: "6514223"
-
+  ANDROID_COMPILE_SDK: '29'
+  ANDROID_BUILD_TOOLS: 31.0.0
+  ANDROID_SDK_TOOLS: '6514223'
 before_script:
-  - apt-get --quiet update --yes
-  - apt-get --quiet install --yes wget tar unzip lib32stdc++6 lib32z1
-  - export ANDROID_HOME="${PWD}/android-home"
-  - install -d $ANDROID_HOME
-  - wget --output-document=$ANDROID_HOME/cmdline-tools.zip https://dl.google.com/android/repository/commandlinetools-linux-${ANDROID_SDK_TOOLS}_latest.zip
- 
-  - pushd $ANDROID_HOME
-  - unzip -d cmdline-tools cmdline-tools.zip
-  - popd
-  - export PATH=$PATH:${ANDROID_HOME}/cmdline-tools/tools/bin/
-
-  - sdkmanager --version
-
-  - yes | sdkmanager --sdk_root=${ANDROID_HOME} --licenses || true
-  - sdkmanager --sdk_root=${ANDROID_HOME} "platforms;android-${ANDROID_COMPILE_SDK}"
-  - sdkmanager --sdk_root=${ANDROID_HOME} "platform-tools"
-  - sdkmanager --sdk_root=${ANDROID_HOME} "build-tools;${ANDROID_BUILD_TOOLS}"
-
-  - chmod +x ./gradlew
-
+- apt-get --quiet update --yes
+- apt-get --quiet install --yes wget tar unzip lib32stdc++6 lib32z1
+- export ANDROID_HOME="${PWD}/android-home"
+- install -d $ANDROID_HOME
+- wget --output-document=$ANDROID_HOME/cmdline-tools.zip https://dl.google.com/android/repository/commandlinetools-linux-${ANDROID_SDK_TOOLS}_latest.zip
+- pushd $ANDROID_HOME
+- unzip -d cmdline-tools cmdline-tools.zip
+- popd
+- export PATH=$PATH:${ANDROID_HOME}/cmdline-tools/tools/bin/
+- sdkmanager --version
+- yes | sdkmanager --sdk_root=${ANDROID_HOME} --licenses || true
+- sdkmanager --sdk_root=${ANDROID_HOME} "platforms;android-${ANDROID_COMPILE_SDK}"
+- sdkmanager --sdk_root=${ANDROID_HOME} "platform-tools"
+- sdkmanager --sdk_root=${ANDROID_HOME} "build-tools;${ANDROID_BUILD_TOOLS}"
+- chmod +x ./gradlew
 lintRelease:
   interruptible: true
   stage: build
   script:
-    - ./gradlew -Pci --console=plain lint -PbuildDir=lint
-
+  - "./gradlew -Pci --console=plain lint -PbuildDir=lint"
 assembleRelease:
   interruptible: true
   stage: build
   script:
-    - ./gradlew assembleRelease
+  - "./gradlew assembleRelease"
   artifacts:
     paths:
-      - FlashAlerte/build/outputs/
-
+    - FlashAlerte/build/outputs/
 debugTests:
   interruptible: true
   stage: test
   script:
-    - ./gradlew -Pci --console=plain :FlashAlerte:testDebug
+  - "./gradlew -Pci --console=plain :FlashAlerte:testDebug"
+stages:
+- build
+- test
+- deploy
+- review
+- dast
+- staging
+- canary
+- production
+- incremental rollout 10%
+- incremental rollout 25%
+- incremental rollout 50%
+- incremental rollout 100%
+- performance
+- cleanup
+sast:
+  stage: test
+include:
+- template: Auto-DevOps.gitlab-ci.yml
