@@ -1,3 +1,8 @@
+## 2.2.0
+* Corrections internes
+* Le flash est différent sur un evenement appel, sms ou Notification
+* Mise à jour des dépendances
+* Test sur android 12
 ## 2.1.0
 * Mise à jour des librairies
 * Corrections sur des actions dépréciées
