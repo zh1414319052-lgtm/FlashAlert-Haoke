@@ -27,7 +27,7 @@ class AlertDialogThemeSelector : DialogFragment() {
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
         return activity?.let {mActivity->
             val builder = AlertDialog.Builder(mActivity)
-            val sharedPreferences = PreferenceManager.getDefaultSharedPreferences(activity)
+            val sharedPreferences = PreferenceManager.getDefaultSharedPreferences(mActivity)
             builder.apply {
                 val selected = sharedPreferences.getInt("settings_theme",-1)
                 setSingleChoiceItems(R.array.theme, selected) {

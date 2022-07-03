@@ -1,3 +1,6 @@
+## 2.2.1
+* Mise à jour des dépendances
+* Support Android 13
 ## 2.2.0
 * Corrections internes
 * Le flash est différent sur un evenement appel, sms ou Notification

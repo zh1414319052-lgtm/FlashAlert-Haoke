@@ -15,7 +15,9 @@ import fr.jnda.android.flashalert.R
 import fr.jnda.android.flashalert.db.AppDatabase
 import fr.jnda.android.flashalert.db.AppEntryRepository
 import fr.jnda.android.flashalert.poko.AppItem
-import kotlinx.coroutines.*
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.launch
 import java.util.*
 
 
@@ -95,7 +97,7 @@ class AppListPreferenceFragment : PreferenceFragmentCompat(), Preference.OnPrefe
                 appScope.launch(Dispatchers.Main) {
                     var addItem = true
                     appList.sortedBy { it.name.lowercase(Locale.ENGLISH) }.forEach {
-                        checkBoxPreference = CheckBoxPreference(context)
+                        checkBoxPreference = CheckBoxPreference(requireContext())
                         checkBoxPreference.apply {
                             title = it.name
                             key = it.packageId
@@ -118,8 +120,8 @@ class AppListPreferenceFragment : PreferenceFragmentCompat(), Preference.OnPrefe
         }
     }
 
-    override fun onPreferenceClick(preference: Preference?): Boolean {
-        if (preference != null && preference is CheckBoxPreference){
+    override fun onPreferenceClick(preference: Preference): Boolean {
+        if (preference is CheckBoxPreference){
             appEntry.updateItemFromPackage(preference.key,preference.isChecked)
         }
         return true

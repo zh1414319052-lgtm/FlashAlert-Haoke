@@ -150,7 +150,7 @@ class SettingsPreferenceFragment : androidx.preference.PreferenceFragmentCompat(
         if ((Build.VERSION.SDK_INT < Build.VERSION_CODES.R) && !permissionHelper.cameraHasPermission()) {
             permissionHelper.displayInfo()
         }
-        val sharedPreferences = PreferenceManager.getDefaultSharedPreferences(activity)
+        val sharedPreferences = PreferenceManager.getDefaultSharedPreferences(requireActivity())
         addPreferencesFromResource(R.xml.pref_event)
         addPreferencesFromResource(R.xml.pref_settings)
         addPreferencesFromResource(R.xml.pref_other)

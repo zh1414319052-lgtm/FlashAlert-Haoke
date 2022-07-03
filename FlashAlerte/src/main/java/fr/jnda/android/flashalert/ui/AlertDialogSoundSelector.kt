@@ -35,7 +35,7 @@ class AlertDialogSoundSelector : DialogFragment() {
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
         return activity?.let {mActivity->
-            val sharedPreferences = PreferenceManager.getDefaultSharedPreferences(activity)
+            val sharedPreferences = PreferenceManager.getDefaultSharedPreferences(mActivity)
             val builder = AlertDialog.Builder(mActivity)
             builder.apply {
                 val customView = mActivity.layoutInflater.inflate(R.layout.sound_alert_layout,null)
