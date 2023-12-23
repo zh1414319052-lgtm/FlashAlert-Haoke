@@ -27,17 +27,20 @@ class CameraAccess(private val mContext: Context) {
 
     fun toggleStroboscope(templates: Array<Long> = default): Boolean {
         template = templates
-        if (!isStroboscopeRunning) {
-            disableFlashlight()
-        }
+        return try {
+            if (!isStroboscopeRunning) {
+                disableFlashlight()
+            }
 
-        if (isStroboscopeRunning) {
-            stopStroboscope()
-        } else {
-            Thread(stroboscope).start()
+            if (isStroboscopeRunning) {
+                stopStroboscope()
+            } else {
+                Thread(stroboscope).start()
+            }
+             true
+        } catch (e: CameraAccessException){
+            false
         }
-
-        return true
     }
 
     private val stroboscope = Runnable {
