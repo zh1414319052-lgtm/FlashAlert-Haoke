@@ -1,0 +1,4 @@
+2.2.5
+* Abhängigkeitsaktualisierungen
+* Behebung eines Problems im Zusammenhang mit der Erkennung eines flachen Terminals
+* Behebung eines Problems im Zusammenhang mit der Kameranutzung

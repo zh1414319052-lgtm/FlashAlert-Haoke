@@ -1,0 +1,4 @@
+2.2.5
+* Dependency updates
+* Fix for an issue related to flat terminal detection
+* Fix for an issue related to camera usage
