@@ -104,19 +104,24 @@ object DeviceController {
         }
     }
 
-    private suspend fun deviceIsFlat(mContext:Context):Boolean{
+    private suspend fun deviceIsFlat(mContext: Context): Boolean {
         val mSensorManager = mContext.getSystemService(AppCompatActivity.SENSOR_SERVICE) as SensorManager
-        compassInfo = CompassInfo(object : DeviceControllerCallBack{
-            override fun onSensorEvent() {
-                mSensorManager.unregisterListener(compassInfo)
-            }
-        })
-        val accelerometer = mSensorManager.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR)
-        mSensorManager.registerListener(compassInfo, accelerometer, SensorManager.SENSOR_DELAY_UI)
-        delay(500)
+        try {
+            compassInfo = CompassInfo(object : DeviceControllerCallBack {
+                override fun onSensorEvent() {
+                    mSensorManager.unregisterListener(compassInfo)
+                }
+            })
+            val accelerometer = mSensorManager.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR)
+            mSensorManager.registerListener(compassInfo, accelerometer, SensorManager.SENSOR_DELAY_UI)
+            delay(500)
 
-        return compassInfo.flatEnough()
+            return compassInfo.flatEnough()
+        } finally {
+            mSensorManager.unregisterListener(compassInfo)
+        }
     }
+
 
     private suspend fun noiseIsImportant(limit: Int,context: Context): Boolean{
         return if (PackageManager.PERMISSION_GRANTED == ActivityCompat.checkSelfPermission(context.applicationContext,
