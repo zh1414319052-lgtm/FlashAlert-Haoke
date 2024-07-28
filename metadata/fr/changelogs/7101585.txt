@@ -1,4 +1,0 @@
-* Mise à jour des librairies
-* Corrections sur des actions dépréciées
-* Suppression des fichiers inutilisés
-* Amélioration du changement de thème
