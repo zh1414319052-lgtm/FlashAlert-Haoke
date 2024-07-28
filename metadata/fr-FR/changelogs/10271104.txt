@@ -1,0 +1,2 @@
+* Mise à jour des librairies.
+* Flash différents entre les appels, les messages et les notifications
