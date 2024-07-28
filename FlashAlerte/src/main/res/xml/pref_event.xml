@@ -21,9 +21,20 @@
             android:title="@string/event_sms"/>
     </PreferenceCategory>
 
+    <PreferenceCategory
+        android:title="@string/title_event_notifs">
+
         <Preference
             android:key="event_apps"
-            android:summary="Détécter les notifications"
+            android:summary="@string/event_apps_summary"
             android:title="@string/event_apps" >
         </Preference>
+
+        <SwitchPreference
+            android:key="event_notification_high_priority"
+            android:summaryOn="@string/event_notification_high_priority_summary_enable"
+            android:summaryOff="@string/event_notification_high_priority_summary_disable"
+            android:title="@string/event_notification_high_priority"/>
+
+    </PreferenceCategory>
 </PreferenceScreen>

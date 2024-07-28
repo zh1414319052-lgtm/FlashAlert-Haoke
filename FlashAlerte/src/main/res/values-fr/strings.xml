@@ -31,4 +31,9 @@
     <string name="sound_selected_value" >La valeur actuelle est de %s</string>
     <string name="ok">Ok</string>
     <string name="cancel">Annuler</string>
+    <string name="title_event_notifs">Notifications</string>
+    <string name="event_apps_summary">Détecter les notifications</string>
+    <string name="event_notification_high_priority">Notifications prioritaires</string>
+    <string name="event_notification_high_priority_summary_enable">Uniquement si la notification a une priorité élevée</string>
+    <string name="event_notification_high_priority_summary_disable">Pour toutes les notifications</string>
 </resources>

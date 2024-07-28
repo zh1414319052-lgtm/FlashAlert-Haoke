@@ -10,11 +10,13 @@
     <string name="settings_all">All contacts</string>
     <string name="settings_contacts">Only my contacts</string>
     <string name="title_event_type">Event type</string>
+    <string name="title_event_notifs">Notifications</string>
     <string name="title_contact">Type of contact</string>
     <string name="title_config">Settings</string>
     <string name="event_call">On the calls</string>
     <string name="event_sms">On messages</string>
     <string name="event_screen">Only if the screen is off</string>
+    <string name="event_notification_high_priority">High priority notifications</string>
     <string name="alert_title">Camera Permission</string>
     <string name="alert_message">To access the camera flash it is necessary to grant CAMERA permission. If it is not granted, the application will not work.</string>
     <string name="alert_positivebtn">Request</string>
@@ -38,6 +40,9 @@
     <string name="sound_selected_value">The selected value is %s</string>
     <string name="info_issues" translatable="false">Issues  : %s</string>
     <string name="event_apps">Application notification</string>
+    <string name="event_apps_summary">Detect notifications</string>
     <string name="ok">OK</string>
     <string name="cancel">Cancel</string>
+    <string name="event_notification_high_priority_summary_disable">For all notifications</string>
+    <string name="event_notification_high_priority_summary_enable">Only if the notification has a high priority</string>
 </resources>

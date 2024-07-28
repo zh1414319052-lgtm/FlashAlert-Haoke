@@ -31,4 +31,9 @@
     <string name="event_apps">Benachrichtigungen von Anwendungen</string>
     <string name="ok">Ok</string>
     <string name="cancel">Abbrechen</string>
+    <string name="title_event_notifs">Benachrichtigungen</string>
+    <string name="event_apps_summary">Détecter les notificationsBenachrichtigungen erkennen</string>
+    <string name="event_notification_high_priority">Benachrichtigungen mit hoher Priorität</string>
+    <string name="event_notification_high_priority_summary_enable">Nur wenn die Benachrichtigung eine hohe Priorität hat</string>
+    <string name="event_notification_high_priority_summary_disable">Für alle Benachrichtigungen</string>
 </resources>
