@@ -1,0 +1,3 @@
+2.3.0
+* Notification priority control added
+* Updated dependencies

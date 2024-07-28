@@ -1,0 +1,3 @@
+2.3.0
+* Eine Kontrolle über die Priorität von Benachrichtigungen wurde hinzugefügt.
+* Aktualisierung der Abhängigkeiten

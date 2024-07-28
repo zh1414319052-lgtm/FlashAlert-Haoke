@@ -1,3 +1,10 @@
+## 2.3.0
+* Ajout d'un controle sur la priorité des notifications
+* Mise à jour des dépendances
+## 2.2.5
+* Mise à jour des dépendances
+* Correction sur une erreur liée à la vérification du terminal à plat
+* Correction sur une erreur liée à l'utilisation de la caméra
 ## 2.2.1
 * Mise à jour des dépendances
 * Support Android 13
