@@ -64,7 +64,7 @@ lintDebug:
     - ./gradlew -Pci --console=plain :app:lintDebug -PbuildDir=lint
   artifacts:
     paths:
-      - app/lint/reports/lint-results-debug.html
+      - FlashAlerte/lint/reports/lint-results-debug.html
     expose_as: "lint-report"
     when: always
 
@@ -76,5 +76,5 @@ assembleDebug:
     - ./gradlew assembleDebug
   artifacts:
     paths:
-      - app/build/outputs/
+      - FlashAlerte/build/outputs/
 
