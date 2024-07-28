@@ -1,0 +1,3 @@
+2.3.0
+* Ajout d'un controle sur la priorité des notifications
+* Mise à jour des dépendances
