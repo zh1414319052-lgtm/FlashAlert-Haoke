@@ -1,5 +1,6 @@
 package fr.jnda.android.flashalert.tools
 
+import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context

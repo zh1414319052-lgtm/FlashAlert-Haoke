@@ -15,18 +15,22 @@ import fr.jnda.android.flashalert.R
 import fr.jnda.android.flashalert.databinding.ActivityInformationsBinding
 import fr.jnda.android.flashalert.tools.ThemeSelector
 
+import androidx.activity.enableEdgeToEdge
+
 class Informations : AppCompatActivity() {
 
     private lateinit var binding: ActivityInformationsBinding
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         binding = ActivityInformationsBinding.inflate(layoutInflater)
         setContentView(binding.root)
         
-        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { v, windowInsets ->
-            val insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
-            v.updatePadding(top = insets.top, bottom = insets.bottom)
+        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, windowInsets ->
+            val insets = windowInsets.getInsets(WindowInsetsCompat.Type.statusBars())
+            binding.appBar.updatePadding(top = insets.top)
+            binding.root.updatePadding(bottom = insets.bottom)
             windowInsets
         }
 

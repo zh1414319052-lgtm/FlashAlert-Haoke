@@ -8,6 +8,7 @@ import android.text.Html
 import android.view.Menu
 import android.view.MenuItem
 import androidx.activity.OnBackPressedCallback
+import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
@@ -16,7 +17,6 @@ import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
 import androidx.preference.PreferenceManager
 import fr.jnda.android.flashalert.databinding.ActivityMainBinding
-import fr.jnda.android.flashalert.ui.AppListPreferenceFragment
 import fr.jnda.android.flashalert.ui.Informations
 import fr.jnda.android.flashalert.ui.SettingsPreferenceFragment
 import android.Manifest
@@ -30,6 +30,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var permissionHelper: PermissionHelper
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
@@ -38,9 +39,11 @@ class MainActivity : AppCompatActivity() {
         setupActionBar()
         permissionHelper = PermissionHelper(this)
 
-        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { v, windowInsets ->
-            val insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
-            v.updatePadding(top = insets.top, bottom = insets.bottom)
+        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, windowInsets ->
+            val insets = windowInsets.getInsets(WindowInsetsCompat.Type.statusBars())
+            binding.appBar.updatePadding(top = insets.top)
+            binding.dashboardContent.updatePadding(bottom = insets.bottom)
+            binding.fragmentContainer.updatePadding(bottom = insets.bottom)
             windowInsets
         }
 
@@ -61,10 +64,18 @@ class MainActivity : AppCompatActivity() {
 
         supportFragmentManager.addOnBackStackChangedListener {
             val isFragmentVisible = supportFragmentManager.backStackEntryCount > 0
+            val isAppList = if (isFragmentVisible) {
+                val lastEntry = supportFragmentManager.getBackStackEntryAt(supportFragmentManager.backStackEntryCount - 1)
+                lastEntry.name == "NOTIFYAPP"
+            } else {
+                false
+            }
+            
+            binding.appBar.isVisible = !isAppList
             binding.toolbar.title = if (isFragmentVisible) "" else getString(R.string.app_name)
             binding.dashboardContent.isVisible = !isFragmentVisible
             binding.fragmentContainer.isVisible = isFragmentVisible
-            supportActionBar?.setDisplayHomeAsUpEnabled(isFragmentVisible)
+            supportActionBar?.setDisplayHomeAsUpEnabled(isFragmentVisible && !isAppList)
         }
     }
 
@@ -158,7 +169,7 @@ class MainActivity : AppCompatActivity() {
             when(this.itemId){
                 R.id.action_refresh_apps -> {
                     val fragment = supportFragmentManager.findFragmentByTag("NOTIFYAPP")
-                    if (fragment != null && fragment is AppListPreferenceFragment) {
+                    if (fragment != null && fragment is AppListFragment) {
                         fragment.refreshAppList()
                     }
                 }

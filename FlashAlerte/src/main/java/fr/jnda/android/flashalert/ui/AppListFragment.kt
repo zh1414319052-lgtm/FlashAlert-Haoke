@@ -11,6 +11,9 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.core.widget.addTextChangedListener
 import androidx.fragment.app.Fragment
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.updatePadding
 import androidx.recyclerview.widget.LinearLayoutManager
 import fr.jnda.android.flashalert.R
 import fr.jnda.android.flashalert.databinding.FragmentAppListBinding
@@ -50,6 +53,12 @@ class AppListFragment : Fragment() {
             appEntry = AppEntryRepository(selectorDao)
             loadApps()
         }
+
+        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, windowInsets ->
+            val insets = windowInsets.getInsets(WindowInsetsCompat.Type.statusBars())
+            binding.root.findViewById<View>(R.id.app_bar_layout)?.updatePadding(top = insets.top)
+            windowInsets
+        }
     }
 
     private fun setupToolbar() {
@@ -84,6 +93,14 @@ class AppListFragment : Fragment() {
         binding.searchEditText.addTextChangedListener {
             currentSearch = it?.toString() ?: ""
             applyFilter()
+        }
+    }
+
+    fun refreshAppList() {
+        appScope.launch(Dispatchers.IO) {
+            appEntry.clearAll()
+            fullAppList.clear()
+            loadApps()
         }
     }
 

@@ -11,6 +11,7 @@ import androidx.core.content.edit
 import androidx.preference.Preference
 import androidx.preference.PreferenceManager
 import androidx.preference.SwitchPreference
+import androidx.core.view.updatePadding
 import fr.jnda.android.flashalert.MainActivity
 import fr.jnda.android.flashalert.R
 import fr.jnda.android.flashalert.impl.IPermissionCallBack
@@ -26,211 +27,155 @@ import fr.jnda.android.flashalert.tools.ThemeSelector
  *
  *
  */
-class SettingsPreferenceFragment : androidx.preference.PreferenceFragmentCompat(),
-        SharedPreferences.OnSharedPreferenceChangeListener,
-        IPermissionCallBack {
+class SettingsPreferenceFragment : androidx.fragment.app.Fragment(), IPermissionCallBack {
 
-    private val arrayKeys = arrayListOf("settings_all", "settings_contacts")
+    private var _binding: fr.jnda.android.flashalert.databinding.FragmentSettingsModernBinding? = null
+    private val binding get() = _binding!!
     private lateinit var permissionHelper: PermissionHelper
-    private lateinit var mContext: Context
-    private lateinit var mActivity: MainActivity
+    private lateinit var prefs: SharedPreferences
 
+    override fun onCreateView(
+        inflater: android.view.LayoutInflater,
+        container: android.view.ViewGroup?,
+        savedInstanceState: Bundle?
+    ): android.view.View {
+        _binding = fr.jnda.android.flashalert.databinding.FragmentSettingsModernBinding.inflate(inflater, container, false)
+        return binding.root
+    }
 
-    override fun onResume() {
-        super.onResume()
-        val startSwitch = findPreference<SwitchPreference>("isActivate")
-        startSwitch?.isChecked = PreferenceManager.getDefaultSharedPreferences(mContext).getBoolean("isActivate", true)
+    override fun onViewCreated(view: android.view.View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        permissionHelper = PermissionHelper(requireActivity())
+        prefs = PreferenceManager.getDefaultSharedPreferences(requireContext())
+
+        setupToolbar()
+        loadPreferences()
+        setupListeners()
+    }
+
+    private fun setupToolbar() {
+        binding.settingsToolbar.setNavigationIcon(R.drawable.ic_arrow_back_black_24dp)
+        binding.settingsToolbar.setNavigationOnClickListener {
+            requireActivity().onBackPressedDispatcher.onBackPressed()
+        }
+
+        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, windowInsets ->
+            val insets = windowInsets.getInsets(androidx.core.view.WindowInsetsCompat.Type.statusBars())
+            binding.appBarLayout.updatePadding(top = insets.top)
+            windowInsets
+        }
+    }
+
+    private fun loadPreferences() {
+        // Conditions
+        binding.switchScreenOff.isChecked = prefs.getBoolean("event_screenon", false)
+        binding.switchDnd.isChecked = prefs.getBoolean("event_dnd", false)
+        binding.switchFlat.isChecked = prefs.getBoolean("event_onlyflat", false)
+        binding.switchHighPriority.isChecked = prefs.getBoolean("event_notification_high_priority", false)
+        updateHighPrioritySummary(binding.switchHighPriority.isChecked)
+
+        // Contacts Filter Handling
+        val isContactsOnly = prefs.getBoolean("settings_contacts", false)
+        if (isContactsOnly && permissionHelper.contactsHasPermission()) {
+            binding.radioContactsOnly.isChecked = true
+            binding.radioContactsAll.isChecked = false
+        } else {
+            binding.radioContactsAll.isChecked = true
+            binding.radioContactsOnly.isChecked = false
+            if (isContactsOnly) {
+                // Was checked but permission lost, revert to all
+                prefs.edit { putBoolean("settings_contacts", false) }
+            }
+        }
+    }
+
+    private fun setupListeners() {
+        // Conditions
+        binding.switchScreenOff.setOnCheckedChangeListener { _, isChecked ->
+            prefs.edit { putBoolean("event_screenon", isChecked) }
+        }
+        
+        binding.switchDnd.setOnCheckedChangeListener { _, isChecked ->
+            prefs.edit { putBoolean("event_dnd", isChecked) }
+        }
+        
+        binding.switchFlat.setOnCheckedChangeListener { _, isChecked ->
+            prefs.edit { putBoolean("event_onlyflat", isChecked) }
+        }
+
+        binding.switchHighPriority.setOnCheckedChangeListener { _, isChecked ->
+            prefs.edit { putBoolean("event_notification_high_priority", isChecked) }
+            updateHighPrioritySummary(isChecked)
+        }
+
+        // Contact Filters (Mutually Exclusive Logic)
+        binding.rowContactsAll.setOnClickListener {
+            if (!binding.radioContactsAll.isChecked) {
+                binding.radioContactsAll.isChecked = true
+                binding.radioContactsOnly.isChecked = false
+                prefs.edit {
+                    putBoolean("settings_contacts", false)
+                    putBoolean("settings_all", true)
+                }
+            }
+        }
+
+        binding.rowContactsOnly.setOnClickListener {
+            if (!binding.radioContactsOnly.isChecked) {
+                if (!permissionHelper.contactsHasPermission()) {
+                    permissionHelper.askPermission(Manifest.permission.READ_CONTACTS)
+                    // Wait for result in onPermissionEvent
+                } else {
+                    enableContactsOnly()
+                }
+            }
+        }
+
+        // Appearance
+        binding.cardTheme.setOnClickListener {
+            val alertDialogTheme = AlertDialogThemeSelector()
+            alertDialogTheme.show(requireActivity().supportFragmentManager, "tag")
+            alertDialogTheme.addDialogCloseListener(object : OnDialogCloseListener {
+                override fun onDialogClose() {
+                    (requireActivity() as MainActivity).delegate.localNightMode = ThemeSelector.getTheme(requireContext())
+                }
+            })
+        }
+    }
+
+    private fun enableContactsOnly() {
+        binding.radioContactsOnly.isChecked = true
+        binding.radioContactsAll.isChecked = false
+        prefs.edit {
+            putBoolean("settings_contacts", true)
+            putBoolean("settings_all", false)
+        }
+    }
+
+    private fun updateHighPrioritySummary(enabled: Boolean) {
+        binding.textHighPrioritySummary.text = getString(
+            if (enabled) R.string.event_notification_high_priority_summary_enable
+            else R.string.event_notification_high_priority_summary_disable
+        )
     }
 
     override fun onPermissionEvent(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
-
         for (i in permissions.indices) {
-            when (permissions[i]) {
-                "android.permission.RECEIVE_MMS",
-                "android.permission.RECEIVE_SMS" -> {
-                    if (grantResults[i] != PackageManager.PERMISSION_GRANTED) {
-                        val switch = findPreference<SwitchPreference>("event_sms")
-                        switch?.isChecked = false
-                    }
-                }
-                "android.permission.READ_PHONE_STATE",
-                "android.permission.READ_CALL_LOG" -> {
-                    if (grantResults[i] != PackageManager.PERMISSION_GRANTED) {
-                        val switch = findPreference<SwitchPreference>("event_call")
-                        switch?.isChecked = false
-                    }
-                }
-                "android.permission.READ_CONTACTS" -> {
-                    if (grantResults[i] != PackageManager.PERMISSION_GRANTED) {
-                        val switch = findPreference<SwitchPreference>("settings_contacts")
-                        switch?.isChecked = false
-                    } else {
-                        disableOther("settings_contacts")
-                    }
-                }
-                "android.permission.BIND_NOTIFICATION_LISTENER_SERVICE" -> {
-                    val notification = findPreference<Preference>("event_apps")
-                    if (grantResults[i] == PackageManager.PERMISSION_GRANTED) {
-                        notification?.summary = getString(R.string.notify_list_apps)
-                    } else {
-                        notification?.summary = getString(R.string.notify_grant_permission)
-                    }
-                }
-                "android.permission.RECORD_AUDIO" -> {
-                    if (grantResults[i] != PackageManager.PERMISSION_GRANTED) {
-                        val switch = findPreference<SwitchPreference>("event_noisedetector")
-                        switch?.isChecked = false
-                    } else {
-                        disableOther("event_noisedetector")
-                    }
-                }
-            }
-        }
-    }
-
-    @SuppressLint("InflateParams")
-    override fun onSharedPreferenceChanged(p0: SharedPreferences?, p1: String?) {
-        if (p0 != null && p1 != null && isBooleanPreferences(p0,p1)) {
-            val checked = p0.getBoolean(p1, false)
-
-            when {
-                p1 == "event_call" && checked -> {
-                    if (!permissionHelper.callHasPermission())
-                        permissionHelper.askPermission(Manifest.permission.READ_PHONE_STATE, Manifest.permission.READ_CALL_LOG)
-                }
-                p1 == "event_sms" && checked -> {
-                    if (!permissionHelper.smsHasPermission())
-                        permissionHelper.askPermission(Manifest.permission.RECEIVE_SMS, Manifest.permission.RECEIVE_MMS)
-                }
-                p1 == "settings_contacts" && checked -> {
-                    if (!permissionHelper.contactsHasPermission())
-                        permissionHelper.askPermission(Manifest.permission.READ_CONTACTS)
-                    else
-                        disableOther(p1)
-                }
-                p1 == "event_noisedetector" && checked -> {
-                    if (!permissionHelper.soundHasPermission())
-                        permissionHelper.askPermission(Manifest.permission.RECORD_AUDIO)
-                    else
-                        disableOther(p1)
-                }
-                p1 == "isActivate" -> {
-                    val startSwitch = findPreference<SwitchPreference>("isActivate")
-                    startSwitch?.isChecked = PreferenceManager.getDefaultSharedPreferences(mContext).getBoolean("isActivate", true)
-                }
-
-                checked -> disableOther(p1)
-            }
-
-        }
-    }
-
-    private fun isBooleanPreferences(prefs: SharedPreferences, key: String): Boolean{
-        val all = prefs.all
-        return if (all[key] != null) all[key] is Boolean else false
-    }
-
-    override fun onAttach(context: Context) {
-        super.onAttach(context)
-        mContext = context
-        mActivity = context as MainActivity
-
-        PreferenceManager.getDefaultSharedPreferences(mContext).registerOnSharedPreferenceChangeListener(this)
-
-    }
-
-    override fun onDetach() {
-        super.onDetach()
-        PreferenceManager.getDefaultSharedPreferences(mContext).unregisterOnSharedPreferenceChangeListener(this)
-
-    }
-
-    override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
-        permissionHelper = PermissionHelper(requireActivity())
-        if ((Build.VERSION.SDK_INT < Build.VERSION_CODES.R) && !permissionHelper.cameraHasPermission()) {
-            permissionHelper.displayInfo()
-        }
-        val sharedPreferences = PreferenceManager.getDefaultSharedPreferences(requireActivity())
-        addPreferencesFromResource(R.xml.pref_event)
-        addPreferencesFromResource(R.xml.pref_settings)
-        addPreferencesFromResource(R.xml.pref_other)
-        val switchSMS = findPreference<SwitchPreference>("event_sms")
-        val switchCall = findPreference<SwitchPreference>("event_call")
-        val switchContact = findPreference<SwitchPreference>("settings_contacts")
-        val switchSound = findPreference<SwitchPreference>("event_noisedetector")
-        val screenSound = findPreference<Preference>("event_noiselimit")
-        val dayAndNight = findPreference<Preference>("settings_theme")
-
-        switchSMS?.isChecked = (sharedPreferences.getBoolean("event_sms", false) && permissionHelper.smsHasPermission())
-        switchCall?.isChecked = (sharedPreferences.getBoolean("event_call", false) && permissionHelper.callHasPermission())
-
-        switchContact?.isChecked = (sharedPreferences.getBoolean("settings_contacts", false) && permissionHelper.contactsHasPermission())
-
-        switchSound?.isChecked = (sharedPreferences.getBoolean("event_noisedetector", false) && permissionHelper.soundHasPermission())
-        screenSound?.summary = (sharedPreferences.getInt("event_noiselimit", 0)).toString()
-
-        dayAndNight?.setOnPreferenceClickListener {
-            val alertDialogTheme =  AlertDialogThemeSelector()
-            alertDialogTheme.show(mActivity.supportFragmentManager, "tag")
-            alertDialogTheme.addDialogCloseListener(object : OnDialogCloseListener {
-                override fun onDialogClose() {
-                    mActivity.delegate.localNightMode = ThemeSelector.getTheme(requireContext())
-                }
-            })
-            true
-        }
-
-        screenSound?.setOnPreferenceClickListener {
-            val alertDialogSound =  AlertDialogSoundSelector()
-            alertDialogSound.show(mActivity.supportFragmentManager, "tag")
-            alertDialogSound.addDialogCloseListener(object : OnDialogCloseListener{
-                override fun onDialogClose() {
-                    refreshSoundLevel()
-                }
-            })
-            true
-        }
-
-        findPreference<Preference>("event_apps")?.let {
-            val granted = permissionHelper.canReadNotifications()
-
-            if(granted)
-                it.summary = getString(R.string.notify_list_apps)
-            else
-                it.summary = getString(R.string.notify_grant_permission)
-
-            it.setOnPreferenceClickListener{
-                if (permissionHelper.canReadNotifications()) {
-                    mActivity.supportFragmentManager.beginTransaction().replace(android.R.id.content, AppListPreferenceFragment(), "NOTIFYAPP").addToBackStack("NOTIFYAPP").commit()
-                    mActivity.invalidateOptionsMenu()
+            if (permissions[i] == Manifest.permission.READ_CONTACTS) {
+                if (grantResults[i] == PackageManager.PERMISSION_GRANTED) {
+                    enableContactsOnly()
                 } else {
-                    permissionHelper.buildNotificationServiceAlertDialog().show()
+                    // Revert UI if permission denied
+                    binding.radioContactsAll.isChecked = true
+                    binding.radioContactsOnly.isChecked = false
+                    prefs.edit { putBoolean("settings_contacts", false) }
                 }
-                true
-            }
-        }
-        if ((Build.VERSION.SDK_INT >= Build.VERSION_CODES.R)) {
-            switchSound?.isVisible = false
-            screenSound?.isVisible = false
-            sharedPreferences.edit(commit = true) {
-                putBoolean("event_noisedetector", false)
-                putInt("event_noiselimit", 0)
             }
         }
     }
 
-    private fun refreshSoundLevel(){
-        val screenSound = findPreference<Preference>("event_noiselimit")
-        screenSound?.summary = (PreferenceManager.getDefaultSharedPreferences(mContext).getInt("event_noiselimit", 0)).toString()
-    }
-
-    private fun disableOther(str: String) {
-        if (arrayKeys.contains(str)) {
-
-            arrayKeys.filter { it != str }.forEach {
-                val switch = findPreference<SwitchPreference>(it)
-                switch?.isChecked = false
-            }
-        }
+    override fun onDestroyView() {
+        super.onDestroyView()
+        _binding = null
     }
 }
