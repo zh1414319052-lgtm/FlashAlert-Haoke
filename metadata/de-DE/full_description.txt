@@ -1,1 +1,10 @@
-Diese Anwendung nutzt das Kamerablitzes des Gerätes als optische Anzeige bei einem eingehendem Anruf, einer neuen SMS oder einer neuen Nachricht.
+Flash Alerte nutzt den Blitz Ihrer Kamera als leistungsstarke optische Anzeige bei jedem eingehenden Anruf, jeder SMS/MMS oder Benachrichtigung von anderen Apps (WhatsApp, soziale Netzwerke, etc.).
+
+Hauptmerkmale:
+- Anpassbare Blitz-Alarme für Anrufe, Nachrichten und Apps.
+- Kontakt-Filter: Blitz nur für Ihre Kontakte aktivieren.
+- Energiesparmodus: Intelligente Deaktivierung, wenn das Telefon verdeckt auf dem Tisch liegt oder der Bildschirm eingeschaltet ist.
+- Nachtmodus und "Nicht stören"-Modus ignorieren Optionen.
+- Umgebungslautstärke-Erkennung (für kompatible Android-Versionen).
+
+Eine schlanke App, die Ihre Privatsphäre respektiert und völlig werbefrei ist.

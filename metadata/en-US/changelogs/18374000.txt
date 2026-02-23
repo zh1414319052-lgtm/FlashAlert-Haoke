@@ -1,0 +1,1 @@
+Major documentation update and improved store descriptions.

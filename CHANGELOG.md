@@ -1,3 +1,7 @@
+## 2.4.0
+* Refonte complète de la documentation et des métadonnées (Français, Anglais, Allemand)
+* Mise à jour des descriptions du magasin pour une meilleure clarté
+* Amélioration de la structure du README
 ## 2.3.0
 * Ajout d'un controle sur la priorité des notifications
 * Mise à jour des dépendances

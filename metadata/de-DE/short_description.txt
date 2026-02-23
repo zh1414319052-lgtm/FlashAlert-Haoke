@@ -1,1 +1,1 @@
-Nutzung des Kamerablitzes bei Anruf, neuer SMS oder Nachricht.
+Optische Blitz-Benachrichtigung bei Anrufen, SMS/MMS und App-Meldungen.

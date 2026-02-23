@@ -1,2 +1,1 @@
-Application for blinking the terminal when receiving a call, SMS or
-an application notification
+Visual flash alerts for incoming calls, SMS/MMS, and app notifications.

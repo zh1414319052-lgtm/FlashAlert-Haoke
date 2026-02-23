@@ -1,3 +1,10 @@
-Cette application utilise le flash de la caméra, si celui ci est présent sur le device, afin
-d'être notifié lors de la réception d'un SMS ou MMS, lors d'un appel, ou de l'affichage d'une
-notification applicative
+Flash Alerte transforme le flash de votre appareil photo en un indicateur visuel puissant dès que vous recevez un appel, un SMS/MMS ou une notification d'une autre application (WhatsApp, réseaux sociaux, etc.).
+
+Fonctionnalités principales :
+- Alertes flash personnalisables pour appels, messages et applications.
+- Filtre par contact : activez le flash uniquement pour vos favoris.
+- Mode économie : désactivation intelligente si le téléphone est retourné ou si l'écran est déjà allumé.
+- Mode nuit et respect du mode "Ne pas déranger".
+- Détection du bruit ambiant (pour les versions Android compatibles).
+
+Une application légère, respectueuse de votre vie privée et sans publicité.
