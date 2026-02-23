@@ -34,27 +34,31 @@ class EventReceiver : BroadcastReceiver() {
     private val evenScope = MainScope()
 
     override fun onReceive(context: Context, intent: Intent) {
-
+        val pendingResult = goAsync()
         sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context)
         mCameraImpl = CameraAccess(context)//CameraImpl.newInstance(context)
         mContext = context
 
         evenScope.launch(Dispatchers.IO)  {
-            Log.d(TAG, "onReceive: action ${intent.action}")
-            if (DeviceController.continueEvent(mContext) || intent.isWhiteListed()) {
-                when (intent.action) {
-                    "android.provider.Telephony.SMS_RECEIVED",
-                    "android.provider.Telephony.WAP_PUSH_RECEIVED" -> {
-                        if (sharedPreferences.getBoolean("event_sms", false)) {
-                            doStuffSMS(intent)
+            try {
+                Log.d(TAG, "onReceive: action ${intent.action}")
+                if (DeviceController.continueEvent(mContext) || intent.isWhiteListed()) {
+                    when (intent.action) {
+                        "android.provider.Telephony.SMS_RECEIVED",
+                        "android.provider.Telephony.WAP_PUSH_RECEIVED" -> {
+                            if (sharedPreferences.getBoolean("event_sms", false)) {
+                                doStuffSMS(intent)
+                            }
                         }
-                    }
-                    "android.intent.action.PHONE_STATE" -> {
-                        if (sharedPreferences.getBoolean("event_call", false)) {
-                            doStuffCall(intent)
+                        "android.intent.action.PHONE_STATE" -> {
+                            if (sharedPreferences.getBoolean("event_call", false)) {
+                                doStuffCall(intent)
+                            }
                         }
                     }
                 }
+            } finally {
+                pendingResult.finish()
             }
         }
     }

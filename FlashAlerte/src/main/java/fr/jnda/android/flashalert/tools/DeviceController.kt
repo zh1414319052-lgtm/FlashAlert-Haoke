@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.hardware.Sensor
 import android.hardware.SensorManager
+import android.os.Build
 import android.os.PowerManager
 import android.provider.Settings
 import android.util.Log
@@ -96,6 +97,11 @@ object DeviceController {
     }
 
     private fun getDNDMode(context: Context): Int{
+        val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            val filter = notificationManager.currentInterruptionFilter
+            return if (filter != android.app.NotificationManager.INTERRUPTION_FILTER_ALL) 1 else 0
+        }
         val resolver = context.contentResolver
         return try {
             Settings.Global.getInt(resolver, zenMode)
@@ -129,6 +135,7 @@ object DeviceController {
             val sound = SoundDetector()
             sound.start()
             val value = sound.getAverageLevel()
+            sound.release()
             value > limit
         } else {
             true        }

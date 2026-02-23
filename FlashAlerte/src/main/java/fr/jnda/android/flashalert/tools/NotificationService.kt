@@ -42,6 +42,11 @@ class NotificationService : NotificationListenerService() {
         preferenceManager = PreferenceManager.getDefaultSharedPreferences(mContext)
     }
 
+    override fun onDestroy() {
+        notificationScope.cancel()
+        super.onDestroy()
+    }
+
     override fun onNotificationPosted(sbn: StatusBarNotification) {
         val pack = sbn.packageName
         val notification = sbn.notification

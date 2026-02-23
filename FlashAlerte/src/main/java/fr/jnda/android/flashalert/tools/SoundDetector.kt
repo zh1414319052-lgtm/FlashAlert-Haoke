@@ -58,6 +58,14 @@ class SoundDetector {
         recorder.cancel()
         timer.cancel()
         timer.purge()
+        mRecorder?.stop()
+        mRecorder?.reset()
+    }
+
+    fun release() {
+        stop()
+        mRecorder?.release()
+        mRecorder = null
     }
 
     suspend fun getAverageLevel(): Double{
