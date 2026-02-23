@@ -1,16 +1,13 @@
 package fr.jnda.android.flashalert.ui
 
 import android.graphics.drawable.Icon
-import android.os.Build
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
-import androidx.annotation.RequiresApi
 import androidx.core.content.edit
 import androidx.preference.PreferenceManager
 import fr.jnda.android.flashalert.R
 
 
-@RequiresApi(Build.VERSION_CODES.N)
 class FlashTile : TileService() {
 
     override fun onClick() {

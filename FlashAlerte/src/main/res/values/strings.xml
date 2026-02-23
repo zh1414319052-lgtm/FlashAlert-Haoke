@@ -45,4 +45,6 @@
     <string name="cancel">Cancel</string>
     <string name="event_notification_high_priority_summary_disable">For all notifications</string>
     <string name="event_notification_high_priority_summary_enable">Only if the notification has a high priority</string>
+    <string name="title_refresh">Refresh</string>
+    <string name="sys_applications">Sys Applications</string>
 </resources>

@@ -16,7 +16,7 @@ import java.text.DecimalFormat
 
 class AlertDialogSoundSelector : DialogFragment() {
     private val df2: DecimalFormat = DecimalFormat("#.##")
-    private val soundListener = SoundDetector()
+    private lateinit var soundListener: SoundDetector
     private lateinit var dispatcherJob: Job
     private var listener: OnDialogCloseListener? = null
     private val soundScope = MainScope()
@@ -44,6 +44,7 @@ class AlertDialogSoundSelector : DialogFragment() {
                 val currentText = customView.findViewById<TextView>(R.id.currentValue)
                 val soundSlider = customView.findViewById<SeekBar>(R.id.soundSelectedBar)
 
+                soundListener = SoundDetector(mActivity)
                 soundListener.start()
                 soundSlider.max = soundListener.getMaxLevel().toInt()
                 dispatcherJob = soundScope.launch(Dispatchers.Main) {

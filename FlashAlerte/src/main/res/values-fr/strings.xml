@@ -36,4 +36,5 @@
     <string name="event_notification_high_priority">Notifications prioritaires</string>
     <string name="event_notification_high_priority_summary_enable">Uniquement si la notification a une priorité élevée</string>
     <string name="event_notification_high_priority_summary_disable">Pour toutes les notifications</string>
+    <string name="title_refresh">Actualiser</string>
 </resources>

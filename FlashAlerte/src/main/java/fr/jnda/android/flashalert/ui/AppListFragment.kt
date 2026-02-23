@@ -1,0 +1,170 @@
+package fr.jnda.android.flashalert.ui
+
+import android.content.Context.TELECOM_SERVICE
+import android.content.pm.ApplicationInfo
+import android.content.pm.PackageManager
+import android.os.Bundle
+import android.provider.Telephony
+import android.telecom.TelecomManager
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import androidx.core.widget.addTextChangedListener
+import androidx.fragment.app.Fragment
+import androidx.recyclerview.widget.LinearLayoutManager
+import fr.jnda.android.flashalert.R
+import fr.jnda.android.flashalert.databinding.FragmentAppListBinding
+import fr.jnda.android.flashalert.db.AppDatabase
+import fr.jnda.android.flashalert.db.AppEntryRepository
+import fr.jnda.android.flashalert.poko.AppItem
+import kotlinx.coroutines.*
+import java.util.*
+
+class AppListFragment : Fragment() {
+
+    private var _binding: FragmentAppListBinding? = null
+    private val binding get() = _binding!!
+    
+    private lateinit var appEntry: AppEntryRepository
+    private lateinit var adapter: AppListAdapter
+    private var fullAppList = mutableListOf<AppItem>()
+    private val appScope = CoroutineScope(Dispatchers.Main + Job())
+    
+    private var showSystemApps = false
+    private var currentSearch = ""
+
+    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
+        _binding = FragmentAppListBinding.inflate(inflater, container, false)
+        return binding.root
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        
+        setupToolbar()
+        setupRecyclerView()
+        setupSearch()
+        
+        val selectorDao = AppDatabase.INSTANCE?.appSelector()
+        if (selectorDao != null) {
+            appEntry = AppEntryRepository(selectorDao)
+            loadApps()
+        }
+    }
+
+    private fun setupToolbar() {
+        binding.appListToolbar.setNavigationIcon(R.drawable.ic_arrow_back_black_24dp)
+        binding.appListToolbar.setNavigationOnClickListener {
+            requireActivity().onBackPressedDispatcher.onBackPressed()
+        }
+        
+        binding.btnFilterSystem.setOnClickListener {
+            showSystemApps = !showSystemApps
+            updateFilterIcon()
+            applyFilter()
+        }
+        updateFilterIcon()
+    }
+
+    private fun updateFilterIcon() {
+        binding.btnFilterSystem.alpha = if (showSystemApps) 1.0f else 0.4f
+    }
+
+    private fun setupRecyclerView() {
+        adapter = AppListAdapter(requireContext().packageManager) { item, isSelected ->
+            appScope.launch(Dispatchers.IO) {
+                appEntry.updateItemFromPackage(item.packageId, isSelected)
+            }
+        }
+        binding.recyclerApps.layoutManager = LinearLayoutManager(requireContext())
+        binding.recyclerApps.adapter = adapter
+    }
+
+    private fun setupSearch() {
+        binding.searchEditText.addTextChangedListener {
+            currentSearch = it?.toString() ?: ""
+            applyFilter()
+        }
+    }
+
+    private fun loadApps() {
+        showLoading(true)
+        appScope.launch(Dispatchers.IO) {
+            val dbApps = appEntry.getAllApps()
+            
+            if (dbApps.isEmpty()) {
+                scanInstalledApps()
+            } else {
+                fullAppList = dbApps.toMutableList()
+            }
+            
+            withContext(Dispatchers.Main) {
+                applyFilter()
+                showLoading(false)
+            }
+        }
+    }
+
+    private suspend fun scanInstalledApps() {
+        val pm = requireContext().packageManager
+        val packages = pm.getInstalledApplications(PackageManager.GET_META_DATA)
+        val defaultSMS = Telephony.Sms.getDefaultSmsPackage(requireContext())
+        val telecomManager = requireContext().getSystemService(TELECOM_SERVICE) as TelecomManager?
+        val defaultDialer = telecomManager?.defaultDialerPackage
+        
+        val scannedApps = mutableListOf<AppItem>()
+        
+        packages.forEach { appInfo ->
+            if (pm.getLaunchIntentForPackage(appInfo.packageName) != null) {
+                if (appInfo.packageName != defaultSMS && appInfo.packageName != defaultDialer) {
+                    val appItem = AppItem(
+                        pm.getApplicationLabel(appInfo).toString(),
+                        appInfo.packageName,
+                        false
+                    )
+                    scannedApps.add(appItem)
+                    appEntry.inserAppItem(appItem)
+                }
+            }
+        }
+        fullAppList = scannedApps
+    }
+
+    private fun applyFilter() {
+        val pm = requireContext().packageManager
+        val filtered = fullAppList.filter { app ->
+            val matchesSearch = app.name.contains(currentSearch, ignoreCase = true) || 
+                              app.packageId.contains(currentSearch, ignoreCase = true)
+            
+            if (!matchesSearch) return@filter false
+            
+            if (showSystemApps) return@filter true
+            
+            try {
+                val appInfo = pm.getApplicationInfo(app.packageId, 0)
+                (appInfo.flags and ApplicationInfo.FLAG_SYSTEM) == 0
+            } catch (e: PackageManager.NameNotFoundException) {
+                true 
+            }
+        }.sortedBy { it.name.lowercase() }
+        
+        adapter.submitList(filtered)
+    }
+
+    private fun showLoading(show: Boolean) {
+        val dialog = requireActivity().supportFragmentManager.findFragmentByTag("dialog")
+        if (show) {
+            if (dialog == null) {
+                WaitDialogFragment().show(requireActivity().supportFragmentManager, "dialog")
+            }
+        } else {
+            (dialog as? WaitDialogFragment)?.dismiss()
+        }
+    }
+
+    override fun onDestroyView() {
+        super.onDestroyView()
+        _binding = null
+        appScope.cancel()
+    }
+}

@@ -3,6 +3,7 @@ package fr.jnda.android.flashalert
 import android.app.Application
 import fr.jnda.android.flashalert.db.AppDatabase
 import fr.jnda.android.flashalert.tools.ThemeSelector
+import com.google.android.material.color.DynamicColors
 
 
 /**
@@ -20,6 +21,7 @@ class FlashAlert: Application() {
 
     override fun onCreate() {
         super.onCreate()
+        DynamicColors.applyToActivitiesIfAvailable(this)
         ThemeSelector.setTheme(this)
         AppDatabase.getAppDataBase(this)
     }

@@ -1,6 +1,5 @@
 package fr.jnda.android.flashalert.tools
 
-import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
@@ -22,9 +21,9 @@ import fr.jnda.android.flashalert.impl.default
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import java.util.Timer
-import java.util.TimerTask
+import kotlinx.coroutines.withContext
 
 
 class NotificationService : NotificationListenerService() {
@@ -50,25 +49,18 @@ class NotificationService : NotificationListenerService() {
     override fun onNotificationPosted(sbn: StatusBarNotification) {
         val pack = sbn.packageName
         val notification = sbn.notification
-
-        val importance: Int
         val all = !preferenceManager.getBoolean("event_notification_high_priority", true)
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val channelId = notification.channelId ?: ""
-            val channels = getChannels()
-            val channel = channels.firstOrNull { channelId == (it?.id ?: null) }
-            importance = channel?.importance?: run { NotificationManager.IMPORTANCE_DEFAULT }
-        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-            importance = when (notification.priority) {
-                Notification.PRIORITY_MIN -> NotificationManager.IMPORTANCE_MIN
-                Notification.PRIORITY_LOW -> NotificationManager.IMPORTANCE_LOW
-                Notification.PRIORITY_HIGH -> NotificationManager.IMPORTANCE_HIGH
-                Notification.PRIORITY_MAX -> NotificationManager.IMPORTANCE_MAX
-                else -> NotificationManager.IMPORTANCE_DEFAULT
+        val importance: Int = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            val ranking = Ranking()
+            if (currentRanking?.getRanking(sbn.key, ranking) == true) {
+                ranking.importance
+            } else {
+                NotificationManager.IMPORTANCE_DEFAULT
             }
         } else {
-            importance = notification.priority
+            @Suppress("DEPRECATION")
+            notification.priority
         }
 
         if(!all && importance < 3){
@@ -77,30 +69,34 @@ class NotificationService : NotificationListenerService() {
         }
 
         notificationScope.launch(Dispatchers.IO)  {
+            try {
+                val smsPackage = Telephony.Sms.getDefaultSmsPackage(mContext)
+                val callerPackage = mContext.getSystemService(TelecomManager::class.java)?.defaultDialerPackage?:"empty"
 
-            val smsPackage = Telephony.Sms.getDefaultSmsPackage(mContext)
-            val callerPackage = mContext.getSystemService(TelecomManager::class.java)?.defaultDialerPackage?:"empty"
+                if (pack != smsPackage && pack != callerPackage && DeviceController.continueEvent(mContext)) {
 
-            if (pack != smsPackage && pack != callerPackage && DeviceController.continueEvent(mContext)) {
+                    val selectorDao = AppDatabase.INSTANCE?.appSelector()
+                    if (selectorDao != null) {
+                        val appEntry = AppEntryRepository(selectorDao)
+                        val item = appEntry.getItemByPackage(pack)
+                        if (item != null && item.selected) {
+                            if (!FlashAlert.isRunning) {
+                                FlashAlert.isRunning = mCameraImpl.toggleStroboscope(default)
+                            }
 
-                val selectorDao = AppDatabase.INSTANCE?.appSelector()
-                if (selectorDao != null) {
-                    val appEntry = AppEntryRepository(selectorDao)
-                    val item = appEntry.getItemByPackage(pack)
-                    if (item != null && item.selected) {
-                        if (!FlashAlert.isRunning)
-                            FlashAlert.isRunning = mCameraImpl.toggleStroboscope(default)
+                            delay(1500)
 
-                        Timer().schedule(object : TimerTask() {
-                            override fun run() {
-                                if (FlashAlert.isRunning) {
-                                    FlashAlert.isRunning = false
+                            if (FlashAlert.isRunning) {
+                                FlashAlert.isRunning = false
+                                withContext(Dispatchers.Main) {
                                     mCameraImpl.stopStroboscope()
                                 }
                             }
-                        }, 1500)
+                        }
                     }
                 }
+            } catch (e: Exception) {
+                Log.e(TAG, "Error in onNotificationPosted", e)
             }
         }
     }
@@ -123,13 +119,19 @@ class NotificationService : NotificationListenerService() {
     }
     @RequiresApi(Build.VERSION_CODES.O)
     private fun getChannels(): List<NotificationChannel> {
-        val ranking = currentRanking
         val channelsList = ArrayList<NotificationChannel>()
+        try {
+            val ranking = currentRanking ?: return emptyList()
+            val notifications = activeNotifications ?: return emptyList()
 
-        for (notification in activeNotifications) {
-            val currentRanking = Ranking()
-            ranking.getRanking(notification.key, currentRanking)
-            channelsList.add(currentRanking.channel)
+            for (notification in notifications) {
+                val currentRanking = Ranking()
+                if (ranking.getRanking(notification.key, currentRanking)) {
+                    currentRanking.channel?.let { channelsList.add(it) }
+                }
+            }
+        } catch (e: Exception) {
+            Log.e(TAG, "Error getting channels", e)
         }
         return channelsList
     }

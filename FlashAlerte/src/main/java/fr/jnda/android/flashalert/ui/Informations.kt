@@ -8,6 +8,9 @@ import android.text.Html
 import android.view.MenuItem
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.pm.PackageInfoCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.updatePadding
 import fr.jnda.android.flashalert.R
 import fr.jnda.android.flashalert.databinding.ActivityInformationsBinding
 import fr.jnda.android.flashalert.tools.ThemeSelector
@@ -20,6 +23,14 @@ class Informations : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivityInformationsBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        
+        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { v, windowInsets ->
+            val insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
+            v.updatePadding(top = insets.top, bottom = insets.bottom)
+            windowInsets
+        }
+
+        setSupportActionBar(binding.toolbar)
         delegate.localNightMode = ThemeSelector.getTheme(this.applicationContext)
 
         var pInfo : PackageInfo? = null

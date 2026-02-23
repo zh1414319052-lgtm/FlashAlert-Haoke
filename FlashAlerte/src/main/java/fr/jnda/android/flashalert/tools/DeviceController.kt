@@ -9,7 +9,6 @@ import android.os.Build
 import android.os.PowerManager
 import android.provider.Settings
 import android.util.Log
-import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.core.content.edit
 import androidx.preference.PreferenceManager
@@ -31,14 +30,12 @@ object DeviceController {
     suspend fun continueEvent(context: Context, test: Boolean = false): Boolean {
         verrou.withLock {
             val sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context)
-            // Controle si le device a une camera avec flash
 
             val hasFlash =
                 context.packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA_FLASH)
             if (!hasFlash && !test)
                 return false
             Log.d(TAG, "continueEvent: 1 ")
-            // Controle si l'application est active ou non
             val isActive = sharedPreferences.getBoolean("isActivate", true)
 
             if (!isActive)
@@ -96,33 +93,40 @@ object DeviceController {
         return pm.isInteractive
     }
 
-    private fun getDNDMode(context: Context): Int{
-        val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            val filter = notificationManager.currentInterruptionFilter
-            return if (filter != android.app.NotificationManager.INTERRUPTION_FILTER_ALL) 1 else 0
-        }
-        val resolver = context.contentResolver
+    private fun getDNDMode(context: Context): Int {
         return try {
-            Settings.Global.getInt(resolver, zenMode)
-        } catch (e: Settings.SettingNotFoundException) {
+            val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as? android.app.NotificationManager
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && notificationManager != null) {
+                val filter = notificationManager.currentInterruptionFilter
+                if (filter != android.app.NotificationManager.INTERRUPTION_FILTER_ALL) 1 else 0
+            } else {
+                Settings.Global.getInt(context.contentResolver, zenMode, zenModeOff)
+            }
+        } catch (e: Exception) {
+            Log.e(TAG, "Error checking DND mode", e)
             zenModeOff
         }
     }
 
     private suspend fun deviceIsFlat(mContext: Context): Boolean {
-        val mSensorManager = mContext.getSystemService(AppCompatActivity.SENSOR_SERVICE) as SensorManager
-        try {
+        val mSensorManager = mContext.getSystemService(Context.SENSOR_SERVICE) as? SensorManager ?: return true
+        return try {
             compassInfo = CompassInfo(object : DeviceControllerCallBack {
                 override fun onSensorEvent() {
                     mSensorManager.unregisterListener(compassInfo)
                 }
             })
             val accelerometer = mSensorManager.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR)
-            mSensorManager.registerListener(compassInfo, accelerometer, SensorManager.SENSOR_DELAY_UI)
-            delay(500)
-
-            return compassInfo.flatEnough()
+            if (accelerometer != null) {
+                mSensorManager.registerListener(compassInfo, accelerometer, SensorManager.SENSOR_DELAY_UI)
+                delay(500)
+                compassInfo.flatEnough()
+            } else {
+                true
+            }
+        } catch (e: Exception) {
+            Log.e(TAG, "Error checking if device is flat", e)
+            true
         } finally {
             mSensorManager.unregisterListener(compassInfo)
         }
@@ -132,7 +136,7 @@ object DeviceController {
     private suspend fun noiseIsImportant(limit: Int,context: Context): Boolean{
         return if (PackageManager.PERMISSION_GRANTED == ActivityCompat.checkSelfPermission(context.applicationContext,
                 Manifest.permission.RECORD_AUDIO)) {
-            val sound = SoundDetector()
+            val sound = SoundDetector(context)
             sound.start()
             val value = sound.getAverageLevel()
             sound.release()

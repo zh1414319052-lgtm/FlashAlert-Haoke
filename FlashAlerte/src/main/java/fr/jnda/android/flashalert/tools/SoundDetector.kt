@@ -1,13 +1,15 @@
 package fr.jnda.android.flashalert.tools
 
+import android.content.Context
 import android.media.MediaRecorder
+import android.os.Build
 import kotlinx.coroutines.delay
 import java.io.IOException
 import java.util.*
 import kotlin.math.log10
 
 
-class SoundDetector {
+class SoundDetector(private val context: Context) {
     private var mRecorder: MediaRecorder? = null
     private val reference = 0.1
     private lateinit var recorder: RecorderTask
@@ -15,7 +17,12 @@ class SoundDetector {
     private val maxvalue = 32762
 
     init {
-        mRecorder = MediaRecorder()
+        mRecorder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            MediaRecorder(context)
+        } else {
+            @Suppress("DEPRECATION")
+            MediaRecorder()
+        }
     }
 
 

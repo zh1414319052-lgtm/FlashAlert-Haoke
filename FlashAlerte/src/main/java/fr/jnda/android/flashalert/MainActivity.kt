@@ -7,33 +7,71 @@ import android.os.Bundle
 import android.text.Html
 import android.view.Menu
 import android.view.MenuItem
+import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
+import androidx.preference.PreferenceManager
+import fr.jnda.android.flashalert.databinding.ActivityMainBinding
 import fr.jnda.android.flashalert.ui.AppListPreferenceFragment
 import fr.jnda.android.flashalert.ui.Informations
 import fr.jnda.android.flashalert.ui.SettingsPreferenceFragment
+import android.Manifest
+import fr.jnda.android.flashalert.tools.PermissionHelper
+import fr.jnda.android.flashalert.ui.AppListFragment
 
 
-class MainActivity : AppCompatActivity(){
+class MainActivity : AppCompatActivity() {
+
+    private lateinit var binding: ActivityMainBinding
+    private lateinit var permissionHelper: PermissionHelper
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        binding = ActivityMainBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+        
+        setSupportActionBar(binding.toolbar)
         setupActionBar()
+        permissionHelper = PermissionHelper(this)
 
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(android.R.id.content)) { v, windowInsets ->
+        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { v, windowInsets ->
             val insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
             v.updatePadding(top = insets.top, bottom = insets.bottom)
             windowInsets
         }
 
-        val hasFlash = this.packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA_FLASH)
+        checkFlashAvailability()
+        initDashboard()
+        
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                if (supportFragmentManager.backStackEntryCount > 0) {
+                    supportFragmentManager.popBackStack()
+                    invalidateOptionsMenu()
+                } else {
+                    isEnabled = false
+                    onBackPressedDispatcher.onBackPressed()
+                }
+            }
+        })
 
+        supportFragmentManager.addOnBackStackChangedListener {
+            val isFragmentVisible = supportFragmentManager.backStackEntryCount > 0
+            binding.toolbar.title = if (isFragmentVisible) "" else getString(R.string.app_name)
+            binding.dashboardContent.isVisible = !isFragmentVisible
+            binding.fragmentContainer.isVisible = isFragmentVisible
+            supportActionBar?.setDisplayHomeAsUpEnabled(isFragmentVisible)
+        }
+    }
+
+    private fun checkFlashAvailability() {
+        val hasFlash = this.packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA_FLASH)
         if (!hasFlash) {
-            val alert = AlertDialog.Builder(this)
-            alert.apply {
+            AlertDialog.Builder(this).apply {
                 setTitle(getString(R.string.error))
                 setMessage(getString(R.string.alert_no_flash))
                 setCancelable(false)
@@ -41,13 +79,65 @@ class MainActivity : AppCompatActivity(){
                     dialog.dismiss()
                     finish()
                 }
+            }.create().show()
+        }
+    }
+
+    private fun initDashboard() {
+        val prefs = PreferenceManager.getDefaultSharedPreferences(this)
+        
+        binding.mainSwitch.isChecked = prefs.getBoolean("isActivate", true)
+        binding.switchCalls.isChecked = prefs.getBoolean("event_call", false)
+        binding.switchSms.isChecked = prefs.getBoolean("event_sms", false)
+        
+        updateStatusText(binding.mainSwitch.isChecked)
+
+        binding.mainSwitch.setOnCheckedChangeListener { _, isChecked ->
+            prefs.edit().putBoolean("isActivate", isChecked).apply()
+            updateStatusText(isChecked)
+        }
+
+        binding.switchCalls.setOnCheckedChangeListener { _, isChecked ->
+            if (isChecked && !permissionHelper.callHasPermission()) {
+                permissionHelper.askPermission(Manifest.permission.READ_PHONE_STATE, Manifest.permission.READ_CALL_LOG)
             }
-            alert.create().show()
-        } else {
-            if (savedInstanceState == null) {
-                supportFragmentManager.beginTransaction().add(android.R.id.content, SettingsPreferenceFragment()).addToBackStack("SETTINGS").commit()
+            prefs.edit().putBoolean("event_call", isChecked).apply()
+        }
+
+        binding.switchSms.setOnCheckedChangeListener { _, isChecked ->
+            if (isChecked && !permissionHelper.smsHasPermission()) {
+                permissionHelper.askPermission(Manifest.permission.RECEIVE_SMS, Manifest.permission.RECEIVE_MMS)
+            }
+            prefs.edit().putBoolean("event_sms", isChecked).apply()
+        }
+
+        binding.cardApps.setOnClickListener {
+            if (permissionHelper.canReadNotifications()) {
+                showFragment(AppListFragment(), "NOTIFYAPP")
+            } else {
+                permissionHelper.buildNotificationServiceAlertDialog().show()
             }
         }
+
+        binding.btnSettings.setOnClickListener {
+            showFragment(SettingsPreferenceFragment(), "SETTINGS")
+        }
+
+        binding.btnInfo.setOnClickListener {
+            startActivity(Intent(this, Informations::class.java))
+        }
+    }
+
+    private fun updateStatusText(isActive: Boolean) {
+        binding.statusText.text = getString(if (isActive) R.string.tile_enabled else R.string.tile_disabled)
+    }
+
+    private fun showFragment(fragment: androidx.fragment.app.Fragment, tag: String) {
+        supportFragmentManager.beginTransaction()
+            .replace(R.id.fragment_container, fragment, tag)
+            .addToBackStack(tag)
+            .commit()
+        invalidateOptionsMenu()
     }
 
 
@@ -66,9 +156,6 @@ class MainActivity : AppCompatActivity(){
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         item.run {
             when(this.itemId){
-                R.id.action_info -> {
-                    startActivity(Intent(this@MainActivity,Informations::class.java))
-                }
                 R.id.action_refresh_apps -> {
                     val fragment = supportFragmentManager.findFragmentByTag("NOTIFYAPP")
                     if (fragment != null && fragment is AppListPreferenceFragment) {
@@ -87,15 +174,6 @@ class MainActivity : AppCompatActivity(){
         return true
     }
 
-    override fun onBackPressed() {
-        invalidateOptionsMenu()
-        if (supportFragmentManager.backStackEntryCount > 1) {
-            supportFragmentManager.popBackStack()
-        } else {
-            super.onBackPressed()
-            finish()
-        }
-    }
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)

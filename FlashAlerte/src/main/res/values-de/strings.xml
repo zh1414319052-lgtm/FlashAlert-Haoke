@@ -36,4 +36,6 @@
     <string name="event_notification_high_priority">Benachrichtigungen mit hoher Priorität</string>
     <string name="event_notification_high_priority_summary_enable">Nur wenn die Benachrichtigung eine hohe Priorität hat</string>
     <string name="event_notification_high_priority_summary_disable">Für alle Benachrichtigungen</string>
+    <string name="title_refresh">auffrischen</string>
+    <string name="sys_applications">Sys Applications</string>
 </resources>
