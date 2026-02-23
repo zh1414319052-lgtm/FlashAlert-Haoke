@@ -5,6 +5,7 @@
     android:layout_height="match_parent"
     android:orientation="vertical"
     android:layout_margin="15dp"
+    android:fitsSystemWindows="true"
     tools:context=".ui.Informations">
     <TextView
         android:id="@+id/txtVersion"
