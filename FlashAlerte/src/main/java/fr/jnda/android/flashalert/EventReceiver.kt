@@ -14,9 +14,8 @@ import android.telephony.TelephonyManager
 import android.util.Log
 import androidx.preference.PreferenceManager
 import fr.jnda.android.flashalert.impl.CameraAccess
-import fr.jnda.android.flashalert.impl.call
-import fr.jnda.android.flashalert.impl.sms
 import fr.jnda.android.flashalert.tools.DeviceController
+import fr.jnda.android.flashalert.tools.TemplateProvider
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
@@ -108,8 +107,11 @@ class EventReceiver : BroadcastReceiver() {
             msgs[0].displayOriginatingAddress
         }
         if (contactAllowed(number)) {
-            if (!FlashAlert.isRunning)
-                FlashAlert.isRunning = mCameraImpl.toggleStroboscope(sms)
+            if (!FlashAlert.isRunning) {
+                val pattern = TemplateProvider.getPattern(mContext, "sms")
+                val brightness = TemplateProvider.getBrightness(mContext, "sms")
+                FlashAlert.isRunning = mCameraImpl.toggleStroboscope(pattern, brightness)
+            }
 
             Timer().schedule(object : TimerTask() {
                 override fun run() {
@@ -130,8 +132,11 @@ class EventReceiver : BroadcastReceiver() {
             when (this) {
                 "RINGING" -> {
                     if (contactAllowed(number)) {
-                        if (!FlashAlert.isRunning)
-                            FlashAlert.isRunning = mCameraImpl.toggleStroboscope(call)
+                        if (!FlashAlert.isRunning) {
+                            val pattern = TemplateProvider.getPattern(mContext, "call")
+                            val brightness = TemplateProvider.getBrightness(mContext, "call")
+                            FlashAlert.isRunning = mCameraImpl.toggleStroboscope(pattern, brightness)
+                        }
                     }
                 }
                 "IDLE","OFFHOOK" -> {

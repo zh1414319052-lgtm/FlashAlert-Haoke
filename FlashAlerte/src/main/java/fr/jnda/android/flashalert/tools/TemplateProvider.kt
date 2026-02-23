@@ -1,0 +1,76 @@
+package fr.jnda.android.flashalert.tools
+
+import android.content.Context
+import androidx.preference.PreferenceManager
+import fr.jnda.android.flashalert.impl.call
+import fr.jnda.android.flashalert.impl.default
+import fr.jnda.android.flashalert.impl.sms
+import android.hardware.camera2.CameraManager
+import android.hardware.camera2.CameraCharacteristics
+import android.os.Build
+
+object TemplateProvider {
+
+    private fun getDefaultPattern(type: String): Array<Long> {
+        return when (type) {
+             "call" -> call
+             "sms" -> sms
+             else -> default
+        }
+    }
+
+    private fun arrayToString(array: Array<Long>): String {
+        return array.joinToString(",")
+    }
+
+    private fun stringToArray(string: String, defaultArray: Array<Long>): Array<Long> {
+        return try {
+            string.split(",").map { it.trim().toLong() }.toTypedArray()
+        } catch (e: Exception) {
+            defaultArray
+        }
+    }
+
+    fun getPattern(context: Context, type: String): Array<Long> {
+        val prefs = PreferenceManager.getDefaultSharedPreferences(context)
+        val defaultPattern = getDefaultPattern(type)
+        val defaultString = arrayToString(defaultPattern)
+        val savedString = prefs.getString("pattern_$type", defaultString) ?: defaultString
+        return stringToArray(savedString, defaultPattern)
+    }
+
+    fun setPattern(context: Context, type: String, pattern: String) {
+        val prefs = PreferenceManager.getDefaultSharedPreferences(context)
+        prefs.edit().putString("pattern_$type", pattern).apply()
+    }
+
+    fun getBrightness(context: Context, type: String): Int {
+        val prefs = PreferenceManager.getDefaultSharedPreferences(context)
+        return prefs.getInt("brightness_$type", 1)
+    }
+
+    fun setBrightness(context: Context, type: String, level: Int) {
+        val prefs = PreferenceManager.getDefaultSharedPreferences(context)
+        prefs.edit().putInt("brightness_$type", level).apply()
+    }
+
+    fun getMaxBrightness(context: Context): Int {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+            return 1
+        }
+        try {
+            val camManager = context.getSystemService(Context.CAMERA_SERVICE) as CameraManager
+            val cameraIdList = camManager.cameraIdList
+            if (cameraIdList.isNotEmpty()) {
+                val camChars = camManager.getCameraCharacteristics(cameraIdList[0])
+                val isTorchAvailable = camChars.get(CameraCharacteristics.FLASH_INFO_AVAILABLE) == true
+                if (isTorchAvailable) {
+                    return camChars.get(CameraCharacteristics.FLASH_INFO_STRENGTH_MAXIMUM_LEVEL) ?: 1
+                }
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
+        return 1
+    }
+}

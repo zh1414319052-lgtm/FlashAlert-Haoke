@@ -131,6 +131,19 @@ class SettingsPreferenceFragment : androidx.fragment.app.Fragment(), IPermission
             }
         }
 
+        // Template Configuration Link
+        binding.rowConfigCalls.setOnClickListener {
+            openTemplateConfig("call")
+        }
+
+        binding.rowConfigSms.setOnClickListener {
+            openTemplateConfig("sms")
+        }
+
+        binding.rowConfigApps.setOnClickListener {
+            openTemplateConfig("apps")
+        }
+
         // Appearance
         binding.cardTheme.setOnClickListener {
             val alertDialogTheme = AlertDialogThemeSelector()
@@ -157,6 +170,13 @@ class SettingsPreferenceFragment : androidx.fragment.app.Fragment(), IPermission
             if (enabled) R.string.event_notification_high_priority_summary_enable
             else R.string.event_notification_high_priority_summary_disable
         )
+    }
+
+    private fun openTemplateConfig(type: String) {
+        requireActivity().supportFragmentManager.beginTransaction()
+            .replace(R.id.fragment_container, TemplateConfigFragment.newInstance(type), "TEMPLATE_CONFIG")
+            .addToBackStack(null)
+            .commit()
     }
 
     override fun onPermissionEvent(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {

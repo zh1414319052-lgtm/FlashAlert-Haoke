@@ -18,7 +18,7 @@ import fr.jnda.android.flashalert.FlashAlert
 import fr.jnda.android.flashalert.db.AppDatabase
 import fr.jnda.android.flashalert.db.AppEntryRepository
 import fr.jnda.android.flashalert.impl.CameraAccess
-import fr.jnda.android.flashalert.impl.default
+import fr.jnda.android.flashalert.tools.TemplateProvider
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
@@ -82,7 +82,9 @@ class NotificationService : NotificationListenerService() {
                         val item = appEntry.getItemByPackage(pack)
                         if (item != null && item.selected) {
                             if (!FlashAlert.isRunning) {
-                                FlashAlert.isRunning = mCameraImpl.toggleStroboscope(default)
+                                val pattern = TemplateProvider.getPattern(mContext, "apps")
+                                val brightness = TemplateProvider.getBrightness(mContext, "apps")
+                                FlashAlert.isRunning = mCameraImpl.toggleStroboscope(pattern, brightness)
                             }
 
                             delay(1500)

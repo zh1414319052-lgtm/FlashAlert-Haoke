@@ -4,9 +4,9 @@ import android.content.Context
 import android.hardware.camera2.CameraAccessException
 import android.hardware.camera2.CameraCharacteristics
 import android.hardware.camera2.CameraManager
+import android.os.Build
 import android.os.Handler
 import android.util.Log
-
 
 class CameraAccess(private val mContext: Context) {
     companion object {
@@ -14,19 +14,20 @@ class CameraAccess(private val mContext: Context) {
         private var shouldStroboscopeStop = false
         private var isStroboscopeRunning = false
         private var shouldEnableFlashlight = false
-        private var template = default
+        private var currentTemplate = default
+        private var currentBrightness = 1
         private var index = 0
     }
 
     private val camManager = mContext.getSystemService(Context.CAMERA_SERVICE) as CameraManager
 
     fun stopStroboscope(){
-        Log.d("CameraAccess", "stopStroboscope: ")
         shouldStroboscopeStop = true
     }
 
-    fun toggleStroboscope(templates: Array<Long> = default): Boolean {
-        template = templates
+    fun toggleStroboscope(templates: Array<Long> = default, brightness: Int = 1): Boolean {
+        currentTemplate = templates
+        currentBrightness = brightness
         return try {
             if (!isStroboscopeRunning) {
                 disableFlashlight()
@@ -51,24 +52,35 @@ class CameraAccess(private val mContext: Context) {
         shouldStroboscopeStop = false
         isStroboscopeRunning = true
 
-        Log.d("CameraAccess", "switchFlash: ")
         try {
             val cameraId = camManager.cameraIdList[0]
-
             val camChars = camManager.getCameraCharacteristics(cameraId)
+            val isTorchAvailable = camChars.get(CameraCharacteristics.FLASH_INFO_AVAILABLE) == true
 
-            val isTorchAvailable = camChars.get(CameraCharacteristics.FLASH_INFO_AVAILABLE).toString().toBoolean()
-            Log.d("CameraAccess", "isTorchAvailable: $isTorchAvailable")
-
-            if(isTorchAvailable) {
+            if (isTorchAvailable) {
                 index = 0
+                val maxStrength = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    camChars.get(CameraCharacteristics.FLASH_INFO_STRENGTH_MAXIMUM_LEVEL) ?: 1
+                } else {
+                    1
+                }
+                
+                // Cap brightness to device maximum
+                val strengthLevel = if (currentBrightness > maxStrength) maxStrength else currentBrightness
+
                 while (!shouldStroboscopeStop) {
                     try {
-                        camManager.setTorchMode(cameraId, true)
-                        Thread.sleep(template.getTemplateInterval())
+                        // ON duration
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && maxStrength > 1) {
+                            camManager.turnOnTorchWithStrengthLevel(cameraId, strengthLevel)
+                        } else {
+                            camManager.setTorchMode(cameraId, true)
+                        }
+                        Thread.sleep(currentTemplate.getTemplateInterval())
+
+                        // OFF duration
                         camManager.setTorchMode(cameraId, false)
-                        Thread.sleep(template.getTemplateInterval())
-                        Log.d("CameraAccess", "Pass ")
+                        Thread.sleep(currentTemplate.getTemplateInterval())
                     } catch (e: Exception) {
                         e.printStackTrace()
                         shouldStroboscopeStop = true
@@ -76,7 +88,7 @@ class CameraAccess(private val mContext: Context) {
                 }
                 isStroboscopeRunning = false
             }
-        } catch (e:CameraAccessException) {
+        } catch (e: CameraAccessException) {
             e.printStackTrace()
         }
 
@@ -88,12 +100,11 @@ class CameraAccess(private val mContext: Context) {
         }
     }
 
-    private fun Array<Long>.getTemplateInterval():Long{
-        if(size <= index){
+    private fun Array<Long>.getTemplateInterval(): Long {
+        if (size <= index) {
             index = 0
         }
         val value = this[index]
-        Log.d("CameraAccess", "getTemplateInterval: ${this[index]}")
         index++
         return value
     }
@@ -108,9 +119,14 @@ class CameraAccess(private val mContext: Context) {
         }
         camManager.cameraIdList.forEach {
             val camChars = camManager.getCameraCharacteristics(it)
-            val isTorchAvailable = camChars.get(CameraCharacteristics.FLASH_INFO_AVAILABLE).toString().toBoolean()
-            if(isTorchAvailable)
-                camManager.setTorchMode(it,false)
+            val isTorchAvailable = camChars.get(CameraCharacteristics.FLASH_INFO_AVAILABLE) == true
+            if (isTorchAvailable) {
+                try {
+                    camManager.setTorchMode(it, false)
+                } catch (e: Exception) {
+                    // Ignore
+                }
+            }
         }
         stateChanged(false)
     }
@@ -123,9 +139,14 @@ class CameraAccess(private val mContext: Context) {
         }
         camManager.cameraIdList.forEach {
             val camChars = camManager.getCameraCharacteristics(it)
-            val isTorchAvailable = camChars.get(CameraCharacteristics.FLASH_INFO_AVAILABLE).toString().toBoolean()
-            if(isTorchAvailable)
-                camManager.setTorchMode(it,true)
+            val isTorchAvailable = camChars.get(CameraCharacteristics.FLASH_INFO_AVAILABLE) == true
+            if (isTorchAvailable) {
+                try {
+                    camManager.setTorchMode(it, true)
+                } catch (e: Exception) {
+                    // Ignore
+                }
+            }
         }
 
         val mainRunnable = Runnable { stateChanged(true) }
