@@ -1,0 +1,5 @@
+- Revamped interface with Material 3 and edge-to-edge layout.
+- Modernized settings menu.
+- Added flash sequence configuration.
+- Fixed scrolling in the App list and Settings.
+- Optimization: released SoundDetector resources after use.

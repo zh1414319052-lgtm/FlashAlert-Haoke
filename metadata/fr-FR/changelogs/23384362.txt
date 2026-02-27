@@ -1,0 +1,5 @@
+- Refonte de l'interface avec Material 3 et affichage bord à bord.
+- Modernisation du menu des paramètres.
+- Ajout de la configuration des séquences de flash.
+- Correction du défilement dans la liste des applications et les paramètres.
+- Optimisation : libération des ressources du détecteur sonore après utilisation.

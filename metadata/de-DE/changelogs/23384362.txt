@@ -1,0 +1,5 @@
+- Überarbeitung der Benutzeroberfläche mit Material 3 und Edge-to-Edge-Layout.
+- Modernisiertes Einstellungsmenü.
+- Konfiguration von Blitzsequenzen hinzugefügt.
+- Scrollen in der App-Liste und in den Einstellungen korrigiert.
+- Optimierung: SoundDetector-Ressourcen nach Gebrauch freigegeben.
