@@ -1,0 +1,2 @@
+- Amélioration de l'icône de filtrage des applications système pour plus de clarté.
+- Meilleur retour visuel pour l'état du bouton de filtre.

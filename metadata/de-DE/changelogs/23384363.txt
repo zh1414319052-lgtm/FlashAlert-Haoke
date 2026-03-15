@@ -1,0 +1,2 @@
+- Verbessertes Filtersymbol für Systemanwendungen für mehr Klarheit.
+- Optimiertes visuelles Feedback für den Zustand der Filterschaltfläche.
