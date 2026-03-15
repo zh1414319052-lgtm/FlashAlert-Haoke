@@ -51,8 +51,9 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="8dp"
                 android:contentDescription="@string/sys_applications"
-                app:icon="@drawable/system_update_alt_24px"
-                app:iconTint="?attr/colorPrimary" />
+                android:checkable="true"
+                app:icon="@drawable/ic_android_24dp"
+                app:iconTint="?attr/colorControlNormal" />
 
         </LinearLayout>
 

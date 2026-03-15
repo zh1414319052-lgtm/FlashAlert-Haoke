@@ -20,6 +20,8 @@ import fr.jnda.android.flashalert.databinding.FragmentAppListBinding
 import fr.jnda.android.flashalert.db.AppDatabase
 import fr.jnda.android.flashalert.db.AppEntryRepository
 import fr.jnda.android.flashalert.poko.AppItem
+import com.google.android.material.color.MaterialColors
+import android.content.res.ColorStateList
 import kotlinx.coroutines.*
 import java.util.*
 
@@ -69,14 +71,22 @@ class AppListFragment : Fragment() {
         
         binding.btnFilterSystem.setOnClickListener {
             showSystemApps = !showSystemApps
+            binding.btnFilterSystem.isChecked = showSystemApps
             updateFilterIcon()
             applyFilter()
         }
+        binding.btnFilterSystem.isChecked = showSystemApps
         updateFilterIcon()
     }
 
     private fun updateFilterIcon() {
-        binding.btnFilterSystem.alpha = if (showSystemApps) 1.0f else 0.4f
+        val colorAttr = if (showSystemApps) {
+            androidx.appcompat.R.attr.colorPrimary
+        } else {
+            androidx.appcompat.R.attr.colorControlNormal
+        }
+        val color = MaterialColors.getColor(binding.btnFilterSystem, colorAttr)
+        binding.btnFilterSystem.setIconTint(ColorStateList.valueOf(color))
     }
 
     private fun setupRecyclerView() {
