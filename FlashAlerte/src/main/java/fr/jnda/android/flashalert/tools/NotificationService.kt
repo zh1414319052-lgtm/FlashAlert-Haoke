@@ -25,6 +25,12 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import android.content.BroadcastReceiver
+import android.content.IntentFilter
+import androidx.work.ExistingPeriodicWorkPolicy
+import androidx.work.PeriodicWorkRequestBuilder
+import androidx.work.WorkManager
+import java.util.concurrent.TimeUnit
 
 
 class NotificationService : NotificationListenerService() {
@@ -34,17 +40,98 @@ class NotificationService : NotificationListenerService() {
     private val notificationScope = MainScope()
     private val TAG = "NotificationService"
     private lateinit var preferenceManager: SharedPreferences
+    private var lastReminderTime: Long = 0
+
+    private val reminderReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            notificationScope.launch(Dispatchers.IO) {
+                try {
+                    checkReminders()
+                } catch (e: Exception) {
+                    Log.e(TAG, "Error checking reminders", e)
+                }
+            }
+        }
+    }
 
     override fun onCreate() {
         super.onCreate()
         mContext = applicationContext
         mCameraImpl = CameraAccess(mContext)
         preferenceManager = PreferenceManager.getDefaultSharedPreferences(mContext)
+        
+        val filter = IntentFilter("fr.jnda.android.flashalert.CHECK_REMINDERS")
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            registerReceiver(reminderReceiver, filter, Context.RECEIVER_NOT_EXPORTED)
+        } else {
+            registerReceiver(reminderReceiver, filter)
+        }
+
+        setupWorkManager()
     }
 
     override fun onDestroy() {
+        unregisterReceiver(reminderReceiver)
         notificationScope.cancel()
         super.onDestroy()
+    }
+
+    private fun setupWorkManager() {
+        val request = PeriodicWorkRequestBuilder<ReminderWorker>(15, TimeUnit.MINUTES).build()
+        WorkManager.getInstance(mContext).enqueueUniquePeriodicWork(
+            "flashalert_reminder_job",
+            ExistingPeriodicWorkPolicy.KEEP,
+            request
+        )
+    }
+
+
+
+    private suspend fun checkReminders() {
+        val isEnabled = preferenceManager.getBoolean("pref_reminder_enabled", false)
+        if (!isEnabled) return
+
+        val notifications = activeNotifications ?: return
+        if (notifications.isEmpty()) return
+
+        val delayMinutes = preferenceManager.getInt("pref_reminder_delay", 10)
+        val intervalMinutes = preferenceManager.getInt("pref_reminder_interval", 5)
+        val delayMs = delayMinutes * 60 * 1000L
+        val intervalMs = intervalMinutes * 60 * 1000L
+
+        val currentTime = System.currentTimeMillis()
+
+        if (currentTime - lastReminderTime < intervalMs) {
+            return
+        }
+
+        val appDao = AppDatabase.getAppDataBase(mContext).appSelector()
+        val appEntry = AppEntryRepository(appDao)
+        var shouldRemind = false
+        var profileIdToUse = "apps"
+
+        for (sbn in notifications) {
+            val item = appEntry.getItemByPackage(sbn.packageName)
+            if (item != null && item.selected) {
+                if (!sbn.isOngoing) {
+                    val age = currentTime - sbn.postTime
+                    if (age >= delayMs) {
+                        shouldRemind = true
+                        profileIdToUse = item.profileId ?: "apps"
+                        break
+                    }
+                }
+            }
+        }
+
+        if (shouldRemind && !FlashAlert.isRunning) {
+            lastReminderTime = currentTime
+            withContext(Dispatchers.Main) {
+                val pattern = TemplateProvider.getPattern(mContext, profileIdToUse)
+                val brightness = TemplateProvider.getBrightness(mContext, profileIdToUse)
+                FlashAlert.isRunning = mCameraImpl.toggleStroboscope(pattern, brightness)
+            }
+        }
     }
 
     override fun onNotificationPosted(sbn: StatusBarNotification) {

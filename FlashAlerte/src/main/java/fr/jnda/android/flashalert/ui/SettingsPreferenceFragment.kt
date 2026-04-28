@@ -1,17 +1,12 @@
 package fr.jnda.android.flashalert.ui
 
 import android.Manifest
-import android.annotation.SuppressLint
-import android.content.Context
 import android.content.SharedPreferences
 import android.content.pm.PackageManager
-import android.os.Build
 import android.os.Bundle
 import androidx.core.content.edit
-import androidx.preference.Preference
-import androidx.preference.PreferenceManager
-import androidx.preference.SwitchPreference
 import androidx.core.view.updatePadding
+import androidx.preference.PreferenceManager
 import fr.jnda.android.flashalert.MainActivity
 import fr.jnda.android.flashalert.R
 import fr.jnda.android.flashalert.impl.IPermissionCallBack
@@ -73,6 +68,10 @@ class SettingsPreferenceFragment : androidx.fragment.app.Fragment(), IPermission
         binding.switchHighPriority.isChecked = prefs.getBoolean("event_notification_high_priority", false)
         updateHighPrioritySummary(binding.switchHighPriority.isChecked)
 
+        binding.switchReminder.isChecked = prefs.getBoolean("pref_reminder_enabled", false)
+        binding.textReminderDelayValue.text = "${prefs.getInt("pref_reminder_delay", 15)} minutes"
+        binding.textReminderIntervalValue.text = "${prefs.getInt("pref_reminder_interval", 15)} minutes"
+
         val isContactsOnly = prefs.getBoolean("settings_contacts", false)
         if (isContactsOnly && permissionHelper.contactsHasPermission()) {
             binding.radioContactsOnly.isChecked = true
@@ -102,6 +101,40 @@ class SettingsPreferenceFragment : androidx.fragment.app.Fragment(), IPermission
         binding.switchHighPriority.setOnCheckedChangeListener { _, isChecked ->
             prefs.edit { putBoolean("event_notification_high_priority", isChecked) }
             updateHighPrioritySummary(isChecked)
+        }
+
+        binding.switchReminder.setOnCheckedChangeListener { _, isChecked ->
+            prefs.edit { putBoolean("pref_reminder_enabled", isChecked) }
+        }
+
+        binding.rowReminderDelay.setOnClickListener {
+            val options = arrayOf(15, 30, 60, 120)
+            val current = prefs.getInt("pref_reminder_delay", 15)
+            val index = options.indexOf(current).takeIf { it >= 0 } ?: 0
+            androidx.appcompat.app.AlertDialog.Builder(requireContext())
+                .setTitle("Délai avant le premier rappel")
+                .setSingleChoiceItems(options.map { "$it minutes" }.toTypedArray(), index) { dialog, which ->
+                    val value = options[which]
+                    prefs.edit { putInt("pref_reminder_delay", value) }
+                    binding.textReminderDelayValue.text = "$value minutes"
+                    dialog.dismiss()
+                }
+                .show()
+        }
+
+        binding.rowReminderInterval.setOnClickListener {
+            val options = arrayOf(15, 30, 60, 120)
+            val current = prefs.getInt("pref_reminder_interval", 15)
+            val index = options.indexOf(current).takeIf { it >= 0 } ?: 0
+            androidx.appcompat.app.AlertDialog.Builder(requireContext())
+                .setTitle("Intervalle entre les rappels")
+                .setSingleChoiceItems(options.map { "$it minutes" }.toTypedArray(), index) { dialog, which ->
+                    val value = options[which]
+                    prefs.edit { putInt("pref_reminder_interval", value) }
+                    binding.textReminderIntervalValue.text = "$value minutes"
+                    dialog.dismiss()
+                }
+                .show()
         }
 
         binding.rowContactsAll.setOnClickListener {
