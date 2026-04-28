@@ -1,0 +1,2 @@
+- New: Create custom notification profiles (duration, pattern, brightness).
+- New: Assign specific profiles to individual applications.

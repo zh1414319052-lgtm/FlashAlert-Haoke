@@ -1,0 +1,2 @@
+- Neu: Erstellen Sie benutzerdefinierte Benachrichtigungsprofile (Dauer, Muster, Helligkeit).
+- Neu: Weisen Sie einzelnen Anwendungen spezifische Profile zu.
