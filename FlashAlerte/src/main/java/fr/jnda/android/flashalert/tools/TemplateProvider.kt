@@ -19,6 +19,28 @@ object TemplateProvider {
         }
     }
 
+    fun getCustomProfiles(context: Context): Set<String> {
+        val prefs = PreferenceManager.getDefaultSharedPreferences(context)
+        return prefs.getStringSet("custom_profiles", emptySet()) ?: emptySet()
+    }
+
+    fun addCustomProfile(context: Context, profileId: String) {
+        val prefs = PreferenceManager.getDefaultSharedPreferences(context)
+        val profiles = getCustomProfiles(context).toMutableSet()
+        profiles.add(profileId)
+        prefs.edit().putStringSet("custom_profiles", profiles).apply()
+    }
+
+    fun removeCustomProfile(context: Context, profileId: String) {
+        val prefs = PreferenceManager.getDefaultSharedPreferences(context)
+        val profiles = getCustomProfiles(context).toMutableSet()
+        profiles.remove(profileId)
+        prefs.edit().putStringSet("custom_profiles", profiles)
+            .remove("pattern_$profileId")
+            .remove("brightness_$profileId")
+            .apply()
+    }
+
     private fun arrayToString(array: Array<Long>): String {
         return array.joinToString(",")
     }

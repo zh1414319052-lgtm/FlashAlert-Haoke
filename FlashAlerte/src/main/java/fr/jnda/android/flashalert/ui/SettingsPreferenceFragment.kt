@@ -67,14 +67,12 @@ class SettingsPreferenceFragment : androidx.fragment.app.Fragment(), IPermission
     }
 
     private fun loadPreferences() {
-        // Conditions
         binding.switchScreenOff.isChecked = prefs.getBoolean("event_screenon", false)
         binding.switchDnd.isChecked = prefs.getBoolean("event_dnd", false)
         binding.switchFlat.isChecked = prefs.getBoolean("event_onlyflat", false)
         binding.switchHighPriority.isChecked = prefs.getBoolean("event_notification_high_priority", false)
         updateHighPrioritySummary(binding.switchHighPriority.isChecked)
 
-        // Contacts Filter Handling
         val isContactsOnly = prefs.getBoolean("settings_contacts", false)
         if (isContactsOnly && permissionHelper.contactsHasPermission()) {
             binding.radioContactsOnly.isChecked = true
@@ -83,14 +81,12 @@ class SettingsPreferenceFragment : androidx.fragment.app.Fragment(), IPermission
             binding.radioContactsAll.isChecked = true
             binding.radioContactsOnly.isChecked = false
             if (isContactsOnly) {
-                // Was checked but permission lost, revert to all
                 prefs.edit { putBoolean("settings_contacts", false) }
             }
         }
     }
 
     private fun setupListeners() {
-        // Conditions
         binding.switchScreenOff.setOnCheckedChangeListener { _, isChecked ->
             prefs.edit { putBoolean("event_screenon", isChecked) }
         }
@@ -108,7 +104,6 @@ class SettingsPreferenceFragment : androidx.fragment.app.Fragment(), IPermission
             updateHighPrioritySummary(isChecked)
         }
 
-        // Contact Filters (Mutually Exclusive Logic)
         binding.rowContactsAll.setOnClickListener {
             if (!binding.radioContactsAll.isChecked) {
                 binding.radioContactsAll.isChecked = true
@@ -124,14 +119,12 @@ class SettingsPreferenceFragment : androidx.fragment.app.Fragment(), IPermission
             if (!binding.radioContactsOnly.isChecked) {
                 if (!permissionHelper.contactsHasPermission()) {
                     permissionHelper.askPermission(Manifest.permission.READ_CONTACTS)
-                    // Wait for result in onPermissionEvent
                 } else {
                     enableContactsOnly()
                 }
             }
         }
 
-        // Template Configuration Link
         binding.rowConfigCalls.setOnClickListener {
             openTemplateConfig("call")
         }
@@ -144,7 +137,13 @@ class SettingsPreferenceFragment : androidx.fragment.app.Fragment(), IPermission
             openTemplateConfig("apps")
         }
 
-        // Appearance
+        binding.rowConfigProfiles.setOnClickListener {
+            requireActivity().supportFragmentManager.beginTransaction()
+                .replace(R.id.fragment_container, ProfileListFragment(), "PROFILE_LIST")
+                .addToBackStack(null)
+                .commit()
+        }
+
         binding.cardTheme.setOnClickListener {
             val alertDialogTheme = AlertDialogThemeSelector()
             alertDialogTheme.show(requireActivity().supportFragmentManager, "tag")
@@ -185,7 +184,6 @@ class SettingsPreferenceFragment : androidx.fragment.app.Fragment(), IPermission
                 if (grantResults[i] == PackageManager.PERMISSION_GRANTED) {
                     enableContactsOnly()
                 } else {
-                    // Revert UI if permission denied
                     binding.radioContactsAll.isChecked = true
                     binding.radioContactsOnly.isChecked = false
                     prefs.edit { putBoolean("settings_contacts", false) }

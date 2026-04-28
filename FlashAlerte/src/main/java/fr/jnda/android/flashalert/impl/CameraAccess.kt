@@ -65,12 +65,10 @@ class CameraAccess(private val mContext: Context) {
                     1
                 }
                 
-                // Cap brightness to device maximum
                 val strengthLevel = if (currentBrightness > maxStrength) maxStrength else currentBrightness
 
                 while (!shouldStroboscopeStop) {
                     try {
-                        // ON duration
                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && maxStrength > 1) {
                             camManager.turnOnTorchWithStrengthLevel(cameraId, strengthLevel)
                         } else {
@@ -78,7 +76,6 @@ class CameraAccess(private val mContext: Context) {
                         }
                         Thread.sleep(currentTemplate.getTemplateInterval())
 
-                        // OFF duration
                         camManager.setTorchMode(cameraId, false)
                         Thread.sleep(currentTemplate.getTemplateInterval())
                     } catch (e: Exception) {

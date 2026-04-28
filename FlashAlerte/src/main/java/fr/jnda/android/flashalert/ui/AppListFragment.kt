@@ -90,11 +90,16 @@ class AppListFragment : Fragment() {
     }
 
     private fun setupRecyclerView() {
-        adapter = AppListAdapter(requireContext().packageManager) { item, isSelected ->
+        adapter = AppListAdapter(requireContext().packageManager, { item, isSelected ->
             appScope.launch(Dispatchers.IO) {
                 appEntry.updateItemFromPackage(item.packageId, isSelected)
+                withContext(Dispatchers.Main) {
+                    adapter.notifyDataSetChanged()
+                }
             }
-        }
+        }, { item ->
+            showProfileChooserDialog(item)
+        })
         binding.recyclerApps.layoutManager = LinearLayoutManager(requireContext())
         binding.recyclerApps.adapter = adapter
     }
@@ -187,6 +192,30 @@ class AppListFragment : Fragment() {
         } else {
             (dialog as? WaitDialogFragment)?.dismiss()
         }
+    }
+
+    private fun showProfileChooserDialog(item: AppItem) {
+        val customProfiles = fr.jnda.android.flashalert.tools.TemplateProvider.getCustomProfiles(requireContext()).toList()
+        val profiles = mutableListOf("Défaut (Apps)")
+        profiles.addAll(customProfiles)
+
+        val currentIndex = if (item.profileId == null || item.profileId == "apps") 0 else profiles.indexOf(item.profileId)
+
+        androidx.appcompat.app.AlertDialog.Builder(requireContext())
+            .setTitle("Choisir un profil pour ${item.name}")
+            .setSingleChoiceItems(profiles.toTypedArray(), if (currentIndex >= 0) currentIndex else 0) { dialog, which ->
+                val selectedProfileId = if (which == 0) "apps" else profiles[which]
+                item.profileId = selectedProfileId
+                appScope.launch(Dispatchers.IO) {
+                    appEntry.updateProfileFromPackage(item.packageId, selectedProfileId)
+                    withContext(Dispatchers.Main) {
+                        adapter.notifyDataSetChanged()
+                    }
+                }
+                dialog.dismiss()
+            }
+            .setNegativeButton("Annuler", null)
+            .show()
     }
 
     override fun onDestroyView() {

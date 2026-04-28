@@ -138,7 +138,7 @@ class TemplateConfigFragment : Fragment() {
                     stopTest()
                 }
             }
-        }, 5000) // Test runs for 5 seconds max
+        }, 5000)
     }
 
     private fun stopTest() {
@@ -151,7 +151,6 @@ class TemplateConfigFragment : Fragment() {
 
     private fun saveConfiguration() {
         val patternString = binding.editPattern.text.toString()
-        // Validate format before saving
         try {
             patternString.split(",").map { it.trim().toLong() }
         } catch (e: Exception) {

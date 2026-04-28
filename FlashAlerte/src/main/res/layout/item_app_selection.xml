@@ -44,6 +44,15 @@
                 android:textAppearance="?attr/textAppearanceBodySmall"
                 android:alpha="0.6"
                 android:text="com.package.name" />
+
+            <TextView
+                android:id="@+id/app_profile"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textAppearance="?attr/textAppearanceBodySmall"
+                android:textColor="?attr/colorPrimary"
+                android:text="Profil : apps"
+                android:visibility="gone" />
         </LinearLayout>
 
         <com.google.android.material.materialswitch.MaterialSwitch

@@ -82,8 +82,9 @@ class NotificationService : NotificationListenerService() {
                         val item = appEntry.getItemByPackage(pack)
                         if (item != null && item.selected) {
                             if (!FlashAlert.isRunning) {
-                                val pattern = TemplateProvider.getPattern(mContext, "apps")
-                                val brightness = TemplateProvider.getBrightness(mContext, "apps")
+                                val profileId = item.profileId ?: "apps"
+                                val pattern = TemplateProvider.getPattern(mContext, profileId)
+                                val brightness = TemplateProvider.getBrightness(mContext, profileId)
                                 FlashAlert.isRunning = mCameraImpl.toggleStroboscope(pattern, brightness)
                             }
 

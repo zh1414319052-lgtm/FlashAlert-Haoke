@@ -18,6 +18,9 @@ interface AppSelectorDao {
     @Query("UPDATE appitem SET selected= :selected WHERE packageId= :packageId")
     fun updateFromPackage(packageId: String, selected: Boolean)
 
+    @Query("UPDATE appitem SET profileId= :profileId WHERE packageId= :packageId")
+    fun updateProfileFromPackage(packageId: String, profileId: String?)
+
     @Query("SELECT * FROM AppItem WHERE packageId = :packageId")
     fun getAppItemByPackageId(packageId: String) : AppItem?
 

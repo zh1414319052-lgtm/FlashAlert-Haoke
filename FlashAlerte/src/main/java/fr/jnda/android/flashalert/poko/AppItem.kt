@@ -6,7 +6,8 @@ import androidx.room.PrimaryKey
 @Entity
 data class AppItem(val name: String,
                    val packageId: String,
-                   var selected: Boolean){
+                   var selected: Boolean,
+                   var profileId: String? = null){
     @PrimaryKey(autoGenerate = true)
     var id: Int? = null
 }

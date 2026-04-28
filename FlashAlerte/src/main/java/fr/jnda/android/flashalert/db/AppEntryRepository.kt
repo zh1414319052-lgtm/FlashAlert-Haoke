@@ -36,6 +36,12 @@ class AppEntryRepository(private val mDao: AppSelectorDao) {
         }
     }
 
+    fun updateProfileFromPackage(packageId: String, profileId: String?): Job {
+        return bddScope.launch(Dispatchers.IO) {
+            mDao.updateProfileFromPackage(packageId, profileId)
+        }
+    }
+
     suspend fun clearAll() {
         withContext(Dispatchers.Default) {
             AppDatabase.INSTANCE?.clearAllTables()

@@ -13,7 +13,8 @@ import fr.jnda.android.flashalert.poko.AppItem
 
 class AppListAdapter(
     private val pm: PackageManager,
-    private val onAppSelected: (AppItem, Boolean) -> Unit
+    private val onAppSelected: (AppItem, Boolean) -> Unit,
+    private val onProfileClick: (AppItem) -> Unit
 ) : ListAdapter<AppItem, AppListAdapter.AppViewHolder>(AppDiffCallback()) {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): AppViewHolder {
@@ -41,13 +42,26 @@ class AppListAdapter(
             binding.appSwitch.setOnCheckedChangeListener(null)
             binding.appSwitch.isChecked = item.selected
             
+            if (item.selected) {
+                binding.appProfile.visibility = android.view.View.VISIBLE
+                val profileName = item.profileId ?: "apps"
+                val displayName = if (profileName == "apps") "Défaut (Apps)" else profileName
+                binding.appProfile.text = "Profil : $displayName"
+            } else {
+                binding.appProfile.visibility = android.view.View.GONE
+            }
+            
             binding.appSwitch.setOnCheckedChangeListener { _, isChecked ->
                 item.selected = isChecked
                 onAppSelected(item, isChecked)
             }
 
             binding.root.setOnClickListener {
-                binding.appSwitch.toggle()
+                if (item.selected) {
+                    onProfileClick(item)
+                } else {
+                    binding.appSwitch.toggle()
+                }
             }
         }
     }
