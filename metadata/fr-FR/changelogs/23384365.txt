@@ -1,0 +1,1 @@
+- Nouveau : Rappel intelligent ! Le flash vous alerte périodiquement si vous avez manqué une notification. Configurez le délai et l'intervalle dans les paramètres.

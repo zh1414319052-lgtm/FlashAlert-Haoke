@@ -1,0 +1,1 @@
+- New: Smart Reminder! The flash will alert you periodically if you have a pending notification. Configure delay and interval in the settings.

@@ -1,0 +1,1 @@
+- Neu: Intelligente Erinnerung! Der Blitz warnt Sie regelmäßig, wenn Sie eine ungelesene Benachrichtigung haben. Konfigurieren Sie Verzögerung und Intervall in den Einstellungen.
