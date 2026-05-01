@@ -1,0 +1,4 @@
+- Konfiguration der Anzahl der Blitze hinzugefügt (#39).
+- Genauigkeit des Blitz-Timings korrigiert (#38).
+- Probleme bei ausgeschaltetem Bildschirm behoben (#28).
+- Allgemeine Stabilität und Leistung verbessert.

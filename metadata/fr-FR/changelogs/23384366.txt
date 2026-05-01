@@ -1,0 +1,4 @@
+- Ajout de la configuration du nombre de clignotements (#39).
+- Correction de la précision du timing du flash (#38).
+- Correction du fonctionnement quand l'écran est éteint (#28).
+- Amélioration de la stabilité globale et des performances.

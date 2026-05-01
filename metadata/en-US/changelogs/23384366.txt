@@ -1,0 +1,4 @@
+- Added flash count configuration (#39).
+- Fixed flash timing accuracy (#38).
+- Fixed issues when screen is off (#28).
+- Improved overall stability and performance.

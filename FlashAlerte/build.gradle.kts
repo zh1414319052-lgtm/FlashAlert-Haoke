@@ -17,13 +17,13 @@ println("VersionName ${getVersionName()}")
 android {
     namespace = "fr.jnda.android.flashalert"
 
-    compileSdk = 36
+    compileSdk = 37
     defaultConfig {
         applicationId = "fr.jnda.android.flashalert"
         minSdk = 24
         targetSdk = 36
-        versionCode = 23384365
-        versionName = "2.6.0"
+        versionCode = 23384366
+        versionName = "2.6.1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         javaCompileOptions {
