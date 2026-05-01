@@ -47,4 +47,14 @@
     <string name="event_notification_high_priority_summary_enable">Only if the notification has a high priority</string>
     <string name="title_refresh">Refresh</string>
     <string name="sys_applications">Sys Applications</string>
+    <string name="flash_configuration_title">Flash Configuration</string>
+    <string name="flash_pattern_title">Flash Pattern (ms)</string>
+    <string name="flash_pattern_desc">Enter alternating ON and OFF times in milliseconds, separated by commas (e.g., 50, 30, 50).</string>
+    <string name="flash_pattern_hint">Sequence</string>
+    <string name="flash_brightness_title">Flash Brightness</string>
+    <string name="flash_count_title">Number of flashes</string>
+    <string name="flash_count_infinite">Infinite</string>
+    <string name="flash_count_suffix">%d flashes</string>
+    <string name="btn_test_flash">Test Flash Sequence</string>
+    <string name="btn_save_config">Save configuration</string>
 </resources>

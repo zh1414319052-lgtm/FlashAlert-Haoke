@@ -76,6 +76,20 @@ object TemplateProvider {
         prefs.edit().putInt("brightness_$type", level).apply()
     }
 
+    fun getFlashCount(context: Context, type: String): Int {
+        val prefs = PreferenceManager.getDefaultSharedPreferences(context)
+        val defaultCount = when (type) {
+            "call" -> 0 // Infinite
+            else -> 3
+        }
+        return prefs.getInt("flash_count_$type", defaultCount)
+    }
+
+    fun setFlashCount(context: Context, type: String, count: Int) {
+        val prefs = PreferenceManager.getDefaultSharedPreferences(context)
+        prefs.edit().putInt("flash_count_$type", count).apply()
+    }
+
     fun getMaxBrightness(context: Context): Int {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
             return 1

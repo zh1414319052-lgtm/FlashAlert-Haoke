@@ -91,6 +91,18 @@ class TemplateConfigFragment : Fragment() {
         } else {
             binding.cardBrightness.isVisible = false
         }
+
+        val currentFlashCount = TemplateProvider.getFlashCount(requireContext(), templateType)
+        binding.sliderFlashCount.value = currentFlashCount.toFloat()
+        updateFlashCountSummary(currentFlashCount)
+    }
+
+    private fun updateFlashCountSummary(count: Int) {
+        binding.textFlashCountSummary.text = if (count == 0) {
+            getString(R.string.flash_count_infinite)
+        } else {
+            getString(R.string.flash_count_suffix, count)
+        }
     }
 
     private fun setupListeners() {
@@ -104,6 +116,10 @@ class TemplateConfigFragment : Fragment() {
 
         binding.btnSave.setOnClickListener {
             saveConfiguration()
+        }
+
+        binding.sliderFlashCount.addOnChangeListener { _, value, _ ->
+            updateFlashCountSummary(value.toInt())
         }
     }
 
@@ -129,7 +145,8 @@ class TemplateConfigFragment : Fragment() {
 
         isTesting = true
         binding.btnTestFlash.text = "Stop Test"
-        cameraAccess.toggleStroboscope(parsedPattern, brightness)
+        val flashCount = binding.sliderFlashCount.value.toInt()
+        cameraAccess.toggleStroboscope(parsedPattern, brightness, flashCount)
 
         testTimer = Timer()
         testTimer?.schedule(object : TimerTask() {
@@ -163,6 +180,9 @@ class TemplateConfigFragment : Fragment() {
             val brightness = binding.sliderBrightness.value.toInt()
             TemplateProvider.setBrightness(requireContext(), templateType, brightness)
         }
+
+        val flashCount = binding.sliderFlashCount.value.toInt()
+        TemplateProvider.setFlashCount(requireContext(), templateType, flashCount)
 
         Toast.makeText(requireContext(), "Configuration Saved", Toast.LENGTH_SHORT).show()
         requireActivity().onBackPressedDispatcher.onBackPressed()

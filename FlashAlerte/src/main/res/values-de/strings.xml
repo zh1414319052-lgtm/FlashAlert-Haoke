@@ -32,10 +32,20 @@
     <string name="ok">Ok</string>
     <string name="cancel">Abbrechen</string>
     <string name="title_event_notifs">Benachrichtigungen</string>
-    <string name="event_apps_summary">Détecter les notificationsBenachrichtigungen erkennen</string>
+    <string name="event_apps_summary">Benachrichtigungen erkennen</string>
     <string name="event_notification_high_priority">Benachrichtigungen mit hoher Priorität</string>
     <string name="event_notification_high_priority_summary_enable">Nur wenn die Benachrichtigung eine hohe Priorität hat</string>
     <string name="event_notification_high_priority_summary_disable">Für alle Benachrichtigungen</string>
     <string name="title_refresh">auffrischen</string>
-    <string name="sys_applications">Sys Applications</string>
+    <string name="sys_applications">System Anwendungen</string>
+    <string name="flash_configuration_title">Blitz-Konfiguration</string>
+    <string name="flash_pattern_title">Blitz-Muster (ms)</string>
+    <string name="flash_pattern_desc">Geben Sie abwechselnde EIN- und AUS-Zeiten in Millisekunden ein, getrennt durch Kommas (z. B. 50, 30, 50).</string>
+    <string name="flash_pattern_hint">Sequenz</string>
+    <string name="flash_brightness_title">Blitz-Helligkeit</string>
+    <string name="flash_count_title">Anzahl der Blitze</string>
+    <string name="flash_count_infinite">Unendlich</string>
+    <string name="flash_count_suffix">%d Blitze</string>
+    <string name="btn_test_flash">Blitz-Sequenz testen</string>
+    <string name="btn_save_config">Konfiguration speichern</string>
 </resources>
