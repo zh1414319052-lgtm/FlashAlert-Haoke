@@ -1,5 +1,5 @@
 package fr.jnda.android.flashalert.impl
 
-val call = arrayOf<Long>(80,5,80,5,80,5,30,5,30,5,30)
-val sms = arrayOf<Long>(150,10,150,10,150,10,30,5,30,5,30)
-val default = arrayOf<Long>(50,30,50,30,50,30,50,30,50,30,50)
+val call = arrayOf<Long>(500, 500)
+val sms = arrayOf<Long>(100, 50, 100, 500)
+val default = arrayOf<Long>(250, 250)

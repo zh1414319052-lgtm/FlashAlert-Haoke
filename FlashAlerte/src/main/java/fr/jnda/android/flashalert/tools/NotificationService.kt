@@ -7,6 +7,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
 import android.os.Build
+import android.os.PowerManager
 import android.provider.Telephony
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
@@ -88,49 +89,55 @@ class NotificationService : NotificationListenerService() {
 
 
     private suspend fun checkReminders() {
-        val isEnabled = preferenceManager.getBoolean("pref_reminder_enabled", false)
-        if (!isEnabled) return
+        val pm = mContext.getSystemService(Context.POWER_SERVICE) as PowerManager
+        val wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "FlashAlert:ReminderProcessing")
+        wakeLock.acquire(10000L)
+        try {
+            val isEnabled = preferenceManager.getBoolean("pref_reminder_enabled", false)
+            if (isEnabled) {
+                val notifications = activeNotifications
+                if (notifications != null && notifications.isNotEmpty()) {
+                    val delayMinutes = preferenceManager.getInt("pref_reminder_delay", 10)
+                    val intervalMinutes = preferenceManager.getInt("pref_reminder_interval", 5)
+                    val delayMs = delayMinutes * 60 * 1000L
+                    val intervalMs = intervalMinutes * 60 * 1000L
 
-        val notifications = activeNotifications ?: return
-        if (notifications.isEmpty()) return
+                    val currentTime = System.currentTimeMillis()
 
-        val delayMinutes = preferenceManager.getInt("pref_reminder_delay", 10)
-        val intervalMinutes = preferenceManager.getInt("pref_reminder_interval", 5)
-        val delayMs = delayMinutes * 60 * 1000L
-        val intervalMs = intervalMinutes * 60 * 1000L
+                    if (currentTime - lastReminderTime >= intervalMs) {
+                        val appDao = AppDatabase.getAppDataBase(mContext).appSelector()
+                        val appEntry = AppEntryRepository(appDao)
+                        var shouldRemind = false
+                        var profileIdToUse = "apps"
 
-        val currentTime = System.currentTimeMillis()
+                        for (sbn in notifications) {
+                            val item = appEntry.getItemByPackage(sbn.packageName)
+                            if (item != null && item.selected) {
+                                if (!sbn.isOngoing) {
+                                    val age = currentTime - sbn.postTime
+                                    if (age >= delayMs) {
+                                        shouldRemind = true
+                                        profileIdToUse = item.profileId ?: "apps"
+                                        break
+                                    }
+                                }
+                            }
+                        }
 
-        if (currentTime - lastReminderTime < intervalMs) {
-            return
-        }
-
-        val appDao = AppDatabase.getAppDataBase(mContext).appSelector()
-        val appEntry = AppEntryRepository(appDao)
-        var shouldRemind = false
-        var profileIdToUse = "apps"
-
-        for (sbn in notifications) {
-            val item = appEntry.getItemByPackage(sbn.packageName)
-            if (item != null && item.selected) {
-                if (!sbn.isOngoing) {
-                    val age = currentTime - sbn.postTime
-                    if (age >= delayMs) {
-                        shouldRemind = true
-                        profileIdToUse = item.profileId ?: "apps"
-                        break
+                        if (shouldRemind && !FlashAlert.isRunning) {
+                            lastReminderTime = currentTime
+                            withContext(Dispatchers.Main) {
+                                val pattern = TemplateProvider.getPattern(mContext, profileIdToUse)
+                                val brightness = TemplateProvider.getBrightness(mContext, profileIdToUse)
+                                val flashCount = TemplateProvider.getFlashCount(mContext, profileIdToUse)
+                                FlashAlert.isRunning = mCameraImpl.toggleStroboscope(pattern, brightness, flashCount)
+                            }
+                        }
                     }
                 }
             }
-        }
-
-        if (shouldRemind && !FlashAlert.isRunning) {
-            lastReminderTime = currentTime
-            withContext(Dispatchers.Main) {
-                val pattern = TemplateProvider.getPattern(mContext, profileIdToUse)
-                val brightness = TemplateProvider.getBrightness(mContext, profileIdToUse)
-                FlashAlert.isRunning = mCameraImpl.toggleStroboscope(pattern, brightness)
-            }
+        } finally {
+            if (wakeLock.isHeld) wakeLock.release()
         }
     }
 
@@ -157,6 +164,9 @@ class NotificationService : NotificationListenerService() {
         }
 
         notificationScope.launch(Dispatchers.IO)  {
+            val pm = mContext.getSystemService(Context.POWER_SERVICE) as PowerManager
+            val wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "FlashAlert:NotificationProcessing")
+            wakeLock.acquire(10000L)
             try {
                 val smsPackage = Telephony.Sms.getDefaultSmsPackage(mContext)
                 val callerPackage = mContext.getSystemService(TelecomManager::class.java)?.defaultDialerPackage?:"empty"
@@ -172,22 +182,16 @@ class NotificationService : NotificationListenerService() {
                                 val profileId = item.profileId ?: "apps"
                                 val pattern = TemplateProvider.getPattern(mContext, profileId)
                                 val brightness = TemplateProvider.getBrightness(mContext, profileId)
-                                FlashAlert.isRunning = mCameraImpl.toggleStroboscope(pattern, brightness)
-                            }
-
-                            delay(1500)
-
-                            if (FlashAlert.isRunning) {
-                                FlashAlert.isRunning = false
-                                withContext(Dispatchers.Main) {
-                                    mCameraImpl.stopStroboscope()
-                                }
+                                val flashCount = TemplateProvider.getFlashCount(mContext, profileId)
+                                FlashAlert.isRunning = mCameraImpl.toggleStroboscope(pattern, brightness, flashCount)
                             }
                         }
                     }
                 }
             } catch (e: Exception) {
                 Log.e(TAG, "Error in onNotificationPosted", e)
+            } finally {
+                if (wakeLock.isHeld) wakeLock.release()
             }
         }
     }

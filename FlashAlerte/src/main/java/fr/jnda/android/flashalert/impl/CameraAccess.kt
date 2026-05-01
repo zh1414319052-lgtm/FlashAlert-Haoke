@@ -6,7 +6,9 @@ import android.hardware.camera2.CameraCharacteristics
 import android.hardware.camera2.CameraManager
 import android.os.Build
 import android.os.Handler
+import android.os.PowerManager
 import android.util.Log
+import fr.jnda.android.flashalert.FlashAlert
 
 class CameraAccess(private val mContext: Context) {
     companion object {
@@ -16,6 +18,7 @@ class CameraAccess(private val mContext: Context) {
         private var shouldEnableFlashlight = false
         private var currentTemplate = default
         private var currentBrightness = 1
+        private var currentFlashCount = 0
         private var index = 0
     }
 
@@ -25,9 +28,14 @@ class CameraAccess(private val mContext: Context) {
         shouldStroboscopeStop = true
     }
 
-    fun toggleStroboscope(templates: Array<Long> = default, brightness: Int = 1): Boolean {
+    fun toggleStroboscope(templates: Array<Long> = default, brightness: Int = 1, flashCount: Int = 0): Boolean {
         currentTemplate = templates
         currentBrightness = brightness
+        currentFlashCount = flashCount
+        
+        if (fr.jnda.android.flashalert.BuildConfig.DEBUG) {
+            Log.d("FlashAlertDebug", "toggleStroboscope: count=$flashCount, brightness=$brightness, pattern=${templates.joinToString(",")}")
+        }
         return try {
             if (!isStroboscopeRunning) {
                 disableFlashlight()
@@ -52,6 +60,10 @@ class CameraAccess(private val mContext: Context) {
         shouldStroboscopeStop = false
         isStroboscopeRunning = true
 
+        val pm = mContext.getSystemService(Context.POWER_SERVICE) as PowerManager
+        val wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "FlashAlert:Stroboscope")
+        wakeLock.acquire(5 * 60 * 1000L /* 5 minutes max */)
+
         try {
             val cameraId = camManager.cameraIdList[0]
             val camChars = camManager.getCameraCharacteristics(cameraId)
@@ -67,43 +79,78 @@ class CameraAccess(private val mContext: Context) {
                 
                 val strengthLevel = if (currentBrightness > maxStrength) maxStrength else currentBrightness
 
-                while (!shouldStroboscopeStop) {
-                    try {
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && maxStrength > 1) {
-                            camManager.turnOnTorchWithStrengthLevel(cameraId, strengthLevel)
-                        } else {
-                            camManager.setTorchMode(cameraId, true)
+                var flashesPerformed = 0
+                try {
+                    while (!shouldStroboscopeStop) {
+                        if (currentFlashCount > 0 && flashesPerformed >= currentFlashCount) {
+                            break
                         }
-                        Thread.sleep(currentTemplate.getTemplateInterval())
+                        
+                        for (i in currentTemplate.indices) {
+                            if (shouldStroboscopeStop) break
+                            
+                            val duration = currentTemplate.getTemplateInterval(i)
+                            if (duration <= 0) continue
 
+                            val isOn = i % 2 == 0
+                            if (isOn) {
+                                if (currentFlashCount > 0 && flashesPerformed >= currentFlashCount) break
+                                
+                                if (fr.jnda.android.flashalert.BuildConfig.DEBUG) {
+                                    Log.d("FlashAlertDebug", "Step $i: ON for ${duration}ms (Flash #${flashesPerformed + 1})")
+                                }
+
+                                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && maxStrength > 1) {
+                                    camManager.turnOnTorchWithStrengthLevel(cameraId, strengthLevel)
+                                } else {
+                                    camManager.setTorchMode(cameraId, true)
+                                }
+                            } else {
+                                if (fr.jnda.android.flashalert.BuildConfig.DEBUG) {
+                                    Log.d("FlashAlertDebug", "Step $i: OFF for ${duration}ms (Flash #$flashesPerformed)")
+                                }
+                                camManager.setTorchMode(cameraId, false)
+                            }
+                            
+                            Thread.sleep(duration)
+                            
+                            if (isOn) {
+                                flashesPerformed++
+                            }
+                        }
+                        
+                        // Assure que le flash est éteint à la fin de la séquence si le pattern est impair
                         camManager.setTorchMode(cameraId, false)
-                        Thread.sleep(currentTemplate.getTemplateInterval())
-                    } catch (e: Exception) {
-                        e.printStackTrace()
-                        shouldStroboscopeStop = true
+                        
+                        // Si on a un flashCount et qu'on l'a atteint, on arrête
+                        if (currentFlashCount > 0 && flashesPerformed >= currentFlashCount) {
+                            break
+                        }
+                    }
+                } finally {
+                    if (fr.jnda.android.flashalert.BuildConfig.DEBUG) {
+                        Log.d("FlashAlertDebug", "Stroboscope sequence finished. Total flashes performed: $flashesPerformed")
                     }
                 }
-                isStroboscopeRunning = false
             }
-        } catch (e: CameraAccessException) {
+        } catch (e: Exception) {
             e.printStackTrace()
-        }
-
-        isStroboscopeRunning = false
-        shouldStroboscopeStop = false
-        if (shouldEnableFlashlight) {
-            enableFlashlight()
-            shouldEnableFlashlight = false
+        } finally {
+            isStroboscopeRunning = false
+            shouldStroboscopeStop = false
+            FlashAlert.isRunning = false
+            if (shouldEnableFlashlight) {
+                enableFlashlight()
+                shouldEnableFlashlight = false
+            }
+            if (wakeLock.isHeld) {
+                wakeLock.release()
+            }
         }
     }
 
-    private fun Array<Long>.getTemplateInterval(): Long {
-        if (size <= index) {
-            index = 0
-        }
-        val value = this[index]
-        index++
-        return value
+    private fun Array<Long>.getTemplateInterval(idx: Int): Long {
+        return if (idx < size) this[idx] else 0L
     }
 
     private fun stateChanged(isEnabled: Boolean) {

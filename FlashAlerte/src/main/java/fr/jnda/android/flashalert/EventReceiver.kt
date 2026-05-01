@@ -7,6 +7,7 @@ import android.content.SharedPreferences
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.PowerManager
 import android.provider.ContactsContract.PhoneLookup
 import android.provider.Telephony
 import android.telephony.SmsMessage
@@ -37,6 +38,9 @@ class EventReceiver : BroadcastReceiver() {
         sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context)
         mCameraImpl = CameraAccess(context)//CameraImpl.newInstance(context)
         mContext = context
+        val pm = context.getSystemService(Context.POWER_SERVICE) as PowerManager
+        val wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "FlashAlert:EventProcessing")
+        wakeLock.acquire(10000L) // 10 seconds max
 
         evenScope.launch(Dispatchers.IO)  {
             try {
@@ -57,6 +61,7 @@ class EventReceiver : BroadcastReceiver() {
                     }
                 }
             } finally {
+                if (wakeLock.isHeld) wakeLock.release()
                 pendingResult.finish()
             }
         }
@@ -110,17 +115,9 @@ class EventReceiver : BroadcastReceiver() {
             if (!FlashAlert.isRunning) {
                 val pattern = TemplateProvider.getPattern(mContext, "sms")
                 val brightness = TemplateProvider.getBrightness(mContext, "sms")
-                FlashAlert.isRunning = mCameraImpl.toggleStroboscope(pattern, brightness)
+                val flashCount = TemplateProvider.getFlashCount(mContext, "sms")
+                FlashAlert.isRunning = mCameraImpl.toggleStroboscope(pattern, brightness, flashCount)
             }
-
-            Timer().schedule(object : TimerTask() {
-                override fun run() {
-                    if (FlashAlert.isRunning) {
-                        FlashAlert.isRunning = false
-                        mCameraImpl.stopStroboscope()
-                    }
-                }
-            }, 1500)
         }
     }
 
@@ -135,7 +132,8 @@ class EventReceiver : BroadcastReceiver() {
                         if (!FlashAlert.isRunning) {
                             val pattern = TemplateProvider.getPattern(mContext, "call")
                             val brightness = TemplateProvider.getBrightness(mContext, "call")
-                            FlashAlert.isRunning = mCameraImpl.toggleStroboscope(pattern, brightness)
+                            val flashCount = TemplateProvider.getFlashCount(mContext, "call")
+                            FlashAlert.isRunning = mCameraImpl.toggleStroboscope(pattern, brightness, flashCount)
                         }
                     }
                 }
