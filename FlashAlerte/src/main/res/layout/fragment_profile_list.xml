@@ -16,7 +16,7 @@
             android:id="@+id/profile_list_toolbar"
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize"
-            app:title="Profils personnalisés" />
+            app:title="@string/custom_profiles" />
 
     </com.google.android.material.appbar.AppBarLayout>
 
@@ -37,7 +37,7 @@
             android:layout_height="wrap_content"
             android:layout_gravity="bottom|end"
             android:layout_margin="16dp"
-            android:contentDescription="Ajouter un profil"
+            android:contentDescription="@string/add_profile"
             android:src="@drawable/ic_add"
             app:tint="@android:color/white" />
 

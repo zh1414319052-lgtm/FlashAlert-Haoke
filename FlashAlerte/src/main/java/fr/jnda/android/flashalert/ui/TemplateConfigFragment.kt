@@ -61,7 +61,7 @@ class TemplateConfigFragment : Fragment() {
             "call" -> getString(R.string.event_call)
             "sms" -> getString(R.string.event_sms)
             "apps" -> getString(R.string.event_apps)
-            else -> "Flash Configuration"
+            else -> getString(R.string.flash_configuration_title)
         }
         binding.toolbar.title = titleText
         binding.toolbar.setNavigationIcon(R.drawable.ic_arrow_back_black_24dp)
@@ -128,12 +128,12 @@ class TemplateConfigFragment : Fragment() {
         val parsedPattern = try {
             patternString.split(",").map { it.trim().toLong() }.toTypedArray()
         } catch (e: Exception) {
-            Toast.makeText(requireContext(), "Invalid pattern format", Toast.LENGTH_SHORT).show()
+            Toast.makeText(requireContext(), R.string.invalid_pattern, Toast.LENGTH_SHORT).show()
             return
         }
 
         if (parsedPattern.isEmpty()) {
-             Toast.makeText(requireContext(), "Pattern cannot be empty", Toast.LENGTH_SHORT).show()
+             Toast.makeText(requireContext(), R.string.empty_pattern, Toast.LENGTH_SHORT).show()
              return
         }
 
@@ -144,7 +144,7 @@ class TemplateConfigFragment : Fragment() {
         }
 
         isTesting = true
-        binding.btnTestFlash.text = "Stop Test"
+        binding.btnTestFlash.text = getString(R.string.stop_test)
         val flashCount = binding.sliderFlashCount.value.toInt()
         cameraAccess.toggleStroboscope(parsedPattern, brightness, flashCount)
 
@@ -160,7 +160,7 @@ class TemplateConfigFragment : Fragment() {
 
     private fun stopTest() {
         isTesting = false
-        binding.btnTestFlash.text = "Test Flash Sequence"
+        binding.btnTestFlash.text = getString(R.string.btn_test_flash)
         cameraAccess.stopStroboscope()
         testTimer?.cancel()
         testTimer = null
@@ -171,7 +171,7 @@ class TemplateConfigFragment : Fragment() {
         try {
             patternString.split(",").map { it.trim().toLong() }
         } catch (e: Exception) {
-            Toast.makeText(requireContext(), "Invalid pattern format. Must be comma separated numbers.", Toast.LENGTH_LONG).show()
+            Toast.makeText(requireContext(), R.string.invalid_pattern_format, Toast.LENGTH_LONG).show()
             return
         }
 
@@ -184,7 +184,7 @@ class TemplateConfigFragment : Fragment() {
         val flashCount = binding.sliderFlashCount.value.toInt()
         TemplateProvider.setFlashCount(requireContext(), templateType, flashCount)
 
-        Toast.makeText(requireContext(), "Configuration Saved", Toast.LENGTH_SHORT).show()
+        Toast.makeText(requireContext(), R.string.config_saved, Toast.LENGTH_SHORT).show()
         requireActivity().onBackPressedDispatcher.onBackPressed()
     }
 

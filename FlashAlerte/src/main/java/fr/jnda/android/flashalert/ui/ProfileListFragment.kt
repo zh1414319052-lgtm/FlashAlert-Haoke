@@ -72,31 +72,31 @@ class ProfileListFragment : Fragment() {
 
     private fun showAddProfileDialog() {
         val input = EditText(requireContext())
-        input.hint = "Nom du profil"
+        input.hint = getString(R.string.profile_name_hint)
         
         AlertDialog.Builder(requireContext())
-            .setTitle("Nouveau Profil")
+            .setTitle(R.string.new_profile)
             .setView(input)
-            .setPositiveButton("Ajouter") { _, _ ->
+            .setPositiveButton(R.string.btn_add) { _, _ ->
                 val profileName = input.text.toString().trim()
                 if (profileName.isNotEmpty() && !profilesList.contains(profileName)) {
                     TemplateProvider.addCustomProfile(requireContext(), profileName)
                     loadProfiles()
                 }
             }
-            .setNegativeButton("Annuler", null)
+            .setNegativeButton(R.string.cancel, null)
             .show()
     }
 
     private fun deleteProfile(profileId: String) {
         AlertDialog.Builder(requireContext())
-            .setTitle("Supprimer le profil ?")
-            .setMessage("Voulez-vous vraiment supprimer ce profil ?")
-            .setPositiveButton("Supprimer") { _, _ ->
+            .setTitle(R.string.delete_profile_title)
+            .setMessage(R.string.delete_profile_confirmation)
+            .setPositiveButton(R.string.btn_delete) { _, _ ->
                 TemplateProvider.removeCustomProfile(requireContext(), profileId)
                 loadProfiles()
             }
-            .setNegativeButton("Annuler", null)
+            .setNegativeButton(R.string.cancel, null)
             .show()
     }
 

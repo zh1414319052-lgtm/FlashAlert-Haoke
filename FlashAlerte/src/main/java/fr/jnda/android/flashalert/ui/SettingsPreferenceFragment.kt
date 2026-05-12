@@ -69,8 +69,8 @@ class SettingsPreferenceFragment : androidx.fragment.app.Fragment(), IPermission
         updateHighPrioritySummary(binding.switchHighPriority.isChecked)
 
         binding.switchReminder.isChecked = prefs.getBoolean("pref_reminder_enabled", false)
-        binding.textReminderDelayValue.text = "${prefs.getInt("pref_reminder_delay", 15)} minutes"
-        binding.textReminderIntervalValue.text = "${prefs.getInt("pref_reminder_interval", 15)} minutes"
+        binding.textReminderDelayValue.text = getString(R.string.minutes_suffix, prefs.getInt("pref_reminder_delay", 15))
+        binding.textReminderIntervalValue.text = getString(R.string.minutes_suffix, prefs.getInt("pref_reminder_interval", 15))
 
         val isContactsOnly = prefs.getBoolean("settings_contacts", false)
         if (isContactsOnly && permissionHelper.contactsHasPermission()) {
@@ -112,11 +112,11 @@ class SettingsPreferenceFragment : androidx.fragment.app.Fragment(), IPermission
             val current = prefs.getInt("pref_reminder_delay", 15)
             val index = options.indexOf(current).takeIf { it >= 0 } ?: 0
             androidx.appcompat.app.AlertDialog.Builder(requireContext())
-                .setTitle("Délai avant le premier rappel")
-                .setSingleChoiceItems(options.map { "$it minutes" }.toTypedArray(), index) { dialog, which ->
+                .setTitle(R.string.first_reminder_delay)
+                .setSingleChoiceItems(options.map { getString(R.string.minutes_suffix, it) }.toTypedArray(), index) { dialog, which ->
                     val value = options[which]
                     prefs.edit { putInt("pref_reminder_delay", value) }
-                    binding.textReminderDelayValue.text = "$value minutes"
+                    binding.textReminderDelayValue.text = getString(R.string.minutes_suffix, value)
                     dialog.dismiss()
                 }
                 .show()
@@ -127,11 +127,11 @@ class SettingsPreferenceFragment : androidx.fragment.app.Fragment(), IPermission
             val current = prefs.getInt("pref_reminder_interval", 15)
             val index = options.indexOf(current).takeIf { it >= 0 } ?: 0
             androidx.appcompat.app.AlertDialog.Builder(requireContext())
-                .setTitle("Intervalle entre les rappels")
-                .setSingleChoiceItems(options.map { "$it minutes" }.toTypedArray(), index) { dialog, which ->
+                .setTitle(R.string.reminder_interval)
+                .setSingleChoiceItems(options.map { getString(R.string.minutes_suffix, it) }.toTypedArray(), index) { dialog, which ->
                     val value = options[which]
                     prefs.edit { putInt("pref_reminder_interval", value) }
-                    binding.textReminderIntervalValue.text = "$value minutes"
+                    binding.textReminderIntervalValue.text = getString(R.string.minutes_suffix, value)
                     dialog.dismiss()
                 }
                 .show()

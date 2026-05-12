@@ -47,4 +47,28 @@
     <string name="flash_count_suffix">%d clignotements</string>
     <string name="btn_test_flash">Tester la séquence</string>
     <string name="btn_save_config">Sauvegarder la configuration</string>
+
+    <string name="default_apps_profile">Défaut (Apps)</string>
+    <string name="first_reminder_delay">Délai avant le premier rappel</string>
+    <string name="custom_profiles">Profils personnalisés</string>
+    <string name="invalid_pattern">Format de séquence invalide</string>
+    <string name="empty_pattern">La séquence ne peut pas être vide</string>
+    <string name="stop_test">Arrêter le test</string>
+    <string name="invalid_pattern_format">Format de séquence invalide. Doit être des nombres séparés par des virgules.</string>
+    <string name="config_saved">Configuration sauvegardée</string>
+    <string name="label_profile">Profil : %s</string>
+    <string name="choose_profile_for">Choisir un profil pour %s</string>
+    <string name="reminder_interval">Intervalle entre les rappels</string>
+    <string name="minutes_suffix">%d minutes</string>
+    <string name="alert_conditions">Conditions d\'alerte</string>
+    <string name="unread_reminder">Rappel de notification non lue</string>
+    <string name="enable_reminders">Activer les rappels</string>
+    <string name="appearance">Apparence</string>
+    <string name="add_profile">Ajouter un profil</string>
+    <string name="profile_name_hint">Nom du profil</string>
+    <string name="new_profile">Nouveau profil</string>
+    <string name="delete_profile_title">Supprimer le profil ?</string>
+    <string name="delete_profile_confirmation">Voulez-vous vraiment supprimer ce profil ?</string>
+    <string name="btn_add">Ajouter</string>
+    <string name="btn_delete">Supprimer</string>
 </resources>

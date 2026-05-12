@@ -36,7 +36,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="8dp"
-                android:text="Conditions d'alerte"
+                android:text="@string/alert_conditions"
                 android:textAppearance="?attr/textAppearanceTitleMedium"
                 android:textStyle="bold" />
 
@@ -270,7 +270,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="8dp"
-                android:text="Rappel de notification non lue"
+                android:text="@string/unread_reminder"
                 android:textAppearance="?attr/textAppearanceTitleMedium"
                 android:textStyle="bold" />
 
@@ -297,7 +297,7 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:text="Activer les rappels"
+                            android:text="@string/enable_reminders"
                             android:textAppearance="?attr/textAppearanceBodyLarge" />
 
                         <com.google.android.material.materialswitch.MaterialSwitch
@@ -331,7 +331,7 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="Délai avant le premier rappel"
+                                android:text="@string/first_reminder_delay"
                                 android:textAppearance="?attr/textAppearanceBodyLarge" />
 
                             <TextView
@@ -369,7 +369,7 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="Intervalle de rappel"
+                                android:text="@string/reminder_interval"
                                 android:textAppearance="?attr/textAppearanceBodyLarge" />
 
                             <TextView
@@ -390,7 +390,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="8dp"
-                android:text="Configuration des Flashs"
+                android:text="@string/flash_configuration_title"
                 android:textAppearance="?attr/textAppearanceTitleMedium"
                 android:textStyle="bold" />
 
@@ -546,7 +546,7 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:text="Profils personnalisés"
+                            android:text="@string/custom_profiles"
                             android:textAppearance="?attr/textAppearanceBodyLarge" />
 
                         <ImageView
@@ -565,7 +565,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="8dp"
-                android:text="Apparence"
+                android:text="@string/appearance"
                 android:textAppearance="?attr/textAppearanceTitleMedium"
                 android:textStyle="bold" />
 

@@ -196,13 +196,13 @@ class AppListFragment : Fragment() {
 
     private fun showProfileChooserDialog(item: AppItem) {
         val customProfiles = fr.jnda.android.flashalert.tools.TemplateProvider.getCustomProfiles(requireContext()).toList()
-        val profiles = mutableListOf("Défaut (Apps)")
+        val profiles = mutableListOf(getString(R.string.default_apps_profile))
         profiles.addAll(customProfiles)
 
         val currentIndex = if (item.profileId == null || item.profileId == "apps") 0 else profiles.indexOf(item.profileId)
 
         androidx.appcompat.app.AlertDialog.Builder(requireContext())
-            .setTitle("Choisir un profil pour ${item.name}")
+            .setTitle(getString(R.string.choose_profile_for, item.name))
             .setSingleChoiceItems(profiles.toTypedArray(), if (currentIndex >= 0) currentIndex else 0) { dialog, which ->
                 val selectedProfileId = if (which == 0) "apps" else profiles[which]
                 item.profileId = selectedProfileId
@@ -214,7 +214,7 @@ class AppListFragment : Fragment() {
                 }
                 dialog.dismiss()
             }
-            .setNegativeButton("Annuler", null)
+            .setNegativeButton(R.string.cancel, null)
             .show()
     }
 

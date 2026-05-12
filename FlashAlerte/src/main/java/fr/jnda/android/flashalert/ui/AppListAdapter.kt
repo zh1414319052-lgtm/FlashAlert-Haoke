@@ -45,8 +45,8 @@ class AppListAdapter(
             if (item.selected) {
                 binding.appProfile.visibility = android.view.View.VISIBLE
                 val profileName = item.profileId ?: "apps"
-                val displayName = if (profileName == "apps") "Défaut (Apps)" else profileName
-                binding.appProfile.text = "Profil : $displayName"
+                val displayName = if (profileName == "apps") binding.root.context.getString(R.string.default_apps_profile) else profileName
+                binding.appProfile.text = binding.root.context.getString(R.string.label_profile, displayName)
             } else {
                 binding.appProfile.visibility = android.view.View.GONE
             }
