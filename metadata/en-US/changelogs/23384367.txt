@@ -1,0 +1,1 @@
+- UI: Externalized hardcoded strings and improved localization (#40).

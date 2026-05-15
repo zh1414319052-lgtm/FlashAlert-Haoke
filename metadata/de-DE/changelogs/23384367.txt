@@ -1,0 +1,1 @@
+- UI: Externalisierung fest codierter Zeichenfolgen und Verbesserung der Lokalisierung (#40).

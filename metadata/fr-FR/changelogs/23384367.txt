@@ -1,0 +1,1 @@
+- UI : Externalisation des chaînes codées en dur et amélioration de la localisation (#40).
