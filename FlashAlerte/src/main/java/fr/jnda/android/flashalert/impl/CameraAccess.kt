@@ -21,6 +21,11 @@ class CameraAccess(private val mContext: Context) {
         private var currentFlashCount = 0
         private var index = 0
         private var stroboscopeThread: Thread? = null
+
+        // Cache parameters to eliminate camera API query delay
+        private var cachedCameraId: String? = null
+        private var cachedMaxStrength: Int? = null
+        private var cachedIsTorchAvailable: Boolean? = null
     }
 
     private val camManager = mContext.getSystemService(Context.CAMERA_SERVICE) as CameraManager
@@ -39,18 +44,23 @@ class CameraAccess(private val mContext: Context) {
             Log.d("FlashAlertDebug", "toggleStroboscope: count=$flashCount, brightness=$brightness, pattern=${templates.joinToString(",")}")
         }
         return try {
-            if (!isStroboscopeRunning) {
+            if (isStroboscopeRunning) {
+                shouldStroboscopeStop = true
+                stroboscopeThread?.interrupt()
+                try {
+                    stroboscopeThread?.join(100)
+                } catch (e: Exception) {}
+            } else {
                 disableFlashlight()
             }
 
-            if (isStroboscopeRunning) {
-                stopStroboscope()
-            } else {
-                val t = Thread(stroboscope)
-                stroboscopeThread = t
-                t.start()
-            }
-             true
+            shouldStroboscopeStop = false
+            isStroboscopeRunning = false
+
+            val t = Thread(stroboscope)
+            stroboscopeThread = t
+            t.start()
+            true
         } catch (e: CameraAccessException){
             false
         }
@@ -69,16 +79,30 @@ class CameraAccess(private val mContext: Context) {
         wakeLock.acquire(5 * 60 * 1000L /* 5 minutes max */)
 
         try {
-            val cameraId = camManager.cameraIdList[0]
-            val camChars = camManager.getCameraCharacteristics(cameraId)
-            val isTorchAvailable = camChars.get(CameraCharacteristics.FLASH_INFO_AVAILABLE) == true
+            val cameraId = cachedCameraId ?: run {
+                val id = camManager.cameraIdList.firstOrNull() ?: "0"
+                cachedCameraId = id
+                id
+            }
+            
+            val isTorchAvailable = cachedIsTorchAvailable ?: run {
+                val chars = camManager.getCameraCharacteristics(cameraId)
+                val available = chars.get(CameraCharacteristics.FLASH_INFO_AVAILABLE) == true
+                cachedIsTorchAvailable = available
+                available
+            }
 
             if (isTorchAvailable) {
                 index = 0
-                val maxStrength = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                    camChars.get(CameraCharacteristics.FLASH_INFO_STRENGTH_MAXIMUM_LEVEL) ?: 1
-                } else {
-                    1
+                val maxStrength = cachedMaxStrength ?: run {
+                    val chars = camManager.getCameraCharacteristics(cameraId)
+                    val max = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                        chars.get(CameraCharacteristics.FLASH_INFO_STRENGTH_MAXIMUM_LEVEL) ?: 1
+                    } else {
+                        1
+                    }
+                    cachedMaxStrength = max
+                    max
                 }
                 
                 val strengthLevel = if (currentBrightness > maxStrength) maxStrength else currentBrightness
@@ -143,10 +167,14 @@ class CameraAccess(private val mContext: Context) {
             }
         } catch (e: Exception) {
             e.printStackTrace()
+        } catch (e: InterruptedException) {
+            // Graceful stop
         } finally {
-            isStroboscopeRunning = false
-            shouldStroboscopeStop = false
-            FlashAlert.isRunning = false
+            if (Thread.currentThread() == stroboscopeThread) {
+                isStroboscopeRunning = false
+                shouldStroboscopeStop = false
+                FlashAlert.isRunning = false
+            }
             if (shouldEnableFlashlight) {
                 enableFlashlight()
                 shouldEnableFlashlight = false
