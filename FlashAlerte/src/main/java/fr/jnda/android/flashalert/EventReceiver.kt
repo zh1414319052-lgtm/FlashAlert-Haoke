@@ -40,7 +40,7 @@ class EventReceiver : BroadcastReceiver() {
         mContext = context
         val pm = context.getSystemService(Context.POWER_SERVICE) as PowerManager
         val wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "FlashAlert:EventProcessing")
-        wakeLock.acquire(10000L) // 10 seconds max
+        wakeLock.acquire(10000L)
 
         evenScope.launch(Dispatchers.IO)  {
             try {

@@ -140,7 +140,6 @@ class CameraAccess(private val mContext: Context) {
                             Thread.sleep(duration)
                         }
                         
-                        // Assure que le flash est éteint à la fin de la séquence
                         camManager.setTorchMode(cameraId, false)
                         
                         cyclesPerformed++
@@ -154,10 +153,9 @@ class CameraAccess(private val mContext: Context) {
                     }
                 }
             }
+        } catch (e: InterruptedException) {
         } catch (e: Exception) {
             e.printStackTrace()
-        } catch (e: InterruptedException) {
-            // Graceful stop
         } finally {
             if (Thread.currentThread() == stroboscopeThread) {
                 isStroboscopeRunning = false
