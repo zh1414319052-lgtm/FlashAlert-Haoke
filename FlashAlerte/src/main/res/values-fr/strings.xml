@@ -71,4 +71,10 @@
     <string name="delete_profile_confirmation">Voulez-vous vraiment supprimer ce profil ?</string>
     <string name="btn_add">Ajouter</string>
     <string name="btn_delete">Supprimer</string>
+    <string name="pref_reminder_sound_mode_title">Type d\'alerte pour les rappels</string>
+    <string name="pref_reminder_sound_picker_title">Son du rappel</string>
+    <string name="reminder_sound_mode_flash">Flash uniquement</string>
+    <string name="reminder_sound_mode_sound">Son uniquement</string>
+    <string name="reminder_sound_mode_both">Flash et Son</string>
+    <string name="select_reminder_sound">Choisir le son du rappel</string>
 </resources>

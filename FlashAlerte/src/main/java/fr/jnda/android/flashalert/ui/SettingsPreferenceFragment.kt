@@ -1,9 +1,14 @@
 package fr.jnda.android.flashalert.ui
 
 import android.Manifest
+import android.content.Intent
 import android.content.SharedPreferences
 import android.content.pm.PackageManager
+import android.media.RingtoneManager
+import android.net.Uri
 import android.os.Bundle
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AlertDialog
 import androidx.core.content.edit
 import androidx.core.view.updatePadding
 import androidx.preference.PreferenceManager
@@ -28,6 +33,16 @@ class SettingsPreferenceFragment : androidx.fragment.app.Fragment(), IPermission
     private val binding get() = _binding!!
     private lateinit var permissionHelper: PermissionHelper
     private lateinit var prefs: SharedPreferences
+
+    private val ringtonePickerLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode == android.app.Activity.RESULT_OK) {
+            val uri = result.data?.getParcelableExtra<Uri>(RingtoneManager.EXTRA_RINGTONE_PICKED_URI)
+            prefs.edit { putString("pref_reminder_sound_uri", uri?.toString()) }
+            updateReminderSoundSummary(uri?.toString())
+        }
+    }
 
     override fun onCreateView(
         inflater: android.view.LayoutInflater,
@@ -72,6 +87,11 @@ class SettingsPreferenceFragment : androidx.fragment.app.Fragment(), IPermission
         binding.textReminderDelayValue.text = getString(R.string.minutes_suffix, prefs.getInt("pref_reminder_delay", 15))
         binding.textReminderIntervalValue.text = getString(R.string.minutes_suffix, prefs.getInt("pref_reminder_interval", 15))
 
+        val soundMode = prefs.getString("pref_reminder_sound_mode", "flash")
+        updateReminderSoundModeSummary(soundMode)
+        val soundUriStr = prefs.getString("pref_reminder_sound_uri", null)
+        updateReminderSoundSummary(soundUriStr)
+
         val isContactsOnly = prefs.getBoolean("settings_contacts", false)
         if (isContactsOnly && permissionHelper.contactsHasPermission()) {
             binding.radioContactsOnly.isChecked = true
@@ -107,11 +127,45 @@ class SettingsPreferenceFragment : androidx.fragment.app.Fragment(), IPermission
             prefs.edit { putBoolean("pref_reminder_enabled", isChecked) }
         }
 
+        binding.rowReminderSoundMode.setOnClickListener {
+            val modes = arrayOf("flash", "sound", "both")
+            val modeLabels = arrayOf(
+                getString(R.string.reminder_sound_mode_flash),
+                getString(R.string.reminder_sound_mode_sound),
+                getString(R.string.reminder_sound_mode_both)
+            )
+            val currentMode = prefs.getString("pref_reminder_sound_mode", "flash")
+            val currentIndex = modes.indexOf(currentMode).takeIf { it >= 0 } ?: 0
+
+            AlertDialog.Builder(requireContext())
+                .setTitle(R.string.pref_reminder_sound_mode_title)
+                .setSingleChoiceItems(modeLabels, currentIndex) { dialog, which ->
+                    val selectedMode = modes[which]
+                    prefs.edit { putString("pref_reminder_sound_mode", selectedMode) }
+                    updateReminderSoundModeSummary(selectedMode)
+                    dialog.dismiss()
+                }
+                .show()
+        }
+
+        binding.rowReminderSound.setOnClickListener {
+            val currentUriStr = prefs.getString("pref_reminder_sound_uri", null)
+            val currentUri = if (currentUriStr != null) Uri.parse(currentUriStr) else null
+            val intent = Intent(RingtoneManager.ACTION_RINGTONE_PICKER).apply {
+                putExtra(RingtoneManager.EXTRA_RINGTONE_TYPE, RingtoneManager.TYPE_NOTIFICATION)
+                putExtra(RingtoneManager.EXTRA_RINGTONE_TITLE, getString(R.string.select_reminder_sound))
+                putExtra(RingtoneManager.EXTRA_RINGTONE_EXISTING_URI, currentUri)
+                putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_DEFAULT, true)
+                putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_SILENT, true)
+            }
+            ringtonePickerLauncher.launch(intent)
+        }
+
         binding.rowReminderDelay.setOnClickListener {
             val options = arrayOf(15, 30, 60, 120)
             val current = prefs.getInt("pref_reminder_delay", 15)
             val index = options.indexOf(current).takeIf { it >= 0 } ?: 0
-            androidx.appcompat.app.AlertDialog.Builder(requireContext())
+            AlertDialog.Builder(requireContext())
                 .setTitle(R.string.first_reminder_delay)
                 .setSingleChoiceItems(options.map { getString(R.string.minutes_suffix, it) }.toTypedArray(), index) { dialog, which ->
                     val value = options[which]
@@ -126,7 +180,7 @@ class SettingsPreferenceFragment : androidx.fragment.app.Fragment(), IPermission
             val options = arrayOf(15, 30, 60, 120)
             val current = prefs.getInt("pref_reminder_interval", 15)
             val index = options.indexOf(current).takeIf { it >= 0 } ?: 0
-            androidx.appcompat.app.AlertDialog.Builder(requireContext())
+            AlertDialog.Builder(requireContext())
                 .setTitle(R.string.reminder_interval)
                 .setSingleChoiceItems(options.map { getString(R.string.minutes_suffix, it) }.toTypedArray(), index) { dialog, which ->
                     val value = options[which]
@@ -222,6 +276,29 @@ class SettingsPreferenceFragment : androidx.fragment.app.Fragment(), IPermission
                     prefs.edit { putBoolean("settings_contacts", false) }
                 }
             }
+        }
+    }
+
+    private fun updateReminderSoundModeSummary(mode: String?) {
+        val summaryRes = when (mode) {
+            "sound" -> R.string.reminder_sound_mode_sound
+            "both" -> R.string.reminder_sound_mode_both
+            else -> R.string.reminder_sound_mode_flash
+        }
+        binding.textReminderSoundModeValue.text = getString(summaryRes)
+    }
+
+    private fun updateReminderSoundSummary(uriStr: String?) {
+        if (uriStr == null) {
+            binding.textReminderSoundValue.text = "Silent"
+            return
+        }
+        val uri = Uri.parse(uriStr)
+        try {
+            val ringtone = RingtoneManager.getRingtone(requireContext(), uri)
+            binding.textReminderSoundValue.text = ringtone.getTitle(requireContext())
+        } catch (e: Exception) {
+            binding.textReminderSoundValue.text = "Default"
         }
     }
 

@@ -81,4 +81,10 @@
     <string name="delete_profile_confirmation">Are you sure you want to delete this profile?</string>
     <string name="btn_add">Add</string>
     <string name="btn_delete">Delete</string>
+    <string name="pref_reminder_sound_mode_title">Alert type for reminders</string>
+    <string name="pref_reminder_sound_picker_title">Reminder sound</string>
+    <string name="reminder_sound_mode_flash">Flash only</string>
+    <string name="reminder_sound_mode_sound">Sound only</string>
+    <string name="reminder_sound_mode_both">Flash and Sound</string>
+    <string name="select_reminder_sound">Choose reminder sound</string>
 </resources>

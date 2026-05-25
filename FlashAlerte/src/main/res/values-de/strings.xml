@@ -48,4 +48,10 @@
     <string name="flash_count_suffix">%d Blitze</string>
     <string name="btn_test_flash">Blitz-Sequenz testen</string>
     <string name="btn_save_config">Konfiguration speichern</string>
+    <string name="pref_reminder_sound_mode_title">Benachrichtigungsart für Erinnerungen</string>
+    <string name="pref_reminder_sound_picker_title">Erinnerungston</string>
+    <string name="reminder_sound_mode_flash">Nur Blitz</string>
+    <string name="reminder_sound_mode_sound">Nur Ton</string>
+    <string name="reminder_sound_mode_both">Blitz und Ton</string>
+    <string name="select_reminder_sound">Erinnerungston auswählen</string>
 </resources>

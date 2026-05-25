@@ -124,13 +124,38 @@ class NotificationService : NotificationListenerService() {
                             }
                         }
 
-                        if (shouldRemind && !FlashAlert.isRunning) {
+                        if (shouldRemind) {
                             lastReminderTime = currentTime
-                            withContext(Dispatchers.Main) {
-                                val pattern = TemplateProvider.getPattern(mContext, profileIdToUse)
-                                val brightness = TemplateProvider.getBrightness(mContext, profileIdToUse)
-                                val flashCount = TemplateProvider.getFlashCount(mContext, profileIdToUse)
-                                FlashAlert.isRunning = mCameraImpl.toggleStroboscope(pattern, brightness, flashCount)
+                            val soundMode = preferenceManager.getString("pref_reminder_sound_mode", "flash")
+                            val shouldFlash = (soundMode == "flash" || soundMode == "both") && !FlashAlert.isRunning
+                            val shouldSound = soundMode == "sound" || soundMode == "both"
+
+                            if (shouldSound) {
+                                withContext(Dispatchers.Main) {
+                                    val soundUriStr = preferenceManager.getString("pref_reminder_sound_uri", null)
+                                    val soundUri = if (!soundUriStr.isNullOrEmpty()) {
+                                        android.net.Uri.parse(soundUriStr)
+                                    } else {
+                                        android.media.RingtoneManager.getDefaultUri(android.media.RingtoneManager.TYPE_NOTIFICATION)
+                                    }
+                                    soundUri?.let {
+                                        try {
+                                            val ringtone = android.media.RingtoneManager.getRingtone(mContext, it)
+                                            ringtone.play()
+                                        } catch (e: Exception) {
+                                            Log.e(TAG, "Error playing reminder sound", e)
+                                        }
+                                    }
+                                }
+                            }
+
+                            if (shouldFlash) {
+                                withContext(Dispatchers.Main) {
+                                    val pattern = TemplateProvider.getPattern(mContext, profileIdToUse)
+                                    val brightness = TemplateProvider.getBrightness(mContext, profileIdToUse)
+                                    val flashCount = TemplateProvider.getFlashCount(mContext, profileIdToUse)
+                                    FlashAlert.isRunning = mCameraImpl.toggleStroboscope(pattern, brightness, flashCount)
+                                }
                             }
                         }
                     }
