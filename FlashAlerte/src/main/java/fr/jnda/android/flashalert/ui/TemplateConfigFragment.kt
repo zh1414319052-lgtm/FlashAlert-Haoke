@@ -148,6 +148,13 @@ class TemplateConfigFragment : Fragment() {
         val flashCount = binding.sliderFlashCount.value.toInt()
         cameraAccess.toggleStroboscope(parsedPattern, brightness, flashCount)
 
+        val totalPatternDuration = parsedPattern.sum()
+        val testDuration = if (flashCount == 0) {
+            15000L
+        } else {
+            ((totalPatternDuration * flashCount) + 500L).coerceIn(5000L, 25000L)
+        }
+
         testTimer = Timer()
         testTimer?.schedule(object : TimerTask() {
             override fun run() {
@@ -155,7 +162,7 @@ class TemplateConfigFragment : Fragment() {
                     stopTest()
                 }
             }
-        }, 5000)
+        }, testDuration)
     }
 
     private fun stopTest() {

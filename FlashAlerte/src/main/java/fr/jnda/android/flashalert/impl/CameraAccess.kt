@@ -106,10 +106,10 @@ class CameraAccess(private val mContext: Context) {
                 
                 val strengthLevel = if (currentBrightness > maxStrength) maxStrength else currentBrightness
 
-                var flashesPerformed = 0
+                var cyclesPerformed = 0
                 try {
                     while (!shouldStroboscopeStop) {
-                        if (currentFlashCount > 0 && flashesPerformed >= currentFlashCount) {
+                        if (currentFlashCount > 0 && cyclesPerformed >= currentFlashCount) {
                             break
                         }
                         
@@ -121,10 +121,8 @@ class CameraAccess(private val mContext: Context) {
 
                             val isOn = i % 2 == 0
                             if (isOn) {
-                                if (currentFlashCount > 0 && flashesPerformed >= currentFlashCount) break
-                                
                                 if (fr.jnda.android.flashalert.BuildConfig.DEBUG) {
-                                    Log.d("FlashAlertDebug", "Step $i: ON for ${duration}ms (Flash #${flashesPerformed + 1})")
+                                    Log.d("FlashAlertDebug", "Step $i: ON for ${duration}ms")
                                 }
 
                                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && maxStrength > 1) {
@@ -134,33 +132,25 @@ class CameraAccess(private val mContext: Context) {
                                 }
                             } else {
                                 if (fr.jnda.android.flashalert.BuildConfig.DEBUG) {
-                                    Log.d("FlashAlertDebug", "Step $i: OFF for ${duration}ms (Flash #$flashesPerformed)")
+                                    Log.d("FlashAlertDebug", "Step $i: OFF for ${duration}ms")
                                 }
                                 camManager.setTorchMode(cameraId, false)
                             }
                             
                             Thread.sleep(duration)
-                            
-                            if (isOn) {
-                                flashesPerformed++
-                                if (currentFlashCount > 0 && flashesPerformed >= currentFlashCount) {
-                                    camManager.setTorchMode(cameraId, false)
-                                    break
-                                }
-                            }
                         }
                         
-                        // Assure que le flash est éteint à la fin de la séquence si le pattern est impair
+                        // Assure que le flash est éteint à la fin de la séquence
                         camManager.setTorchMode(cameraId, false)
                         
-                        // Si on a un flashCount et qu'on l'a atteint, on arrête
-                        if (currentFlashCount > 0 && flashesPerformed >= currentFlashCount) {
+                        cyclesPerformed++
+                        if (currentFlashCount > 0 && cyclesPerformed >= currentFlashCount) {
                             break
                         }
                     }
                 } finally {
                     if (fr.jnda.android.flashalert.BuildConfig.DEBUG) {
-                        Log.d("FlashAlertDebug", "Stroboscope sequence finished. Total flashes performed: $flashesPerformed")
+                        Log.d("FlashAlertDebug", "Stroboscope sequence finished. Total cycles performed: $cyclesPerformed")
                     }
                 }
             }
