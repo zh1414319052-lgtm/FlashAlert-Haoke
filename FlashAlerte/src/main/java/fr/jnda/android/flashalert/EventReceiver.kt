@@ -139,11 +139,8 @@ class EventReceiver : BroadcastReceiver() {
                     }
                 }
                 "IDLE","OFFHOOK" -> {
-                    if (FlashAlert.isRunning) {
-                        FlashAlert.isRunning = false
-                        mCameraImpl.stopStroboscope()
-                    }
-
+                    FlashAlert.isRunning = false
+                    mCameraImpl.stopStroboscope()
                 }
             }
 

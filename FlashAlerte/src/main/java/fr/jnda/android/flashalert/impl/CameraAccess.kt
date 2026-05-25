@@ -20,12 +20,14 @@ class CameraAccess(private val mContext: Context) {
         private var currentBrightness = 1
         private var currentFlashCount = 0
         private var index = 0
+        private var stroboscopeThread: Thread? = null
     }
 
     private val camManager = mContext.getSystemService(Context.CAMERA_SERVICE) as CameraManager
 
     fun stopStroboscope(){
         shouldStroboscopeStop = true
+        stroboscopeThread?.interrupt()
     }
 
     fun toggleStroboscope(templates: Array<Long> = default, brightness: Int = 1, flashCount: Int = 0): Boolean {
@@ -44,7 +46,9 @@ class CameraAccess(private val mContext: Context) {
             if (isStroboscopeRunning) {
                 stopStroboscope()
             } else {
-                Thread(stroboscope).start()
+                val t = Thread(stroboscope)
+                stroboscopeThread = t
+                t.start()
             }
              true
         } catch (e: CameraAccessException){
@@ -116,6 +120,10 @@ class CameraAccess(private val mContext: Context) {
                             
                             if (isOn) {
                                 flashesPerformed++
+                                if (currentFlashCount > 0 && flashesPerformed >= currentFlashCount) {
+                                    camManager.setTorchMode(cameraId, false)
+                                    break
+                                }
                             }
                         }
                         
