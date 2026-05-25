@@ -1,0 +1,5 @@
+- Ajout d'options de son personnalisé pour les rappels de notifications (#41).
+- Ajout de la compatibilité RCS de Google Messages et de la déduplication (#29).
+- Optimisation de la précision du stroboscope et arrêt instantané lors du raccrochage (#38).
+- Optimisation de la latence de l'appareil photo et répétitions des séquences de test.
+- Amélioration de la stabilité et correction des blocages de préférences par défaut.

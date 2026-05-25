@@ -1,0 +1,5 @@
+- Added custom sound options for repeating reminders (#41).
+- Added Google Messages RCS support and de-duplication (#29).
+- Optimized flash timing accuracy and call hangup stroboscope stop (#38).
+- Optimized camera startup latency and sequence test repetitions.
+- Improved overall stability and fixed default preference blocks.

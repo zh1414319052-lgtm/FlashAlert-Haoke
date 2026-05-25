@@ -1,0 +1,5 @@
+- Benutzerdefinierte Soundoptionen für wiederholende Erinnerungen hinzugefügt (#41).
+- Google Messages RCS-Kompatibilität und Entduplizierung hinzugefügt (#29).
+- Blitz-Timing-Genauigkeit und sofortiges Stoppen bei Anrufbeendigung optimiert (#38).
+- Kamera-Startlatenz und Wiederholungen von Testsequenzen optimiert.
+- Stabilität verbessert und Blockierung durch Standardeinstellungen behoben.

@@ -22,8 +22,8 @@ android {
         applicationId = "fr.jnda.android.flashalert"
         minSdk = 24
         targetSdk = 36
-        versionCode = 23384367
-        versionName = "2.6.2"
+        versionCode = 23384368
+        versionName = "2.6.3"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         javaCompileOptions {
