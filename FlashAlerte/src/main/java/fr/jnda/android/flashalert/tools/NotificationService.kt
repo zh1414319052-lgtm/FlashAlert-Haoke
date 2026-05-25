@@ -273,7 +273,7 @@ class NotificationService : NotificationListenerService() {
 
     private fun contactAllowed(nameOrNumber: String?): Boolean {
         if (nameOrNumber.isNullOrEmpty()) return false
-        if (preferenceManager.getBoolean("settings_all", false)) return true
+        if (preferenceManager.getBoolean("settings_all", true)) return true
         if (preferenceManager.getBoolean("settings_contacts", false)) {
             return try {
                 val resolver = mContext.contentResolver

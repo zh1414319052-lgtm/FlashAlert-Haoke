@@ -150,7 +150,7 @@ class EventReceiver : BroadcastReceiver() {
     private fun contactAllowed(number: String?) : Boolean{
 
         when {
-            sharedPreferences.getBoolean("settings_all",false) -> return true
+            sharedPreferences.getBoolean("settings_all",true) -> return true
             sharedPreferences.getBoolean("settings_contacts",false) -> return try {
                 if (number == null)
                     return false

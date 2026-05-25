@@ -71,7 +71,7 @@ object DeviceController {
             if (onlyFlat && !FlashAlert.isRunning && !deviceIsFlat(context))
                 return false
             Log.d(TAG, "continueEvent: 6")
-            val perferenceNoise = sharedPreferences.getBoolean("event_noisedetector", true)
+            val perferenceNoise = sharedPreferences.getBoolean("event_noisedetector", false)
             val noiseLimit = sharedPreferences.getInt("event_noiselimit", 80)
             if (perferenceNoise && !FlashAlert.isRunning && !noiseIsImportant(
                     noiseLimit,
