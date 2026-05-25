@@ -22,7 +22,6 @@ class CameraAccess(private val mContext: Context) {
         private var index = 0
         private var stroboscopeThread: Thread? = null
 
-        // Cache parameters to eliminate camera API query delay
         private var cachedCameraId: String? = null
         private var cachedMaxStrength: Int? = null
         private var cachedIsTorchAvailable: Boolean? = null
@@ -175,6 +174,16 @@ class CameraAccess(private val mContext: Context) {
                 shouldStroboscopeStop = false
                 FlashAlert.isRunning = false
             }
+            
+            try {
+                val cameraId = cachedCameraId ?: camManager.cameraIdList.firstOrNull()
+                if (cameraId != null) {
+                    camManager.setTorchMode(cameraId, false)
+                }
+            } catch (ex: Exception) {
+                // Ignore
+            }
+
             if (shouldEnableFlashlight) {
                 enableFlashlight()
                 shouldEnableFlashlight = false
