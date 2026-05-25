@@ -17,6 +17,7 @@ import com.google.android.material.color.DynamicColors
 class FlashAlert: Application() {
     companion object {
         var isRunning = false
+        var lastSmsHandledTime = 0L
     }
 
     override fun onCreate() {

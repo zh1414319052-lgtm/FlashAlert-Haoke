@@ -112,6 +112,7 @@ class EventReceiver : BroadcastReceiver() {
             msgs[0].displayOriginatingAddress
         }
         if (contactAllowed(number)) {
+            FlashAlert.lastSmsHandledTime = System.currentTimeMillis()
             if (!FlashAlert.isRunning) {
                 val pattern = TemplateProvider.getPattern(mContext, "sms")
                 val brightness = TemplateProvider.getBrightness(mContext, "sms")

@@ -196,19 +196,34 @@ class NotificationService : NotificationListenerService() {
                 val smsPackage = Telephony.Sms.getDefaultSmsPackage(mContext)
                 val callerPackage = mContext.getSystemService(TelecomManager::class.java)?.defaultDialerPackage?:"empty"
 
-                if (pack != smsPackage && pack != callerPackage && DeviceController.continueEvent(mContext)) {
-
-                    val selectorDao = AppDatabase.INSTANCE?.appSelector()
-                    if (selectorDao != null) {
-                        val appEntry = AppEntryRepository(selectorDao)
-                        val item = appEntry.getItemByPackage(pack)
-                        if (item != null && item.selected) {
-                            if (!FlashAlert.isRunning) {
-                                val profileId = item.profileId ?: "apps"
-                                val pattern = TemplateProvider.getPattern(mContext, profileId)
-                                val brightness = TemplateProvider.getBrightness(mContext, profileId)
-                                val flashCount = TemplateProvider.getFlashCount(mContext, profileId)
-                                FlashAlert.isRunning = mCameraImpl.toggleStroboscope(pattern, brightness, flashCount)
+                if (DeviceController.continueEvent(mContext)) {
+                    if (pack == smsPackage) {
+                        val isSmsEnabled = preferenceManager.getBoolean("event_sms", false)
+                        val timeDiff = System.currentTimeMillis() - FlashAlert.lastSmsHandledTime
+                        if (isSmsEnabled && timeDiff > 3000L) {
+                            val title = notification.extras.getCharSequence(Notification.EXTRA_TITLE)?.toString()
+                            if (contactAllowed(title)) {
+                                if (!FlashAlert.isRunning) {
+                                    val pattern = TemplateProvider.getPattern(mContext, "sms")
+                                    val brightness = TemplateProvider.getBrightness(mContext, "sms")
+                                    val flashCount = TemplateProvider.getFlashCount(mContext, "sms")
+                                    FlashAlert.isRunning = mCameraImpl.toggleStroboscope(pattern, brightness, flashCount)
+                                }
+                            }
+                        }
+                    } else if (pack != callerPackage) {
+                        val selectorDao = AppDatabase.INSTANCE?.appSelector()
+                        if (selectorDao != null) {
+                            val appEntry = AppEntryRepository(selectorDao)
+                            val item = appEntry.getItemByPackage(pack)
+                            if (item != null && item.selected) {
+                                if (!FlashAlert.isRunning) {
+                                    val profileId = item.profileId ?: "apps"
+                                    val pattern = TemplateProvider.getPattern(mContext, profileId)
+                                    val brightness = TemplateProvider.getBrightness(mContext, profileId)
+                                    val flashCount = TemplateProvider.getFlashCount(mContext, profileId)
+                                    FlashAlert.isRunning = mCameraImpl.toggleStroboscope(pattern, brightness, flashCount)
+                                }
                             }
                         }
                     }
@@ -254,6 +269,35 @@ class NotificationService : NotificationListenerService() {
             Log.e(TAG, "Error getting channels", e)
         }
         return channelsList
+    }
+
+    private fun contactAllowed(nameOrNumber: String?): Boolean {
+        if (nameOrNumber.isNullOrEmpty()) return false
+        if (preferenceManager.getBoolean("settings_all", false)) return true
+        if (preferenceManager.getBoolean("settings_contacts", false)) {
+            return try {
+                val resolver = mContext.contentResolver
+                if (nameOrNumber.any { it.isDigit() }) {
+                    val uri = android.net.Uri.withAppendedPath(android.provider.ContactsContract.PhoneLookup.CONTENT_FILTER_URI, android.net.Uri.encode(nameOrNumber))
+                    val c = resolver.query(uri, arrayOf(android.provider.ContactsContract.PhoneLookup.DISPLAY_NAME), null, null, null)
+                    if (c != null && c.count > 0) {
+                        c.close()
+                        return true
+                    }
+                }
+                val uri = android.provider.ContactsContract.Contacts.CONTENT_URI
+                val selection = "${android.provider.ContactsContract.Contacts.DISPLAY_NAME} = ?"
+                val c = resolver.query(uri, arrayOf(android.provider.ContactsContract.Contacts._ID), selection, arrayOf(nameOrNumber), null)
+                if (c != null && c.count > 0) {
+                    c.close()
+                    return true
+                }
+                false
+            } catch (ex: Exception) {
+                false
+            }
+        }
+        return false
     }
 
 }
