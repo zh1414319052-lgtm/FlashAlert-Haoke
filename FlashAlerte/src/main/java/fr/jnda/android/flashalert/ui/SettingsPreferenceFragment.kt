@@ -1,12 +1,15 @@
 package fr.jnda.android.flashalert.ui
 
 import android.Manifest
+import android.app.AlarmManager
+import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
 import android.content.pm.PackageManager
 import android.media.RingtoneManager
 import android.net.Uri
 import android.os.Bundle
+import android.provider.Settings
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.core.content.edit
@@ -123,9 +126,69 @@ class SettingsPreferenceFragment : androidx.fragment.app.Fragment(), IPermission
             updateHighPrioritySummary(isChecked)
         }
 
-        binding.switchReminder.setOnCheckedChangeListener { _, isChecked ->
-            prefs.edit { putBoolean("pref_reminder_enabled", isChecked) }
-        }
+        binding.switchReminder.setOnCheckedChangeListener(object : android.widget.CompoundButton.OnCheckedChangeListener {
+            override fun onCheckedChanged(buttonView: android.widget.CompoundButton, isChecked: Boolean) {
+                if (isChecked) {
+                    if (!permissionHelper.canReadNotifications()) {
+                        permissionHelper.buildNotificationServiceAlertDialog().show()
+                        buttonView.setOnCheckedChangeListener(null)
+                        buttonView.isChecked = false
+                        buttonView.setOnCheckedChangeListener(this)
+                        return
+                    }
+
+                    val alarmManager = requireContext().getSystemService(Context.ALARM_SERVICE) as AlarmManager
+                    val needPermission = android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S && !alarmManager.canScheduleExactAlarms()
+                    
+                    val builder = AlertDialog.Builder(requireContext())
+                        .setTitle(R.string.reminder_warning_title)
+                        .setMessage(R.string.reminder_warning_message)
+                        .setCancelable(false)
+                    
+                    if (needPermission) {
+                        builder.setPositiveButton(R.string.grant_permission) { dialog, _ ->
+                            prefs.edit { putBoolean("pref_reminder_enabled", true) }
+                            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
+                                try {
+                                    val intent = Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM).apply {
+                                        data = Uri.parse("package:${requireContext().packageName}")
+                                    }
+                                    startActivity(intent)
+                                } catch (e: Exception) {
+                                    try {
+                                        startActivity(Intent(Settings.ACTION_SETTINGS))
+                                    } catch (ex: Exception) {
+                                        // Ignore
+                                    }
+                                }
+                            }
+                            dialog.dismiss()
+                        }
+                        builder.setNeutralButton(R.string.activate_without_permission) { dialog, _ ->
+                            prefs.edit { putBoolean("pref_reminder_enabled", true) }
+                            dialog.dismiss()
+                        }
+                    } else {
+                        builder.setPositiveButton(R.string.btn_continue) { dialog, _ ->
+                            prefs.edit { putBoolean("pref_reminder_enabled", true) }
+                            dialog.dismiss()
+                        }
+                    }
+                    
+                    builder.setNegativeButton(R.string.cancel) { dialog, _ ->
+                        buttonView.setOnCheckedChangeListener(null)
+                        buttonView.isChecked = false
+                        buttonView.setOnCheckedChangeListener(this)
+                        prefs.edit { putBoolean("pref_reminder_enabled", false) }
+                        dialog.dismiss()
+                    }
+                    
+                    builder.show()
+                } else {
+                    prefs.edit { putBoolean("pref_reminder_enabled", false) }
+                }
+            }
+        })
 
         binding.rowReminderSoundMode.setOnClickListener {
             val modes = arrayOf("flash", "sound", "both")
@@ -162,9 +225,9 @@ class SettingsPreferenceFragment : androidx.fragment.app.Fragment(), IPermission
         }
 
         binding.rowReminderDelay.setOnClickListener {
-            val options = arrayOf(15, 30, 60, 120)
+            val options = arrayOf(1, 2, 5, 10, 15, 30, 60)
             val current = prefs.getInt("pref_reminder_delay", 15)
-            val index = options.indexOf(current).takeIf { it >= 0 } ?: 0
+            val index = options.indexOf(current).takeIf { it >= 0 } ?: 4
             AlertDialog.Builder(requireContext())
                 .setTitle(R.string.first_reminder_delay)
                 .setSingleChoiceItems(options.map { getString(R.string.minutes_suffix, it) }.toTypedArray(), index) { dialog, which ->
@@ -177,9 +240,9 @@ class SettingsPreferenceFragment : androidx.fragment.app.Fragment(), IPermission
         }
 
         binding.rowReminderInterval.setOnClickListener {
-            val options = arrayOf(15, 30, 60, 120)
+            val options = arrayOf(1, 2, 5, 10, 15, 30, 60)
             val current = prefs.getInt("pref_reminder_interval", 15)
-            val index = options.indexOf(current).takeIf { it >= 0 } ?: 0
+            val index = options.indexOf(current).takeIf { it >= 0 } ?: 4
             AlertDialog.Builder(requireContext())
                 .setTitle(R.string.reminder_interval)
                 .setSingleChoiceItems(options.map { getString(R.string.minutes_suffix, it) }.toTypedArray(), index) { dialog, which ->

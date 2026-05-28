@@ -87,4 +87,9 @@
     <string name="reminder_sound_mode_sound">Sound only</string>
     <string name="reminder_sound_mode_both">Flash and Sound</string>
     <string name="select_reminder_sound">Choose reminder sound</string>
+    <string name="reminder_warning_title">Notification Reminders</string>
+    <string name="reminder_warning_message">It is recommended not to configure a too short delay (less than 10-15 minutes) to avoid excessive battery consumption.\n\nIn addition, to ensure optimal background accuracy and Doze compatibility, granting the exact alarms permission is strongly advised.</string>
+    <string name="btn_continue">Enable</string>
+    <string name="grant_permission">Grant permission</string>
+    <string name="activate_without_permission">Enable without permission</string>
 </resources>
