@@ -1,3 +1,9 @@
+## 2.6.4
+* Ajout d'un tableau de bord de diagnostic interactif pour tester et accorder les permissions
+* Optimisation des rappels de notifications périodiques pour une fiabilité maximale sous Doze
+* Ajout d'options de délais et intervalles de rappels plus précis (1, 2, 5 minutes) (#42)
+* Résolution des exceptions de cycle de vie et nettoyage automatique des anciennes tâches WorkManager
+* Intégration de la documentation Permissions.md explicative et mise à jour de la page À propos
 ## 2.4.0
 * Refonte complète de la documentation et des métadonnées (Français, Anglais, Allemand)
 * Mise à jour des descriptions du magasin pour une meilleure clarté

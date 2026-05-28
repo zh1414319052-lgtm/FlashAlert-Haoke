@@ -1,0 +1,5 @@
+- Added an interactive permission diagnostics dashboard to easily test and grant permissions.
+- Optimized repeating notification reminders for maximum reliability in Doze mode.
+- Added finer delay and reminder interval options (1, 2, and 5 minutes) (#42).
+- Resolved system lifecycle exceptions and auto-pruned legacy WorkManager tasks.
+- Integrated Permissions.md documentation file and updated the About screen.

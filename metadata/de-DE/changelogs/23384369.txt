@@ -1,0 +1,5 @@
+- Interaktives Berechtigungs-Diagnose-Dashboard hinzugefügt.
+- Optimierte periodische Benachrichtigungserinnerungen für maximale Zuverlässigkeit im Doze-Modus.
+- Genauere Intervalle und Verzögerungsoptionen (1, 2, 5 Minuten) hinzugefügt (#42).
+- System-Lifecycle-Ausnahmen behoben und veraltete WorkManager-Aufgaben entfernt.
+- Permissions.md-Dokumentationsdatei hinzugefügt und Info-Bildschirm aktualisiert.
