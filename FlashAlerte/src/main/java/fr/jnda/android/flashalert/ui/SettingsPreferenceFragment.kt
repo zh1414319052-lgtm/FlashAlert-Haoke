@@ -20,6 +20,10 @@ import fr.jnda.android.flashalert.R
 import fr.jnda.android.flashalert.impl.IPermissionCallBack
 import fr.jnda.android.flashalert.tools.PermissionHelper
 import fr.jnda.android.flashalert.tools.ThemeSelector
+import android.widget.ImageView
+import android.widget.TextView
+import android.widget.LinearLayout
+import androidx.core.content.ContextCompat
 
 
 /**
@@ -36,6 +40,9 @@ class SettingsPreferenceFragment : androidx.fragment.app.Fragment(), IPermission
     private val binding get() = _binding!!
     private lateinit var permissionHelper: PermissionHelper
     private lateinit var prefs: SharedPreferences
+    private var diagnosticDialog: AlertDialog? = null
+    private var diagnosticContainer: LinearLayout? = null
+    private var isRequestingFromDiagnostics = false
 
     private val ringtonePickerLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
@@ -303,6 +310,10 @@ class SettingsPreferenceFragment : androidx.fragment.app.Fragment(), IPermission
                 }
             })
         }
+
+        binding.cardDiagnostics.setOnClickListener {
+            showPermissionDiagnosticsDialog()
+        }
     }
 
     private fun enableContactsOnly() {
@@ -340,6 +351,12 @@ class SettingsPreferenceFragment : androidx.fragment.app.Fragment(), IPermission
                 }
             }
         }
+        if (isRequestingFromDiagnostics) {
+            isRequestingFromDiagnostics = false
+            showPermissionDiagnosticsDialog()
+        } else if (diagnosticDialog?.isShowing == true) {
+            refreshDiagnostics()
+        }
     }
 
     private fun updateReminderSoundModeSummary(mode: String?) {
@@ -365,8 +382,259 @@ class SettingsPreferenceFragment : androidx.fragment.app.Fragment(), IPermission
         }
     }
 
+    override fun onResume() {
+        super.onResume()
+        if (isRequestingFromDiagnostics) {
+            isRequestingFromDiagnostics = false
+            showPermissionDiagnosticsDialog()
+        } else if (diagnosticDialog?.isShowing == true) {
+            refreshDiagnostics()
+        }
+    }
+
+    private fun showPermissionDiagnosticsDialog() {
+        val context = requireContext()
+        val builder = AlertDialog.Builder(context)
+        builder.setTitle(R.string.permission_diagnostic_title)
+
+        val scrollView = androidx.core.widget.NestedScrollView(context).apply {
+            layoutParams = android.view.ViewGroup.LayoutParams(
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+            )
+        }
+
+        val container = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dpToPx(16), dpToPx(16), dpToPx(16), dpToPx(16))
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            )
+        }
+        scrollView.addView(container)
+        builder.setView(scrollView)
+
+        builder.setPositiveButton(R.string.ok) { dialog, _ -> dialog.dismiss() }
+        val dialog = builder.create()
+        diagnosticDialog = dialog
+        diagnosticContainer = container
+        refreshDiagnostics()
+        dialog.show()
+    }
+
+    private fun requestDiagnosticPermission(action: () -> Unit) {
+        isRequestingFromDiagnostics = true
+        diagnosticDialog?.dismiss()
+        action()
+    }
+
+    private fun refreshDiagnostics() {
+        val container = diagnosticContainer ?: return
+        container.removeAllViews()
+
+        // 1. Camera (Only required for SDK < 30)
+        val cameraGranted = android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R || permissionHelper.cameraHasPermission()
+        addDiagnosticRow(
+            container,
+            R.drawable.ic_flash_enabled,
+            R.string.permission_camera_title,
+            R.string.permission_camera_desc,
+            cameraGranted
+        ) {
+            requestDiagnosticPermission {
+                permissionHelper.askPermission(Manifest.permission.CAMERA)
+            }
+        }
+
+        // 2. Notification Access
+        val notifGranted = permissionHelper.canReadNotifications()
+        addDiagnosticRow(
+            container,
+            R.drawable.ic_notifications,
+            R.string.permission_notification_title,
+            R.string.permission_notification_desc,
+            notifGranted
+        ) {
+            requestDiagnosticPermission {
+                permissionHelper.buildNotificationServiceAlertDialog().show()
+            }
+        }
+
+        // 3. SMS
+        val smsGranted = permissionHelper.smsHasPermission()
+        addDiagnosticRow(
+            container,
+            R.drawable.ic_sms,
+            R.string.permission_sms_title,
+            R.string.permission_sms_desc,
+            smsGranted
+        ) {
+            requestDiagnosticPermission {
+                permissionHelper.askPermission(Manifest.permission.RECEIVE_SMS, Manifest.permission.RECEIVE_MMS)
+            }
+        }
+
+        // 4. Calls
+        val callGranted = permissionHelper.callHasPermission()
+        addDiagnosticRow(
+            container,
+            R.drawable.ic_call,
+            R.string.permission_calls_title,
+            R.string.permission_calls_desc,
+            callGranted
+        ) {
+            requestDiagnosticPermission {
+                permissionHelper.askPermission(Manifest.permission.READ_PHONE_STATE, Manifest.permission.READ_CALL_LOG)
+            }
+        }
+
+        // 5. Contacts
+        val contactsGranted = permissionHelper.contactsHasPermission()
+        addDiagnosticRow(
+            container,
+            R.drawable.ic_contacts_24dp,
+            R.string.permission_contacts_title,
+            R.string.permission_contacts_desc,
+            contactsGranted
+        ) {
+            requestDiagnosticPermission {
+                permissionHelper.askPermission(Manifest.permission.READ_CONTACTS)
+            }
+        }
+
+        // 6. Exact Alarms
+        val alarmManager = requireContext().getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        val alarmsGranted = android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.S || alarmManager.canScheduleExactAlarms()
+        addDiagnosticRow(
+            container,
+            R.drawable.ic_android_24dp,
+            R.string.permission_alarms_title,
+            R.string.permission_alarms_desc,
+            alarmsGranted
+        ) {
+            requestDiagnosticPermission {
+                if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
+                    try {
+                        val intent = Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM).apply {
+                            data = Uri.parse("package:${requireContext().packageName}")
+                        }
+                        startActivity(intent)
+                    } catch (e: Exception) {
+                        try {
+                            startActivity(Intent(Settings.ACTION_SETTINGS))
+                        } catch (ex: Exception) {
+                            // Ignore
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private fun addDiagnosticRow(
+        container: LinearLayout,
+        iconRes: Int,
+        titleRes: Int,
+        descRes: Int,
+        isGranted: Boolean,
+        onRequest: () -> Unit
+    ) {
+        val context = requireContext()
+        val row = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = android.view.Gravity.CENTER_VERTICAL
+            setPadding(0, dpToPx(8), 0, dpToPx(8))
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            )
+        }
+
+        val imageView = ImageView(context).apply {
+            setImageResource(iconRes)
+            layoutParams = LinearLayout.LayoutParams(dpToPx(24), dpToPx(24)).apply {
+                marginEnd = dpToPx(16)
+            }
+            val typedValue = android.util.TypedValue()
+            context.theme.resolveAttribute(android.R.attr.colorPrimary, typedValue, true)
+            imageTintList = android.content.res.ColorStateList.valueOf(typedValue.data)
+        }
+        row.addView(imageView)
+
+        val textContainer = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+                marginEnd = dpToPx(16)
+            }
+        }
+
+        val titleView = TextView(context).apply {
+            text = getString(titleRes)
+            setTextAppearance(android.R.style.TextAppearance_Medium)
+            textSize = 15f
+        }
+        textContainer.addView(titleView)
+
+        val descView = TextView(context).apply {
+            text = getString(descRes)
+            setTextAppearance(android.R.style.TextAppearance_Small)
+            setTextColor(ContextCompat.getColor(context, android.R.color.darker_gray))
+        }
+        textContainer.addView(descView)
+        row.addView(textContainer)
+
+        if (isGranted) {
+            val badge = TextView(context).apply {
+                text = getString(R.string.permission_status_authorized)
+                setTextColor(ContextCompat.getColor(context, android.R.color.holo_green_dark))
+                setTextAppearance(android.R.style.TextAppearance_Medium)
+                textSize = 14f
+                setPadding(dpToPx(8), dpToPx(4), dpToPx(8), dpToPx(4))
+                gravity = android.view.Gravity.CENTER
+            }
+            row.addView(badge)
+        } else {
+            val button = com.google.android.material.button.MaterialButton(context).apply {
+                text = getString(R.string.btn_grant)
+                textSize = 12f
+                setPadding(dpToPx(8), dpToPx(4), dpToPx(8), dpToPx(4))
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    dpToPx(36)
+                )
+                setOnClickListener {
+                    onRequest()
+                }
+            }
+            row.addView(button)
+        }
+
+        container.addView(row)
+
+        val separator = android.view.View(context).apply {
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                dpToPx(1)
+            ).apply {
+                topMargin = dpToPx(4)
+                bottomMargin = dpToPx(4)
+            }
+            setBackgroundColor(ContextCompat.getColor(context, android.R.color.darker_gray))
+            alpha = 0.2f
+        }
+        container.addView(separator)
+    }
+
+    private fun dpToPx(dp: Int): Int {
+        val density = resources.displayMetrics.density
+        return (dp * density).toInt()
+    }
+
     override fun onDestroyView() {
         super.onDestroyView()
+        diagnosticDialog = null
+        diagnosticContainer = null
         _binding = null
     }
 }

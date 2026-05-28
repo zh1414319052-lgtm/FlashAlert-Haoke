@@ -82,4 +82,23 @@
     <string name="btn_continue">Activer</string>
     <string name="grant_permission">Autoriser la permission</string>
     <string name="activate_without_permission">Activer sans permission</string>
+
+    <!-- Permission Diagnostic Strings -->
+    <string name="permission_diagnostic_title">Diagnostic des Autorisations</string>
+    <string name="permission_diagnostic_desc">Vérifiez le statut de toutes les permissions nécessaires</string>
+    <string name="permission_status_authorized">Autorisé</string>
+    <string name="permission_status_denied">Non autorisé</string>
+    <string name="permission_camera_title">Appareil photo (Flash)</string>
+    <string name="permission_camera_desc">Requis pour activer et faire clignoter la LED physique.</string>
+    <string name="permission_notification_title">Accès aux notifications</string>
+    <string name="permission_notification_desc">Requis pour détecter les notifications reçues et gérer les rappels.</string>
+    <string name="permission_sms_title">Messages (SMS/MMS)</string>
+    <string name="permission_sms_desc">Requis pour détecter et flasher sur réception de SMS.</string>
+    <string name="permission_calls_title">Téléphone (Appels)</string>
+    <string name="permission_calls_desc">Requis pour détecter les appels entrants.</string>
+    <string name="permission_contacts_title">Lecture des contacts</string>
+    <string name="permission_contacts_desc">Optionnel: requis pour filtrer les flashs uniquement pour vos contacts.</string>
+    <string name="permission_alarms_title">Alarmes exactes</string>
+    <string name="permission_alarms_desc">Requis pour des rappels réguliers sans décalage de l\'OS.</string>
+    <string name="btn_grant">Autoriser</string>
 </resources>

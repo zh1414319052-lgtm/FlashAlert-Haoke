@@ -188,7 +188,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-        val fragment = supportFragmentManager.findFragmentById(android.R.id.content)
+        val fragment = supportFragmentManager.findFragmentById(R.id.fragment_container)
         fragment?.takeIf {
             it is SettingsPreferenceFragment
         }?.let {
@@ -212,7 +212,7 @@ class MainActivity : AppCompatActivity() {
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
         if(requestCode == 6719){
-            val fragment = supportFragmentManager.findFragmentById(android.R.id.content)
+            val fragment = supportFragmentManager.findFragmentById(R.id.fragment_container)
             fragment?.takeIf {
                 it is SettingsPreferenceFragment
             }?.let {

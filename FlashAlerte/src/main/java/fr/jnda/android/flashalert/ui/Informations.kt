@@ -59,7 +59,7 @@ class Informations : AppCompatActivity() {
 
         binding.txtVersion.text     = String.format(getString(R.string.info_version),pInfo?.versionName?: "99.99.99")
         binding.txtVersionCode.text = String.format(getString(R.string.info_version_code), pInfo?.let {PackageInfoCompat.getLongVersionCode(pInfo).toString() }?: "00000000")
-        binding.txtPermissions.text = String.format(getString(R.string.info_premissions),"http://bit.ly/2E3NkWf")
+        binding.txtPermissions.text = String.format(getString(R.string.info_premissions),"https://gitlab.com/jnda/FlashAlert/blob/master/Permissions.md")
         binding.txtSources.text     = String.format(getString(R.string.info_sources),"https://gitlab.com/jnda/FlashAlert")
         binding.txtChangeLog.text   = String.format(getString(R.string.info_changelog),"https://gitlab.com/jnda/FlashAlert/blob/master/CHANGELOG")
         binding.txtIssues.text   = String.format(getString(R.string.info_issues),"https://gitlab.com/jnda/FlashAlert/issues")

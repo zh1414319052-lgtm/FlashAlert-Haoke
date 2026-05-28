@@ -92,4 +92,23 @@
     <string name="btn_continue">Enable</string>
     <string name="grant_permission">Grant permission</string>
     <string name="activate_without_permission">Enable without permission</string>
+
+    <!-- Permission Diagnostic Strings -->
+    <string name="permission_diagnostic_title">Permission Diagnostics</string>
+    <string name="permission_diagnostic_desc">Check the status of all required permissions</string>
+    <string name="permission_status_authorized">Authorized</string>
+    <string name="permission_status_denied">Denied</string>
+    <string name="permission_camera_title">Camera (Flash)</string>
+    <string name="permission_camera_desc">Required to control the camera flash hardware.</string>
+    <string name="permission_notification_title">Notification Access</string>
+    <string name="permission_notification_desc">Required to monitor notifications and trigger reminders.</string>
+    <string name="permission_sms_title">Messages (SMS/MMS)</string>
+    <string name="permission_sms_desc">Required to detect and flash on incoming SMS messages.</string>
+    <string name="permission_calls_title">Phone (Incoming Calls)</string>
+    <string name="permission_calls_desc">Required to detect incoming phone calls.</string>
+    <string name="permission_contacts_title">Read Contacts</string>
+    <string name="permission_contacts_desc">Optional: required to filter flashes only for contacts.</string>
+    <string name="permission_alarms_title">Exact Alarms</string>
+    <string name="permission_alarms_desc">Required for precise reminder delivery without OS delays.</string>
+    <string name="btn_grant">Grant</string>
 </resources>
