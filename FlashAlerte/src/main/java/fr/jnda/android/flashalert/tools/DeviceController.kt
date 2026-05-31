@@ -1,6 +1,5 @@
 package fr.jnda.android.flashalert.tools
 
-import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
 import android.hardware.Sensor
@@ -71,16 +70,6 @@ object DeviceController {
             if (onlyFlat && !FlashAlert.isRunning && !deviceIsFlat(context))
                 return false
             Log.d(TAG, "continueEvent: 6")
-            val perferenceNoise = sharedPreferences.getBoolean("event_noisedetector", false)
-            val noiseLimit = sharedPreferences.getInt("event_noiselimit", 80)
-            if (perferenceNoise && !FlashAlert.isRunning && !noiseIsImportant(
-                    noiseLimit,
-                    context
-                )
-            ) {
-                return false
-            }
-            Log.d(TAG, "continueEvent: 7")
             sharedPreferences.edit {
                 putLong(keyLastFlash, System.currentTimeMillis())
             }
@@ -132,18 +121,6 @@ object DeviceController {
         }
     }
 
-
-    private suspend fun noiseIsImportant(limit: Int,context: Context): Boolean{
-        return if (PackageManager.PERMISSION_GRANTED == ActivityCompat.checkSelfPermission(context.applicationContext,
-                Manifest.permission.RECORD_AUDIO)) {
-            val sound = SoundDetector(context)
-            sound.start()
-            val value = sound.getAverageLevel()
-            sound.release()
-            value > limit
-        } else {
-            true        }
-    }
 
 
     interface DeviceControllerCallBack {

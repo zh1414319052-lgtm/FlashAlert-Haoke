@@ -42,7 +42,6 @@ class PermissionHelper(private val context: Activity){
     }
 
     fun contactsHasPermission() : Boolean = ContextCompat.checkSelfPermission(context,Manifest.permission.READ_CONTACTS) == PackageManager.PERMISSION_GRANTED
-    fun soundHasPermission() : Boolean = ContextCompat.checkSelfPermission(context,Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
 
     fun askPermission(vararg permission: String) {
         ActivityCompat.requestPermissions(context, permission, 123)
