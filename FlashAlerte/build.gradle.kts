@@ -54,6 +54,9 @@ android {
         viewBinding = true
         buildConfig = true
     }
+    testOptions {
+        unitTests.isReturnDefaultValues = true
+    }
 }
 
 dependencies {
@@ -67,6 +70,10 @@ dependencies {
     ksp(libs.androidx.room.compiler)
     implementation(libs.material)
     implementation(libs.androidx.work.runtime.ktx)
+    
+    testImplementation(libs.junit)
+    testImplementation(libs.mockito.core)
+    testImplementation(libs.mockito.kotlin)
 }
 tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
     compilerOptions {

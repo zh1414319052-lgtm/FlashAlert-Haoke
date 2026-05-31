@@ -1,5 +1,6 @@
 package fr.jnda.android.flashalert
 
+import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
@@ -17,11 +18,10 @@ import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
 import androidx.preference.PreferenceManager
 import fr.jnda.android.flashalert.databinding.ActivityMainBinding
-import fr.jnda.android.flashalert.ui.Informations
-import fr.jnda.android.flashalert.ui.SettingsPreferenceFragment
-import android.Manifest
 import fr.jnda.android.flashalert.tools.PermissionHelper
 import fr.jnda.android.flashalert.ui.AppListFragment
+import fr.jnda.android.flashalert.ui.Informations
+import fr.jnda.android.flashalert.ui.SettingsPreferenceFragment
 
 
 class MainActivity : AppCompatActivity() {
@@ -154,6 +154,9 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreateOptionsMenu(menu: Menu?): Boolean {
         menuInflater.inflate(R.menu.main, menu)
+        if (BuildConfig.DEBUG) {
+            menu?.add(Menu.NONE, 999, Menu.NONE, "Simulateur de Notification")
+        }
         return true
     }
 
@@ -177,6 +180,17 @@ class MainActivity : AppCompatActivity() {
                     supportFragmentManager.popBackStackImmediate()
                     supportActionBar?.setDisplayHomeAsUpEnabled(false)
                     invalidateOptionsMenu()
+                }
+                999 -> {
+                    if (BuildConfig.DEBUG) {
+                        try {
+                            val clazz = Class.forName("fr.jnda.android.flashalert.tools.DebugSimulator")
+                            val method = clazz.getMethod("show", Class.forName("fr.jnda.android.flashalert.MainActivity"))
+                            method.invoke(null, this@MainActivity)
+                        } catch (e: Exception) {
+                            e.printStackTrace()
+                        }
+                    }
                 }
                 else -> {
                 }
@@ -220,4 +234,5 @@ class MainActivity : AppCompatActivity() {
             }
         }
     }
+
 }

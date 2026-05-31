@@ -78,6 +78,15 @@
         </activity>
 
         <receiver
+            android:name=".tools.AlarmReceiver"
+            android:enabled="true"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="fr.jnda.android.flashalert.CHECK_REMINDERS" />
+            </intent-filter>
+        </receiver>
+
+        <receiver
             android:name=".EventReceiver"
             android:enabled="true"
             android:exported="true"

@@ -5,20 +5,18 @@ import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
-import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import android.content.IntentFilter
 import android.content.SharedPreferences
 import android.os.Build
 import android.os.PowerManager
 import android.provider.Telephony
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
-import android.telecom.TelecomManager
 import android.util.Log
 import androidx.annotation.RequiresApi
 import androidx.preference.PreferenceManager
+import fr.jnda.android.flashalert.BuildConfig
 import fr.jnda.android.flashalert.FlashAlert
 import fr.jnda.android.flashalert.db.AppDatabase
 import fr.jnda.android.flashalert.db.AppEntryRepository
@@ -32,19 +30,23 @@ import kotlinx.coroutines.withContext
 
 class NotificationService : NotificationListenerService() {
 
+    companion object {
+        private const val TAG = "NotificationService"
+        var instance: NotificationService? = null
+            private set
+    }
+
     private lateinit var mContext: Context
     lateinit var mCameraImpl: CameraAccess//CameraImpl
     private val notificationScope = MainScope()
-    private val TAG = "NotificationService"
     private lateinit var preferenceManager: SharedPreferences
-    private val reminderReceiver = object : BroadcastReceiver() {
-        override fun onReceive(context: Context?, intent: Intent?) {
-            notificationScope.launch(Dispatchers.IO) {
-                try {
-                    checkReminders()
-                } catch (e: Exception) {
-                    Log.e(TAG, "Error checking reminders", e)
-                }
+
+    fun runCheckReminders() {
+        notificationScope.launch(Dispatchers.IO) {
+            try {
+                checkReminders()
+            } catch (e: Exception) {
+                Log.e(TAG, "Error checking reminders", e)
             }
         }
     }
@@ -65,17 +67,11 @@ class NotificationService : NotificationListenerService() {
 
     override fun onCreate() {
         super.onCreate()
+        instance = this
         mContext = applicationContext
         mCameraImpl = CameraAccess(mContext)
         preferenceManager = PreferenceManager.getDefaultSharedPreferences(mContext)
         preferenceManager.registerOnSharedPreferenceChangeListener(preferenceChangeListener)
-        
-        val filter = IntentFilter("fr.jnda.android.flashalert.CHECK_REMINDERS")
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            registerReceiver(reminderReceiver, filter, Context.RECEIVER_NOT_EXPORTED)
-        } else {
-            registerReceiver(reminderReceiver, filter)
-        }
 
         notificationScope.launch(Dispatchers.IO) {
             try {
@@ -96,15 +92,16 @@ class NotificationService : NotificationListenerService() {
     }
 
     override fun onDestroy() {
+        instance = null
         preferenceManager.unregisterOnSharedPreferenceChangeListener(preferenceChangeListener)
-        unregisterReceiver(reminderReceiver)
         notificationScope.cancel()
         super.onDestroy()
     }
 
     private fun scheduleAlarm(triggerTime: Long) {
         val alarmManager = mContext.getSystemService(Context.ALARM_SERVICE) as AlarmManager
-        val intent = Intent("fr.jnda.android.flashalert.CHECK_REMINDERS")
+        val intent = Intent(mContext, AlarmReceiver::class.java)
+        intent.action = "fr.jnda.android.flashalert.CHECK_REMINDERS"
         val pendingIntent = PendingIntent.getBroadcast(
             mContext,
             0,
@@ -158,7 +155,8 @@ class NotificationService : NotificationListenerService() {
 
     private fun cancelAlarm() {
         val alarmManager = mContext.getSystemService(Context.ALARM_SERVICE) as AlarmManager
-        val intent = Intent("fr.jnda.android.flashalert.CHECK_REMINDERS")
+        val intent = Intent(mContext, AlarmReceiver::class.java)
+        intent.action = "fr.jnda.android.flashalert.CHECK_REMINDERS"
         val pendingIntent = PendingIntent.getBroadcast(
             mContext,
             0,
@@ -175,7 +173,8 @@ class NotificationService : NotificationListenerService() {
     }
 
     private fun isAlarmScheduled(): Boolean {
-        val intent = Intent("fr.jnda.android.flashalert.CHECK_REMINDERS")
+        val intent = Intent(mContext, AlarmReceiver::class.java)
+        intent.action = "fr.jnda.android.flashalert.CHECK_REMINDERS"
         val pendingIntent = PendingIntent.getBroadcast(
             mContext,
             0,
@@ -185,18 +184,82 @@ class NotificationService : NotificationListenerService() {
         return pendingIntent != null
     }
 
-    private suspend fun isNotificationEligible(sbn: StatusBarNotification, appEntry: AppEntryRepository): Pair<Boolean, String> {
-        if (sbn.isOngoing) return Pair(false, "apps")
+    internal suspend fun isNotificationEligible(sbn: StatusBarNotification, appEntry: AppEntryRepository): Pair<Boolean, String> {
+        val FLAG_BUBBLE = 0x00001000
+        val hasBubbleFlag = (sbn.notification.flags and FLAG_BUBBLE) != 0
+        val bubbleMetadata = sbn.notification.bubbleMetadata
+        val hasBubbleMetadata = bubbleMetadata != null
+        val suppressNotification = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            bubbleMetadata?.isNotificationSuppressed == true
+        } else false
         
+        var isConversation = false
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            val ranking = Ranking()
+            if (currentRanking?.getRanking(sbn.key, ranking) == true) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                    isConversation = ranking.isConversation
+                }
+            }
+        }
+
+        Log.d(TAG, "isNotificationEligible DIAGNOSTIC -> " +
+            "pkg=${sbn.packageName}, " +
+            "flags=0x${Integer.toHexString(sbn.notification.flags)}, " +
+            "hasBubbleFlag=$hasBubbleFlag, " +
+            "hasBubbleMetadata=$hasBubbleMetadata, " +
+            "suppressNotification=$suppressNotification, " +
+            "isConversation=$isConversation, " +
+            "isClearable=${sbn.isClearable}, " +
+            "isOngoing=${sbn.isOngoing}, " +
+            "category=${sbn.notification.category}"
+        )
+
+        if (suppressNotification) return Pair(false, "apps")
+
+        if (!sbn.isClearable) return Pair(false, "apps")
+        if (sbn.isOngoing) return Pair(false, "apps")
+        if (sbn.notification.flags and Notification.FLAG_GROUP_SUMMARY != 0) return Pair(false, "apps")
+
+        val category = sbn.notification.category
+        if (category == Notification.CATEGORY_SERVICE || category == Notification.CATEGORY_TRANSPORT) {
+            return Pair(false, "apps")
+        }
+
+        val importance: Int = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            val ranking = Ranking()
+            if (currentRanking?.getRanking(sbn.key, ranking) == true) {
+                ranking.importance
+            } else {
+                NotificationManager.IMPORTANCE_DEFAULT
+            }
+        } else {
+            @Suppress("DEPRECATION")
+            sbn.notification.priority
+        }
+
+        val isImportant = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            importance >= NotificationManager.IMPORTANCE_DEFAULT
+        } else {
+            importance >= 0
+        }
+        if (!isImportant) return Pair(false, "apps")
+
         val pack = sbn.packageName
         val smsPackage = Telephony.Sms.getDefaultSmsPackage(mContext)
         
         if (pack == smsPackage) {
             val isSmsEnabled = preferenceManager.getBoolean("event_sms", false)
             if (isSmsEnabled) {
-                return Pair(true, "sms")
+                val title = sbn.notification.extras.getCharSequence(Notification.EXTRA_TITLE)?.toString()
+                if (contactAllowed(title)) {
+                    return Pair(true, "sms")
+                }
             }
         } else {
+            if (BuildConfig.DEBUG && pack == mContext.packageName) {
+                return Pair(true, "apps")
+            }
             val item = appEntry.getItemByPackage(pack)
             if (item != null && item.selected) {
                 return Pair(true, item.profileId ?: "apps")
@@ -255,65 +318,75 @@ class NotificationService : NotificationListenerService() {
 
                     val appDao = AppDatabase.getAppDataBase(mContext).appSelector()
                     val appEntry = AppEntryRepository(appDao)
-                    var shouldRemind = false
-                    var profileIdToUse = "apps"
 
                     for (sbn in notifications) {
                         val (eligible, profileId) = isNotificationEligible(sbn, appEntry)
-                        if (eligible) {
+                        Log.d(TAG, "checkReminders: Notification active système -> pkg=${sbn.packageName}, flags=0x${Integer.toHexString(sbn.notification.flags)}, key=${sbn.key}, eligible=$eligible, profile=$profileId")
+                    }
+
+                    val eligibleNotifications = notifications.filter { sbn ->
+                        isNotificationEligible(sbn, appEntry).first
+                    }
+
+                    if (eligibleNotifications.isEmpty()) {
+                        Log.d(TAG, "checkReminders: Aucune notification active admissible trouvée, annulation de l'alarme.")
+                        cancelAlarm()
+                    } else {
+                        var shouldRemind = false
+                        var profileIdToUse = "apps"
+
+                        for (sbn in eligibleNotifications) {
                             val age = currentTime - sbn.postTime
                             Log.d(TAG, "checkReminders: Notification active pour ${sbn.packageName} (Age: ${age / 1000}s, Requis pour premier rappel: ${delayMs / 1000}s)")
                             if (age >= delayMs) {
                                 shouldRemind = true
+                                val (_, profileId) = isNotificationEligible(sbn, appEntry)
                                 profileIdToUse = profileId
                                 break
                             }
                         }
-                    }
 
-                    if (shouldRemind) {
-                        val soundMode = preferenceManager.getString("pref_reminder_sound_mode", "flash")
-                        val shouldFlash = (soundMode == "flash" || soundMode == "both") && !FlashAlert.isRunning
-                        val shouldSound = soundMode == "sound" || soundMode == "both"
+                        if (shouldRemind) {
+                            val soundMode = preferenceManager.getString("pref_reminder_sound_mode", "flash")
+                            val shouldFlash = (soundMode == "flash" || soundMode == "both") && !FlashAlert.isRunning
+                            val shouldSound = soundMode == "sound" || soundMode == "both"
 
-                        Log.d(TAG, "checkReminders: Déclenchement du rappel (Flasher: $shouldFlash, Sonner: $shouldSound)")
+                            Log.d(TAG, "checkReminders: Déclenchement du rappel (Flasher: $shouldFlash, Sonner: $shouldSound)")
 
-                        if (shouldSound) {
-                            withContext(Dispatchers.Main) {
-                                val soundUriStr = preferenceManager.getString("pref_reminder_sound_uri", null)
-                                val soundUri = if (!soundUriStr.isNullOrEmpty()) {
-                                    android.net.Uri.parse(soundUriStr)
-                                } else {
-                                    android.media.RingtoneManager.getDefaultUri(android.media.RingtoneManager.TYPE_NOTIFICATION)
-                                }
-                                soundUri?.let {
-                                    try {
-                                        val ringtone = android.media.RingtoneManager.getRingtone(mContext, it)
-                                        ringtone.play()
-                                    } catch (e: Exception) {
-                                        Log.e(TAG, "Error playing reminder sound", e)
+                            if (shouldSound) {
+                                withContext(Dispatchers.Main) {
+                                    val soundUriStr = preferenceManager.getString("pref_reminder_sound_uri", null)
+                                    val soundUri = if (!soundUriStr.isNullOrEmpty()) {
+                                        android.net.Uri.parse(soundUriStr)
+                                    } else {
+                                        android.media.RingtoneManager.getDefaultUri(android.media.RingtoneManager.TYPE_NOTIFICATION)
+                                    }
+                                    soundUri?.let {
+                                        try {
+                                            val ringtone = android.media.RingtoneManager.getRingtone(mContext, it)
+                                            ringtone.play()
+                                        } catch (e: Exception) {
+                                            Log.e(TAG, "Error playing reminder sound", e)
+                                        }
                                     }
                                 }
                             }
-                        }
 
-                        if (shouldFlash) {
-                            withContext(Dispatchers.Main) {
-                                val pattern = TemplateProvider.getPattern(mContext, profileIdToUse)
-                                val brightness = TemplateProvider.getBrightness(mContext, profileIdToUse)
-                                val flashCount = TemplateProvider.getFlashCount(mContext, profileIdToUse)
-                                FlashAlert.isRunning = mCameraImpl.toggleStroboscope(pattern, brightness, flashCount)
+                            if (shouldFlash) {
+                                withContext(Dispatchers.Main) {
+                                    val pattern = TemplateProvider.getPattern(mContext, profileIdToUse)
+                                    val brightness = TemplateProvider.getBrightness(mContext, profileIdToUse)
+                                    val flashCount = TemplateProvider.getFlashCount(mContext, profileIdToUse)
+                                    FlashAlert.isRunning = mCameraImpl.toggleStroboscope(pattern, brightness, flashCount)
+                                }
                             }
-                        }
 
-                        val triggerTime = System.currentTimeMillis() + intervalMs
-                        Log.d(TAG, "checkReminders: Rappel effectué avec succès. Planification du prochain rappel récurrent dans $intervalMinutes minute(s).")
-                        scheduleAlarm(triggerTime)
-                    } else {
-                        var nextTriggerDelay = delayMs
-                        for (sbn in notifications) {
-                            val (eligible, _) = isNotificationEligible(sbn, appEntry)
-                            if (eligible) {
+                            val triggerTime = System.currentTimeMillis() + intervalMs
+                            Log.d(TAG, "checkReminders: Rappel effectué avec succès. Planification du prochain rappel récurrent dans $intervalMinutes minute(s).")
+                            scheduleAlarm(triggerTime)
+                        } else {
+                            var nextTriggerDelay = delayMs
+                            for (sbn in eligibleNotifications) {
                                 val age = currentTime - sbn.postTime
                                 if (age < delayMs) {
                                     val remaining = delayMs - age
@@ -322,10 +395,10 @@ class NotificationService : NotificationListenerService() {
                                     }
                                 }
                             }
+                            val triggerTime = System.currentTimeMillis() + nextTriggerDelay
+                            Log.d(TAG, "checkReminders: Aucun rappel déclenché (notifications trop récentes). Planification du prochain réveil d'évaluation dans ${nextTriggerDelay / 1000}s.")
+                            scheduleAlarm(triggerTime)
                         }
-                        val triggerTime = System.currentTimeMillis() + nextTriggerDelay
-                        Log.d(TAG, "checkReminders: Aucun rappel déclenché (notifications trop récentes). Planification du prochain réveil d'évaluation dans ${nextTriggerDelay / 1000}s.")
-                        scheduleAlarm(triggerTime)
                     }
                 } else {
                     Log.d(TAG, "checkReminders: Aucune notification active trouvée, annulation de l'alarme.")
@@ -342,41 +415,22 @@ class NotificationService : NotificationListenerService() {
 
     override fun onNotificationPosted(sbn: StatusBarNotification) {
         val pack = sbn.packageName
-        val notification = sbn.notification
-        val all = !preferenceManager.getBoolean("event_notification_high_priority", true)
-
-        val importance: Int = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-            val ranking = Ranking()
-            if (currentRanking?.getRanking(sbn.key, ranking) == true) {
-                ranking.importance
-            } else {
-                NotificationManager.IMPORTANCE_DEFAULT
-            }
-        } else {
-            @Suppress("DEPRECATION")
-            notification.priority
-        }
-
-        if(!all && importance < 3){
-            Log.d(TAG, "onNotificationPosted: cancel")
-            return
-        }
 
         notificationScope.launch(Dispatchers.IO)  {
             val pm = mContext.getSystemService(Context.POWER_SERVICE) as PowerManager
             val wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "FlashAlert:NotificationProcessing")
             wakeLock.acquire(10000L)
             try {
-                val smsPackage = Telephony.Sms.getDefaultSmsPackage(mContext)
-                val callerPackage = mContext.getSystemService(TelecomManager::class.java)?.defaultDialerPackage?:"empty"
-
-                if (DeviceController.continueEvent(mContext)) {
-                    if (pack == smsPackage) {
-                        val isSmsEnabled = preferenceManager.getBoolean("event_sms", false)
-                        val timeDiff = System.currentTimeMillis() - FlashAlert.lastSmsHandledTime
-                        if (isSmsEnabled && timeDiff > 3000L) {
-                            val title = notification.extras.getCharSequence(Notification.EXTRA_TITLE)?.toString()
-                            if (contactAllowed(title)) {
+                val appDao = AppDatabase.getAppDataBase(mContext).appSelector()
+                val appEntry = AppEntryRepository(appDao)
+                
+                val (eligible, profileId) = isNotificationEligible(sbn, appEntry)
+                if (eligible) {
+                    if (DeviceController.continueEvent(mContext)) {
+                        val smsPackage = Telephony.Sms.getDefaultSmsPackage(mContext)
+                        if (pack == smsPackage) {
+                            val timeDiff = System.currentTimeMillis() - FlashAlert.lastSmsHandledTime
+                            if (timeDiff > 3000L) {
                                 if (!FlashAlert.isRunning) {
                                     val pattern = TemplateProvider.getPattern(mContext, "sms")
                                     val brightness = TemplateProvider.getBrightness(mContext, "sms")
@@ -384,25 +438,19 @@ class NotificationService : NotificationListenerService() {
                                     FlashAlert.isRunning = mCameraImpl.toggleStroboscope(pattern, brightness, flashCount)
                                 }
                             }
-                        }
-                    } else if (pack != callerPackage) {
-                        val selectorDao = AppDatabase.INSTANCE?.appSelector()
-                        if (selectorDao != null) {
-                            val appEntry = AppEntryRepository(selectorDao)
-                            val item = appEntry.getItemByPackage(pack)
-                            if (item != null && item.selected) {
-                                if (!FlashAlert.isRunning) {
-                                    val profileId = item.profileId ?: "apps"
-                                    val pattern = TemplateProvider.getPattern(mContext, profileId)
-                                    val brightness = TemplateProvider.getBrightness(mContext, profileId)
-                                    val flashCount = TemplateProvider.getFlashCount(mContext, profileId)
-                                    FlashAlert.isRunning = mCameraImpl.toggleStroboscope(pattern, brightness, flashCount)
-                                }
+                        } else {
+                            if (!FlashAlert.isRunning) {
+                                val pattern = TemplateProvider.getPattern(mContext, profileId)
+                                val brightness = TemplateProvider.getBrightness(mContext, profileId)
+                                val flashCount = TemplateProvider.getFlashCount(mContext, profileId)
+                                FlashAlert.isRunning = mCameraImpl.toggleStroboscope(pattern, brightness, flashCount)
                             }
                         }
+                    } else {
+                        Log.d(TAG, "onNotificationPosted: continueEvent a retourné false, flash initial ignoré, mais planification du rappel autorisée.")
                     }
+                    checkAndScheduleInitialReminder()
                 }
-                checkAndScheduleInitialReminder()
             } catch (e: Exception) {
                 Log.e(TAG, "Error in onNotificationPosted", e)
             } finally {
@@ -412,13 +460,13 @@ class NotificationService : NotificationListenerService() {
     }
 
     override fun onNotificationRemoved(sbn: StatusBarNotification) {
-
         Log.i("Msg", "Notification Removed ${sbn.packageName}")
-        if (isDefaultDialer(mContext,sbn.packageName)){
+        if (isDefaultDialer(mContext, sbn.packageName)) {
             mCameraImpl.stopStroboscope()
         }
 
         notificationScope.launch(Dispatchers.IO) {
+            kotlinx.coroutines.delay(100L)
             val isEnabled = preferenceManager.getBoolean("pref_reminder_enabled", false)
             if (isEnabled) {
                 val notifications = activeNotifications
@@ -430,6 +478,7 @@ class NotificationService : NotificationListenerService() {
                     var hasEligibleNotification = false
                     
                     for (activeSbn in notifications) {
+                        if (activeSbn.key == sbn.key) continue
                         val (eligible, _) = isNotificationEligible(activeSbn, appEntry)
                         if (eligible) {
                             hasEligibleNotification = true
