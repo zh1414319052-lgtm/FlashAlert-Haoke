@@ -54,4 +54,61 @@
     <string name="reminder_sound_mode_sound">Nur Ton</string>
     <string name="reminder_sound_mode_both">Blitz und Ton</string>
     <string name="select_reminder_sound">Erinnerungston auswählen</string>
+
+    <string name="default_apps_profile">Standard (Apps)</string>
+    <string name="first_reminder_delay">Verzögerung vor der ersten Erinnerung</string>
+    <string name="custom_profiles">Eigene Profile</string>
+    <string name="invalid_pattern">Ungültiges Muster-Format</string>
+    <string name="empty_pattern">Muster darf nicht leer sein</string>
+    <string name="stop_test">Test stoppen</string>
+    <string name="invalid_pattern_format">Ungültiges Muster-Format. Es müssen durch Kommata getrennte Zahlen sein.</string>
+    <string name="config_saved">Konfiguration gespeichert</string>
+    <string name="label_profile">Profil: %s</string>
+    <string name="choose_profile_for">Wählen Sie ein Profil für %s</string>
+    <string name="reminder_interval">Intervall zwischen den Erinnerungen</string>
+    <string name="minutes_suffix">%d Minuten</string>
+    <string name="alert_conditions">Benachrichtigungsbedingungen</string>
+    <string name="unread_reminder">Erinnerung an ungelesene Benachrichtigungen</string>
+    <string name="enable_reminders">Erinnerungen aktivieren</string>
+    <string name="appearance">Erscheinungsbild</string>
+    <string name="add_profile">Profil hinzufügen</string>
+    <string name="profile_name_hint">Profilname</string>
+    <string name="new_profile">Neues Profil</string>
+    <string name="delete_profile_title">Profil löschen?</string>
+    <string name="delete_profile_confirmation">Sind Sie sicher, dass Sie dieses Profil löschen möchten?</string>
+    <string name="btn_add">Hinzufügen</string>
+    <string name="btn_delete">Löschen</string>
+
+    <string name="reminder_warning_title">Erinnerungen an Benachrichtigungen</string>
+    <string name="reminder_warning_message">Es wird empfohlen, keine zu kurze Verzögerung (unter 10-15 Minuten) zu konfigurieren, um einen übermäßigen Akkuverbrauch zu vermeiden.\n\nUm eine optimale Genauigkeit im Hintergrund und Doze-Kompatibilität zu gewährleisten, wird dringend empfohlen, die Berechtigung für exakte Alarme zu erteilen.</string>
+    <string name="btn_continue">Aktivieren</string>
+    <string name="grant_permission">Berechtigung erteilen</string>
+    <string name="activate_without_permission">Ohne Berechtigung aktivieren</string>
+
+    <!-- Permission Diagnostic Strings -->
+    <string name="permission_diagnostic_title">Berechtigungsdiagnose</string>
+    <string name="permission_diagnostic_desc">Prüfen Sie den Status aller erforderlichen Berechtigungen</string>
+    <string name="permission_status_authorized">Autorisiert</string>
+    <string name="permission_status_denied">Verweigert</string>
+    <string name="permission_camera_title">Kamera (Blitz)</string>
+    <string name="permission_camera_desc">Erforderlich zur Steuerung des Kamerablitzes.</string>
+    <string name="permission_notification_title">Zugriff auf Benachrichtigungen</string>
+    <string name="permission_notification_desc">Erforderlich zur Überwachung von Benachrichtigungen und zum Auslösen von Erinnerungen.</string>
+    <string name="permission_sms_title">Nachrichten (SMS/MMS)</string>
+    <string name="permission_sms_desc">Erforderlich, um eingehende SMS-Nachrichten zu erkennen und zu blinken.</string>
+    <string name="permission_calls_title">Telefon (Eingehende Anrufe)</string>
+    <string name="permission_calls_desc">Erforderlich, um eingehende Anrufe zu erkennen.</string>
+    <string name="permission_contacts_title">Kontakte lesen</string>
+    <string name="permission_contacts_desc">Optional: Erforderlich, um Blitze nur für Kontakte zu filtern.</string>
+    <string name="permission_alarms_title">Genaue Alarme</string>
+    <string name="permission_alarms_desc">Erforderlich für eine präzise Zustellung der Erinnerungen ohne OS-Verzögerungen.</string>
+    <string name="btn_grant">Gewähren</string>
+
+    <string name="pref_debug_logs_title">Detaillierte Protokolle aktivieren</string>
+    <string name="pref_debug_logs_desc">Aktiviert detaillierte Systemprotokolle für die Echtzeit-Diagnoseanalyse.</string>
+
+    <string name="pref_battery_guard_title">Batterieschutz (Battery Guard)</string>
+    <string name="pref_battery_guard_summary">Alle Blitze und Erinnerungen aussetzen, wenn der Akkustand niedrig ist, um Energie zu sparen.</string>
+    <string name="pref_battery_threshold_title">Batterie-Schwellenwert</string>
+    <string name="pref_battery_threshold_summary">Prozentsatz des niedrigen Akkustands zum Auslösen des Schutzes.</string>
 </resources>
