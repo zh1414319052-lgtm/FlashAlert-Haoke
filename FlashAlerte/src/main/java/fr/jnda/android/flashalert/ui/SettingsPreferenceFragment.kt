@@ -20,6 +20,7 @@ import fr.jnda.android.flashalert.R
 import fr.jnda.android.flashalert.impl.IPermissionCallBack
 import fr.jnda.android.flashalert.tools.PermissionHelper
 import fr.jnda.android.flashalert.tools.ThemeSelector
+import fr.jnda.android.flashalert.tools.NotificationService
 import android.widget.ImageView
 import android.widget.TextView
 import android.widget.LinearLayout
@@ -94,6 +95,12 @@ class SettingsPreferenceFragment : androidx.fragment.app.Fragment(), IPermission
         updateHighPrioritySummary(binding.switchHighPriority.isChecked)
         binding.switchDebugLogs.isChecked = prefs.getBoolean("pref_debug_logs", false)
 
+        val isBatteryGuardEnabled = prefs.getBoolean("pref_battery_guard", false)
+        binding.switchBatteryGuard.isChecked = isBatteryGuardEnabled
+        binding.textBatteryThresholdValue.text = "${prefs.getInt("pref_battery_threshold", 15)}%"
+        binding.rowBatteryThreshold.isEnabled = isBatteryGuardEnabled
+        binding.textBatteryThresholdValue.alpha = if (isBatteryGuardEnabled) 1.0f else 0.5f
+
         binding.switchReminder.isChecked = prefs.getBoolean("pref_reminder_enabled", false)
         binding.textReminderDelayValue.text = getString(R.string.minutes_suffix, prefs.getInt("pref_reminder_delay", 15))
         binding.textReminderIntervalValue.text = getString(R.string.minutes_suffix, prefs.getInt("pref_reminder_interval", 15))
@@ -136,6 +143,15 @@ class SettingsPreferenceFragment : androidx.fragment.app.Fragment(), IPermission
 
         binding.switchDebugLogs.setOnCheckedChangeListener { _, isChecked ->
             prefs.edit { putBoolean("pref_debug_logs", isChecked) }
+        }
+
+        binding.switchBatteryGuard.setOnCheckedChangeListener { _, isChecked ->
+            prefs.edit { putBoolean("pref_battery_guard", isChecked) }
+            binding.rowBatteryThreshold.isEnabled = isChecked
+            binding.textBatteryThresholdValue.alpha = if (isChecked) 1.0f else 0.5f
+            if (isChecked) {
+                NotificationService.instance?.runCheckReminders()
+            }
         }
 
         binding.switchReminder.setOnCheckedChangeListener(object : android.widget.CompoundButton.OnCheckedChangeListener {
@@ -262,6 +278,22 @@ class SettingsPreferenceFragment : androidx.fragment.app.Fragment(), IPermission
                     prefs.edit { putInt("pref_reminder_interval", value) }
                     binding.textReminderIntervalValue.text = getString(R.string.minutes_suffix, value)
                     dialog.dismiss()
+                }
+                .show()
+        }
+
+        binding.rowBatteryThreshold.setOnClickListener {
+            val options = arrayOf(5, 10, 15, 20, 25, 30)
+            val current = prefs.getInt("pref_battery_threshold", 15)
+            val index = options.indexOf(current).takeIf { it >= 0 } ?: 2
+            AlertDialog.Builder(requireContext())
+                .setTitle(R.string.pref_battery_threshold_title)
+                .setSingleChoiceItems(options.map { "$it%" }.toTypedArray(), index) { dialog, which ->
+                    val value = options[which]
+                    prefs.edit { putInt("pref_battery_threshold", value) }
+                    binding.textBatteryThresholdValue.text = "$value%"
+                    dialog.dismiss()
+                    NotificationService.instance?.runCheckReminders()
                 }
                 .show()
         }

@@ -1,9 +1,12 @@
 package fr.jnda.android.flashalert.tools
 
 import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.hardware.Sensor
 import android.hardware.SensorManager
+import android.os.BatteryManager
 import android.os.Build
 import android.os.PowerManager
 import android.provider.Settings
@@ -70,6 +73,14 @@ object DeviceController {
             if (onlyFlat && !FlashAlert.isRunning && !deviceIsFlat(context))
                 return false
             Log.d(TAG, "continueEvent: 6")
+            val isBatteryGuardEnabled = sharedPreferences.getBoolean("pref_battery_guard", false)
+            if (isBatteryGuardEnabled && !test && !FlashAlert.isRunning) {
+                val threshold = sharedPreferences.getInt("pref_battery_threshold", 15)
+                if (isBatteryLow(context, threshold)) {
+                    Log.d(TAG, "continueEvent: Battery Guard active and battery is low. Skipping flash.")
+                    return false
+                }
+            }
             sharedPreferences.edit {
                 putLong(keyLastFlash, System.currentTimeMillis())
             }
@@ -121,7 +132,29 @@ object DeviceController {
         }
     }
 
-
+    fun isBatteryLow(context: Context, threshold: Int): Boolean {
+        val bm = context.getSystemService(Context.BATTERY_SERVICE) as? BatteryManager
+        val isCharging = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && bm != null) {
+            bm.isCharging
+        } else {
+            val batteryStatus: Intent? = context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+            val status = batteryStatus?.getIntExtra(BatteryManager.EXTRA_STATUS, -1) ?: -1
+            status == BatteryManager.BATTERY_STATUS_CHARGING || status == BatteryManager.BATTERY_STATUS_FULL
+        }
+        
+        if (isCharging) return false
+        
+        val level = if (bm != null) {
+            bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)
+        } else {
+            val batteryStatus: Intent? = context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+            val l = batteryStatus?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
+            val s = batteryStatus?.getIntExtra(BatteryManager.EXTRA_SCALE, -1) ?: -1
+            if (l >= 0 && s > 0) ((l.toFloat() / s.toFloat()) * 100).toInt() else 100
+        }
+        
+        return level <= threshold
+    }
 
     interface DeviceControllerCallBack {
         fun onSensorEvent()

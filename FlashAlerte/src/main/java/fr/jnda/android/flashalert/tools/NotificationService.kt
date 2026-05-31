@@ -272,6 +272,14 @@ class NotificationService : NotificationListenerService() {
         val isEnabled = preferenceManager.getBoolean("pref_reminder_enabled", false)
         Log.d(TAG, "checkAndScheduleInitialReminder: Vérification initiale (Rappels activés: $isEnabled, Alarme déjà active: ${isAlarmScheduled()})")
         if (isEnabled && !isAlarmScheduled()) {
+            val isBatteryGuardEnabled = preferenceManager.getBoolean("pref_battery_guard", false)
+            if (isBatteryGuardEnabled) {
+                val threshold = preferenceManager.getInt("pref_battery_threshold", 15)
+                if (DeviceController.isBatteryLow(mContext, threshold)) {
+                    Log.d(TAG, "checkAndScheduleInitialReminder: Battery Guard is active and battery is low. Skipping scheduling.")
+                    return
+                }
+            }
             val notifications = activeNotifications
             if (notifications != null && notifications.isNotEmpty()) {
                 val appDao = AppDatabase.getAppDataBase(mContext).appSelector()
@@ -307,6 +315,15 @@ class NotificationService : NotificationListenerService() {
         try {
             val isEnabled = preferenceManager.getBoolean("pref_reminder_enabled", false)
             if (isEnabled) {
+                val isBatteryGuardEnabled = preferenceManager.getBoolean("pref_battery_guard", false)
+                if (isBatteryGuardEnabled) {
+                    val threshold = preferenceManager.getInt("pref_battery_threshold", 15)
+                    if (DeviceController.isBatteryLow(mContext, threshold)) {
+                        Log.d(TAG, "checkReminders: Battery Guard is active and battery is low. Cancelling reminders.")
+                        cancelAlarm()
+                        return
+                    }
+                }
                 val notifications = activeNotifications
                 if (notifications != null && notifications.isNotEmpty()) {
                     val delayMinutes = preferenceManager.getInt("pref_reminder_delay", 10)

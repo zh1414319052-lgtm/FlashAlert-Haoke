@@ -114,4 +114,9 @@
 
     <string name="pref_debug_logs_title">Enable debug logs</string>
     <string name="pref_debug_logs_desc">Enable verbose system logs for real-time diagnostic analysis.</string>
+
+    <string name="pref_battery_guard_title">Battery Guard</string>
+    <string name="pref_battery_guard_summary">Suspend all flashes and reminders when the battery is low to preserve energy.</string>
+    <string name="pref_battery_threshold_title">Battery threshold</string>
+    <string name="pref_battery_threshold_summary">Low battery level percentage to trigger the protection.</string>
 </resources>
