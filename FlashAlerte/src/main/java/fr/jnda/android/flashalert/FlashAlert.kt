@@ -18,10 +18,13 @@ class FlashAlert: Application() {
     companion object {
         var isRunning = false
         var lastSmsHandledTime = 0L
+        lateinit var instance: FlashAlert
+            private set
     }
 
     override fun onCreate() {
         super.onCreate()
+        instance = this
         DynamicColors.applyToActivitiesIfAvailable(this)
         ThemeSelector.setTheme(this)
         AppDatabase.getAppDataBase(this)

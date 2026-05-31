@@ -12,7 +12,7 @@ import android.provider.ContactsContract.PhoneLookup
 import android.provider.Telephony
 import android.telephony.SmsMessage
 import android.telephony.TelephonyManager
-import android.util.Log
+import fr.jnda.android.flashalert.tools.FlashLog as Log
 import androidx.preference.PreferenceManager
 import fr.jnda.android.flashalert.impl.CameraAccess
 import fr.jnda.android.flashalert.tools.DeviceController

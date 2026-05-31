@@ -63,4 +63,7 @@
     <string name="delete_profile_confirmation">Are you sure you want to delete this profile?</string>
     <string name="btn_add">Add</string>
     <string name="btn_delete">Delete</string>
+
+    <string name="pref_debug_logs_title">Enable debug logs</string>
+    <string name="pref_debug_logs_desc">Enable verbose system logs for real-time diagnostic analysis.</string>
 </resources>

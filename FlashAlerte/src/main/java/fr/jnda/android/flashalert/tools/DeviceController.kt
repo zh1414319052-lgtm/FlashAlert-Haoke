@@ -8,7 +8,7 @@ import android.hardware.SensorManager
 import android.os.Build
 import android.os.PowerManager
 import android.provider.Settings
-import android.util.Log
+import fr.jnda.android.flashalert.tools.FlashLog as Log
 import androidx.core.app.ActivityCompat
 import androidx.core.content.edit
 import androidx.preference.PreferenceManager

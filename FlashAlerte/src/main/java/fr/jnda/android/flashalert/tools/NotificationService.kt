@@ -13,7 +13,7 @@ import android.os.PowerManager
 import android.provider.Telephony
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
-import android.util.Log
+import fr.jnda.android.flashalert.tools.FlashLog as Log
 import androidx.annotation.RequiresApi
 import androidx.preference.PreferenceManager
 import fr.jnda.android.flashalert.BuildConfig

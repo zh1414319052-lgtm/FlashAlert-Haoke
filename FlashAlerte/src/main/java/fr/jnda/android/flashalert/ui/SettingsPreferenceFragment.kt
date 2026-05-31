@@ -92,6 +92,7 @@ class SettingsPreferenceFragment : androidx.fragment.app.Fragment(), IPermission
         binding.switchFlat.isChecked = prefs.getBoolean("event_onlyflat", false)
         binding.switchHighPriority.isChecked = prefs.getBoolean("event_notification_high_priority", false)
         updateHighPrioritySummary(binding.switchHighPriority.isChecked)
+        binding.switchDebugLogs.isChecked = prefs.getBoolean("pref_debug_logs", false)
 
         binding.switchReminder.isChecked = prefs.getBoolean("pref_reminder_enabled", false)
         binding.textReminderDelayValue.text = getString(R.string.minutes_suffix, prefs.getInt("pref_reminder_delay", 15))
@@ -131,6 +132,10 @@ class SettingsPreferenceFragment : androidx.fragment.app.Fragment(), IPermission
         binding.switchHighPriority.setOnCheckedChangeListener { _, isChecked ->
             prefs.edit { putBoolean("event_notification_high_priority", isChecked) }
             updateHighPrioritySummary(isChecked)
+        }
+
+        binding.switchDebugLogs.setOnCheckedChangeListener { _, isChecked ->
+            prefs.edit { putBoolean("pref_debug_logs", isChecked) }
         }
 
         binding.switchReminder.setOnCheckedChangeListener(object : android.widget.CompoundButton.OnCheckedChangeListener {

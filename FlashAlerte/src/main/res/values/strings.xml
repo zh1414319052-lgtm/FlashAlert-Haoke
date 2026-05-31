@@ -111,4 +111,7 @@
     <string name="permission_alarms_title">Exact Alarms</string>
     <string name="permission_alarms_desc">Required for precise reminder delivery without OS delays.</string>
     <string name="btn_grant">Grant</string>
+
+    <string name="pref_debug_logs_title">Enable debug logs</string>
+    <string name="pref_debug_logs_desc">Enable verbose system logs for real-time diagnostic analysis.</string>
 </resources>

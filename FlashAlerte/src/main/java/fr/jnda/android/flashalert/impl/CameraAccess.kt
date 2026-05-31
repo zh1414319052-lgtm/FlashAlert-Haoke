@@ -7,7 +7,7 @@ import android.hardware.camera2.CameraManager
 import android.os.Build
 import android.os.Handler
 import android.os.PowerManager
-import android.util.Log
+import fr.jnda.android.flashalert.tools.FlashLog as Log
 import fr.jnda.android.flashalert.FlashAlert
 
 class CameraAccess(private val mContext: Context) {
