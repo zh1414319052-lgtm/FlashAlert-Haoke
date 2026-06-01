@@ -377,7 +377,10 @@ class NotificationService : NotificationListenerService() {
 
                             Log.d(TAG, "checkReminders: Déclenchement du rappel (Flasher: $shouldFlash, Sonner: $shouldSound)")
 
-                            if (shouldSound) {
+                            val audioManager = mContext.getSystemService(Context.AUDIO_SERVICE) as android.media.AudioManager
+                            val ringerMode = audioManager.ringerMode
+
+                            if (shouldSound && ringerMode == android.media.AudioManager.RINGER_MODE_NORMAL) {
                                 withContext(Dispatchers.Main) {
                                     val soundUriStr = preferenceManager.getString("pref_reminder_sound_uri", null)
                                     val soundUri = if (!soundUriStr.isNullOrEmpty()) {
