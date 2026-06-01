@@ -119,4 +119,7 @@
     <string name="pref_battery_guard_summary">Suspend all flashes and reminders when the battery is low to preserve energy.</string>
     <string name="pref_battery_threshold_title">Battery threshold</string>
     <string name="pref_battery_threshold_summary">Low battery level percentage to trigger the protection.</string>
+
+    <string name="pref_reminder_vibrate_title">Vibration</string>
+    <string name="pref_reminder_vibrate_summary">Vibrate on reminders</string>
 </resources>

@@ -109,4 +109,7 @@
     <string name="pref_battery_guard_summary">Suspendre les flashs et rappels quand la batterie est faible pour économiser l\'énergie.</string>
     <string name="pref_battery_threshold_title">Seuil de batterie</string>
     <string name="pref_battery_threshold_summary">Pourcentage de batterie restante pour déclencher la protection.</string>
+
+    <string name="pref_reminder_vibrate_title">Vibration</string>
+    <string name="pref_reminder_vibrate_summary">Faire vibrer l\'appareil lors des rappels</string>
 </resources>

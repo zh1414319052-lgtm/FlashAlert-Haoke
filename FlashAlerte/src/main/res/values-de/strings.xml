@@ -111,4 +111,7 @@
     <string name="pref_battery_guard_summary">Alle Blitze und Erinnerungen aussetzen, wenn der Akkustand niedrig ist, um Energie zu sparen.</string>
     <string name="pref_battery_threshold_title">Batterie-Schwellenwert</string>
     <string name="pref_battery_threshold_summary">Prozentsatz des niedrigen Akkustands zum Auslösen des Schutzes.</string>
+
+    <string name="pref_reminder_vibrate_title">Vibration</string>
+    <string name="pref_reminder_vibrate_summary">Bei Erinnerungen vibrieren</string>
 </resources>

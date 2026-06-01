@@ -374,11 +374,14 @@ class NotificationService : NotificationListenerService() {
                             val soundMode = preferenceManager.getString("pref_reminder_sound_mode", "flash")
                             val shouldFlash = (soundMode == "flash" || soundMode == "both") && !FlashAlert.isRunning
                             val shouldSound = soundMode == "sound" || soundMode == "both"
-
-                            Log.d(TAG, "checkReminders: Déclenchement du rappel (Flasher: $shouldFlash, Sonner: $shouldSound)")
-
+                            
                             val audioManager = mContext.getSystemService(Context.AUDIO_SERVICE) as android.media.AudioManager
                             val ringerMode = audioManager.ringerMode
+                            
+                            val isVibrateEnabled = preferenceManager.getBoolean("pref_reminder_vibrate", false)
+                            val shouldVibrate = isVibrateEnabled || (shouldSound && ringerMode == android.media.AudioManager.RINGER_MODE_VIBRATE)
+
+                            Log.d(TAG, "checkReminders: Déclenchement du rappel (Flasher: $shouldFlash, Sonner: $shouldSound, Vibrer: $shouldVibrate)")
 
                             if (shouldSound && ringerMode == android.media.AudioManager.RINGER_MODE_NORMAL) {
                                 withContext(Dispatchers.Main) {
@@ -395,6 +398,29 @@ class NotificationService : NotificationListenerService() {
                                         } catch (e: Exception) {
                                             Log.e(TAG, "Error playing reminder sound", e)
                                         }
+                                    }
+                                }
+                            }
+
+                            if (shouldVibrate) {
+                                withContext(Dispatchers.Main) {
+                                    try {
+                                        val vibrator = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
+                                            val vibratorManager = mContext.getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as android.os.VibratorManager
+                                            vibratorManager.defaultVibrator
+                                        } else {
+                                            @Suppress("DEPRECATION")
+                                            mContext.getSystemService(Context.VIBRATOR_SERVICE) as android.os.Vibrator
+                                        }
+
+                                        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+                                            vibrator.vibrate(android.os.VibrationEffect.createOneShot(500L, android.os.VibrationEffect.DEFAULT_AMPLITUDE))
+                                        } else {
+                                            @Suppress("DEPRECATION")
+                                            vibrator.vibrate(500L)
+                                        }
+                                    } catch (e: Exception) {
+                                        Log.e(TAG, "Error triggering reminder vibration", e)
                                     }
                                 }
                             }

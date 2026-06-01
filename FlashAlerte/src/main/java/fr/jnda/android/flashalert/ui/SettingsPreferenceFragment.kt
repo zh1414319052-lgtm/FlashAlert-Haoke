@@ -109,6 +109,7 @@ class SettingsPreferenceFragment : androidx.fragment.app.Fragment(), IPermission
         updateReminderSoundModeSummary(soundMode)
         val soundUriStr = prefs.getString("pref_reminder_sound_uri", null)
         updateReminderSoundSummary(soundUriStr)
+        binding.switchReminderVibrate.isChecked = prefs.getBoolean("pref_reminder_vibrate", false)
 
         val isContactsOnly = prefs.getBoolean("settings_contacts", false)
         if (isContactsOnly && permissionHelper.contactsHasPermission()) {
@@ -217,6 +218,10 @@ class SettingsPreferenceFragment : androidx.fragment.app.Fragment(), IPermission
                 }
             }
         })
+
+        binding.switchReminderVibrate.setOnCheckedChangeListener { _, isChecked ->
+            prefs.edit { putBoolean("pref_reminder_vibrate", isChecked) }
+        }
 
         binding.rowReminderSoundMode.setOnClickListener {
             val modes = arrayOf("flash", "sound", "both")
