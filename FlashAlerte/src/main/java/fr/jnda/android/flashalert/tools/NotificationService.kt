@@ -349,6 +349,13 @@ class NotificationService : NotificationListenerService() {
                         Log.d(TAG, "checkReminders: Aucune notification active admissible trouvée, annulation de l'alarme.")
                         cancelAlarm()
                     } else {
+                        if (!DeviceController.continueEvent(mContext)) {
+                            Log.d(TAG, "checkReminders: continueEvent returned false (DND, screen-on, flat, or battery guard active). Rescheduling next check in $intervalMinutes min.")
+                            val triggerTime = System.currentTimeMillis() + intervalMs
+                            scheduleAlarm(triggerTime)
+                            return
+                        }
+
                         var shouldRemind = false
                         var profileIdToUse = "apps"
 
