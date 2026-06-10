@@ -166,6 +166,16 @@ class AppListFragment : Fragment() {
 
     private fun applyFilter() {
         val pm = requireContext().packageManager
+        
+        val activePackages = try {
+            fr.jnda.android.flashalert.tools.NotificationService.instance?.activeNotifications
+                ?.map { it.packageName }
+                ?.toSet() ?: emptySet()
+        } catch (e: Exception) {
+            emptySet()
+        }
+        adapter.setActivePackages(activePackages)
+
         val filtered = fullAppList.filter { app ->
             val matchesSearch = app.name.contains(currentSearch, ignoreCase = true) || 
                               app.packageId.contains(currentSearch, ignoreCase = true)
@@ -183,6 +193,7 @@ class AppListFragment : Fragment() {
         }.sortedWith(compareByDescending<AppItem> { it.selected }.thenBy { it.name.lowercase() })
         
         adapter.submitList(filtered)
+        adapter.notifyDataSetChanged()
     }
 
     private fun showLoading(show: Boolean) {

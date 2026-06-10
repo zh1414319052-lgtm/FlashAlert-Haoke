@@ -10,12 +10,25 @@ import androidx.recyclerview.widget.RecyclerView
 import fr.jnda.android.flashalert.R
 import fr.jnda.android.flashalert.databinding.ItemAppSelectionBinding
 import fr.jnda.android.flashalert.poko.AppItem
+import com.google.android.material.card.MaterialCardView
+import com.google.android.material.color.MaterialColors
+import android.text.SpannableString
+import android.text.Spannable
+import android.text.style.ForegroundColorSpan
+import android.util.TypedValue
+import android.graphics.Color
 
 class AppListAdapter(
     private val pm: PackageManager,
     private val onAppSelected: (AppItem, Boolean) -> Unit,
     private val onProfileClick: (AppItem) -> Unit
 ) : ListAdapter<AppItem, AppListAdapter.AppViewHolder>(AppDiffCallback()) {
+
+    private var activePackages: Set<String> = emptySet()
+
+    fun setActivePackages(packages: Set<String>) {
+        this.activePackages = packages
+    }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): AppViewHolder {
         val binding = ItemAppSelectionBinding.inflate(LayoutInflater.from(parent.context), parent, false)
@@ -28,7 +41,32 @@ class AppListAdapter(
 
     inner class AppViewHolder(private val binding: ItemAppSelectionBinding) : RecyclerView.ViewHolder(binding.root) {
         fun bind(item: AppItem) {
-            binding.appName.text = item.name
+            val context = binding.root.context
+            val hasActiveNotification = activePackages.contains(item.packageId)
+
+            val getAttrColor = { attrName: String, defaultColor: Int ->
+                val attrId = context.resources.getIdentifier(attrName, "attr", context.packageName)
+                if (attrId != 0) {
+                    MaterialColors.getColor(context, attrId, defaultColor)
+                } else {
+                    defaultColor
+                }
+            }
+
+            if (hasActiveNotification) {
+                val primaryColor = getAttrColor("colorPrimary", Color.BLUE)
+                val text = "●  ${item.name}"
+                val spannable = SpannableString(text)
+                spannable.setSpan(
+                    ForegroundColorSpan(primaryColor),
+                    0, 1,
+                    Spannable.SPAN_EXCLUSIVE_EXCLUSIVE
+                )
+                binding.appName.text = spannable
+            } else {
+                binding.appName.text = item.name
+            }
+
             binding.packageName.text = item.packageId
             
             binding.appIcon.setImageDrawable(
@@ -38,6 +76,25 @@ class AppListAdapter(
                     ContextCompat.getDrawable(binding.root.context, R.mipmap.ic_default_icon)
                 }
             )
+
+            val cardView = binding.root as MaterialCardView
+            val dpToPx = { dp: Int ->
+                TypedValue.applyDimension(
+                    TypedValue.COMPLEX_UNIT_DIP,
+                    dp.toFloat(),
+                    context.resources.displayMetrics
+                ).toInt()
+            }
+
+            if (hasActiveNotification) {
+                val primaryColor = getAttrColor("colorPrimary", Color.BLUE)
+                cardView.strokeColor = primaryColor
+                cardView.strokeWidth = dpToPx(3)
+            } else {
+                val outlineColor = getAttrColor("colorOutlineVariant", Color.GRAY)
+                cardView.strokeColor = outlineColor
+                cardView.strokeWidth = dpToPx(1)
+            }
 
             binding.appSwitch.setOnCheckedChangeListener(null)
             binding.appSwitch.isChecked = item.selected
