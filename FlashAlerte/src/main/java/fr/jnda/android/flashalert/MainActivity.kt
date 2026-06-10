@@ -47,7 +47,6 @@ class MainActivity : AppCompatActivity() {
             windowInsets
         }
 
-        checkFlashAvailability()
         initDashboard()
         
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
@@ -79,20 +78,7 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun checkFlashAvailability() {
-        val hasFlash = this.packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA_FLASH)
-        if (!hasFlash) {
-            AlertDialog.Builder(this).apply {
-                setTitle(getString(R.string.error))
-                setMessage(getString(R.string.alert_no_flash))
-                setCancelable(false)
-                setPositiveButton(android.R.string.ok) { dialog, _ ->
-                    dialog.dismiss()
-                    finish()
-                }
-            }.create().show()
-        }
-    }
+
 
     private fun initDashboard() {
         val prefs = PreferenceManager.getDefaultSharedPreferences(this)

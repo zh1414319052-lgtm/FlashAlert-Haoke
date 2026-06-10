@@ -33,10 +33,6 @@ object DeviceController {
         verrou.withLock {
             val sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context)
 
-            val hasFlash =
-                context.packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA_FLASH)
-            if (!hasFlash && !test)
-                return false
             Log.d(TAG, "continueEvent: 1 ")
             val isActive = sharedPreferences.getBoolean("isActivate", true)
 
