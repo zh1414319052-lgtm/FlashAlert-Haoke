@@ -1,0 +1,7 @@
+- Kamerablitz optional für Tablets (#50). Danke an nut pantz!
+- Permanente Benachrichtigungen (GPS, Wetter) werden ignoriert (#56).
+- App-Liste: markierte oben (#54), aktive hervorgehoben (#55).
+- Battery Guard (#47) und Logs auf Anfrage (#49) hinzugefügt.
+- Noise Detector entfernt (#46).
+- Vibration (#52) und Stummschaltung (#53) für Erinnerungen.
+- Zuverlässigkeit der Alarme (#45) & DnD (#51) verbessert.

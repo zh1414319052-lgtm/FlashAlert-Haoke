@@ -1,0 +1,7 @@
+- Flash optionnel pour tablettes (#50). Merci à nut pantz !
+- Notifications persistantes (GPS, météo) désormais ignorées (#56).
+- Liste des applis : sélectionnées en haut (#54), actives en surbrillance (#55).
+- Ajout du Battery Guard (#47) et des logs à la demande (#49).
+- Retrait du détecteur de bruit (#46).
+- Vibreur (#52) et respect du mode silencieux (#53) pour les rappels.
+- Fiabilisation des alarmes (#45) et de la gestion DnD (#51).
