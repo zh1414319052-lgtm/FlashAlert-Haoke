@@ -24,6 +24,8 @@ import com.google.android.material.color.MaterialColors
 import android.content.res.ColorStateList
 import kotlinx.coroutines.*
 import java.util.*
+import kotlin.comparisons.compareByDescending
+import kotlin.comparisons.thenBy
 
 class AppListFragment : Fragment() {
 
@@ -94,7 +96,7 @@ class AppListFragment : Fragment() {
             appScope.launch(Dispatchers.IO) {
                 appEntry.updateItemFromPackage(item.packageId, isSelected)
                 withContext(Dispatchers.Main) {
-                    adapter.notifyDataSetChanged()
+                    applyFilter()
                 }
             }
         }, { item ->
@@ -178,7 +180,7 @@ class AppListFragment : Fragment() {
             } catch (e: PackageManager.NameNotFoundException) {
                 true 
             }
-        }.sortedBy { it.name.lowercase() }
+        }.sortedWith(compareByDescending<AppItem> { it.selected }.thenBy { it.name.lowercase() })
         
         adapter.submitList(filtered)
     }
