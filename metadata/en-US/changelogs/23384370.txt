@@ -1,7 +1,9 @@
-- Flash is now optional for tablets (#50). Thanks to nut pantz!
+- Flash is now optional for tablets (#50).
 - Ongoing notifications (GPS, weather) are ignored (#56).
 - App list: selected at top (#54), active highlighted (#55).
 - Added Battery Guard (#47) and on-demand logs (#49).
 - Removed Noise Detector (#46).
 - Added vibe (#52) and sound profiles support (#53) for reminders.
 - Improved alarm reliability (#45) and DnD support (#51).
+
+Merci à nut pantz !
