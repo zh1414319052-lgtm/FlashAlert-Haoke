@@ -110,4 +110,64 @@ class NotificationServiceTest {
         val (eligible, _) = notificationService.isNotificationEligible(sbn, appEntryRepository)
         assertFalse("Une application non cochée par l'utilisateur ne devrait pas flasher", eligible)
     }
+
+    @Test
+    fun testIneligibleStatusNotification() = runBlocking {
+        val packageName = "com.weather"
+        val sbn = mockSbn(
+            packageName = packageName,
+            flags = Notification.FLAG_AUTO_CANCEL,
+            isClearable = true,
+            isOngoing = false,
+            category = Notification.CATEGORY_STATUS
+        )
+
+        val (eligible, _) = notificationService.isNotificationEligible(sbn, appEntryRepository)
+        assertFalse("Une notification de catégorie STATUS ne devrait pas être admissible", eligible)
+    }
+
+    @Test
+    fun testIneligibleProgressNotification() = runBlocking {
+        val packageName = "com.downloader"
+        val sbn = mockSbn(
+            packageName = packageName,
+            flags = Notification.FLAG_AUTO_CANCEL,
+            isClearable = true,
+            isOngoing = false,
+            category = Notification.CATEGORY_PROGRESS
+        )
+
+        val (eligible, _) = notificationService.isNotificationEligible(sbn, appEntryRepository)
+        assertFalse("Une notification de catégorie PROGRESS ne devrait pas être admissible", eligible)
+    }
+
+    @Test
+    fun testIneligibleNavigationNotification() = runBlocking {
+        val packageName = "com.google.android.apps.maps"
+        val sbn = mockSbn(
+            packageName = packageName,
+            flags = Notification.FLAG_AUTO_CANCEL,
+            isClearable = true,
+            isOngoing = false,
+            category = "navigation"
+        )
+
+        val (eligible, _) = notificationService.isNotificationEligible(sbn, appEntryRepository)
+        assertFalse("Une notification de catégorie navigation ne devrait pas être admissible", eligible)
+    }
+
+    @Test
+    fun testIneligibleLocationSharingNotification() = runBlocking {
+        val packageName = "com.google.android.apps.maps"
+        val sbn = mockSbn(
+            packageName = packageName,
+            flags = Notification.FLAG_AUTO_CANCEL,
+            isClearable = true,
+            isOngoing = false,
+            category = "location_sharing"
+        )
+
+        val (eligible, _) = notificationService.isNotificationEligible(sbn, appEntryRepository)
+        assertFalse("Une notification de catégorie location_sharing ne devrait pas être admissible", eligible)
+    }
 }

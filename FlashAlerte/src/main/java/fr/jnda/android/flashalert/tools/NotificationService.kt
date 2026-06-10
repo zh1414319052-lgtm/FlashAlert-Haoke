@@ -40,6 +40,7 @@ class NotificationService : NotificationListenerService() {
     lateinit var mCameraImpl: CameraAccess//CameraImpl
     private val notificationScope = MainScope()
     private lateinit var preferenceManager: SharedPreferences
+    private val seenNotificationKeys = java.util.Collections.synchronizedSet(HashSet<String>())
 
     fun runCheckReminders() {
         notificationScope.launch(Dispatchers.IO) {
@@ -86,6 +87,17 @@ class NotificationService : NotificationListenerService() {
     override fun onListenerConnected() {
         super.onListenerConnected()
         Log.d(TAG, "onListenerConnected: Service lié et actif au framework Android.")
+        try {
+            val activeNotifs = activeNotifications
+            if (activeNotifs != null) {
+                for (sbn in activeNotifs) {
+                    seenNotificationKeys.add(sbn.key)
+                }
+            }
+            Log.d(TAG, "onListenerConnected: ${seenNotificationKeys.size} notifications actives initialement enregistrées.")
+        } catch (e: Exception) {
+            Log.e(TAG, "Error populating active notifications on connection", e)
+        }
         notificationScope.launch(Dispatchers.IO) {
             checkAndScheduleInitialReminder()
         }
@@ -95,6 +107,7 @@ class NotificationService : NotificationListenerService() {
         instance = null
         preferenceManager.unregisterOnSharedPreferenceChangeListener(preferenceChangeListener)
         notificationScope.cancel()
+        seenNotificationKeys.clear()
         super.onDestroy()
     }
 
@@ -222,7 +235,13 @@ class NotificationService : NotificationListenerService() {
         if (sbn.notification.flags and Notification.FLAG_GROUP_SUMMARY != 0) return Pair(false, "apps")
 
         val category = sbn.notification.category
-        if (category == Notification.CATEGORY_SERVICE || category == Notification.CATEGORY_TRANSPORT) {
+        if (category == Notification.CATEGORY_SERVICE ||
+            category == Notification.CATEGORY_TRANSPORT ||
+            category == Notification.CATEGORY_STATUS ||
+            category == Notification.CATEGORY_PROGRESS ||
+            category == "navigation" ||
+            category == "location_sharing"
+        ) {
             return Pair(false, "apps")
         }
 
@@ -479,6 +498,17 @@ class NotificationService : NotificationListenerService() {
                 
                 val (eligible, profileId) = isNotificationEligible(sbn, appEntry)
                 if (eligible) {
+                    val onlyAlertOnce = (sbn.notification.flags and Notification.FLAG_ONLY_ALERT_ONCE) != 0
+                    val key = sbn.key
+                    val isAlreadySeen = seenNotificationKeys.contains(key)
+                    
+                    if (onlyAlertOnce && isAlreadySeen) {
+                        Log.d(TAG, "onNotificationPosted: Notification avec FLAG_ONLY_ALERT_ONCE déjà vue (key: $key). Ignorer le flash.")
+                        return@launch
+                    }
+                    
+                    seenNotificationKeys.add(key)
+
                     if (DeviceController.continueEvent(mContext)) {
                         val smsPackage = Telephony.Sms.getDefaultSmsPackage(mContext)
                         if (pack == smsPackage) {
@@ -514,6 +544,7 @@ class NotificationService : NotificationListenerService() {
 
     override fun onNotificationRemoved(sbn: StatusBarNotification) {
         Log.i("Msg", "Notification Removed ${sbn.packageName}")
+        seenNotificationKeys.remove(sbn.key)
         if (isDefaultDialer(mContext, sbn.packageName)) {
             mCameraImpl.stopStroboscope()
         }
