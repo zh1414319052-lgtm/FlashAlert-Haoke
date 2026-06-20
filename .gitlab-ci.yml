@@ -61,7 +61,7 @@ lintDebug:
   interruptible: true
   stage: build
   script:
-    - ./gradlew -Pci --console=plain :app:lintDebug -PbuildDir=lint
+    - ./gradlew -Pci --console=plain :FlashAlerte:lintDebug -PbuildDir=lint
   artifacts:
     paths:
       - FlashAlerte/lint/reports/lint-results-debug.html
