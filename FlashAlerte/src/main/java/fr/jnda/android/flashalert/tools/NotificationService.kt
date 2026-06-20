@@ -211,7 +211,7 @@ class NotificationService : NotificationListenerService() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
             val ranking = Ranking()
             if (currentRanking?.getRanking(sbn.key, ranking) == true) {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                     isConversation = ranking.isConversation
                 }
             }
