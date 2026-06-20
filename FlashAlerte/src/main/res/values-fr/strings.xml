@@ -37,6 +37,7 @@
     <string name="event_notification_high_priority_summary_enable">Uniquement si la notification a une priorité élevée</string>
     <string name="event_notification_high_priority_summary_disable">Pour toutes les notifications</string>
     <string name="title_refresh">Actualiser</string>
+    <string name="sys_applications">Applications système</string>
     <string name="flash_configuration_title">Configuration du Flash</string>
     <string name="flash_pattern_title">Modèle de flash (ms)</string>
     <string name="flash_pattern_desc">Entrez les temps ON et OFF alternés en millisecondes, séparés par des virgules (ex: 50, 30, 50).</string>
