@@ -172,6 +172,7 @@ object DebugSimulator {
         )
     }
 
+    @android.annotation.SuppressLint("NotificationPermission")
     private fun sendTestNotification(activity: MainActivity, isSms: Boolean, isBubble: Boolean) {
         val notificationManager = activity.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         val channelId = "test_flashalert_channel"
