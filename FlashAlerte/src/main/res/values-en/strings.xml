@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">FlashAlert</string>
+    <string name="info_version" translatable="false">Application Version: %s</string>
+    <string name="info_version_code" translatable="false">Version Code: %s</string>
+    <string name="info_sources" translatable="false">Source Code: %s</string>
+    <string name="info_changelog" translatable="false">Changelog: %s</string>
+    <string name="info_premissions" translatable="false">Permissions info: %s</string>
+
+    <string name="settings_all">All contacts</string>
+    <string name="settings_contacts">Only my contacts</string>
+    <string name="title_event_type">Event type</string>
+    <string name="title_event_notifs">Notifications</string>
+    <string name="title_contact">Type of contact</string>
+    <string name="title_config">Settings</string>
+    <string name="event_call">On the calls</string>
+    <string name="event_sms">On messages</string>
+    <string name="event_screen">Only if the screen is off</string>
+    <string name="event_notification_high_priority">High priority notifications</string>
+    <string name="alert_title">Camera Permission</string>
+    <string name="alert_message">To access the camera flash it is necessary to grant CAMERA permission. If it is not granted, the application will not work.</string>
+    <string name="alert_positivebtn">Request</string>
+    <string name="error">Error</string>
+    <string name="alert_no_flash">Your device does not seem to have a flash. The application will not work.</string>
+    <string name="event_dnd">Bypass do not disturb mode</string>
+    <string name="event_onlyflat">Only if the phone is lying down</string>
+    <string name="toolbar_info">Info</string>
+    <string name="settings_night">Theme</string>
+    <string name="event_actif">Active</string>
+    <string name="title_activate">Activation of the application</string>
+    <string name="refresh_apps" >Refresh</string>
+    <string name="load_in_progress" >Loading …</string>
+    <string name="notification_listener_permission">Access request</string>
+    <string name="notification_listener_permission_explanation">To use this feature, you grant access to notifications. Please activate the application in the following screen</string>
+    <string name="notify_grant_permission">Permission not granted</string>
+    <string name="notify_list_apps">List of applications to notify</string>
+    <string name="tile_enabled">FlashAlert Enabled</string>
+    <string name="tile_disabled">FlashAlert Disabled</string>
+    <string name="sound_current_value">The current value is  %s</string>
+    <string name="sound_selected_value">The selected value is %s</string>
+    <string name="info_issues" translatable="false">Issues  : %s</string>
+    <string name="event_apps">Application notification</string>
+    <string name="event_apps_summary">Detect notifications</string>
+    <string name="ok">OK</string>
+    <string name="cancel">Cancel</string>
+    <string name="event_notification_high_priority_summary_disable">For all notifications</string>
+    <string name="event_notification_high_priority_summary_enable">Only if the notification has a high priority</string>
+    <string name="title_refresh">Refresh</string>
+    <string name="sys_applications">Sys Applications</string>
+    <string name="flash_configuration_title">Flash Configuration</string>
+    <string name="flash_pattern_title">Flash Pattern (ms)</string>
+    <string name="flash_pattern_desc">Enter alternating ON and OFF times in milliseconds, separated by commas (e.g., 50, 30, 50).</string>
+    <string name="flash_pattern_hint">Sequence</string>
+    <string name="flash_brightness_title">Flash Brightness</string>
+    <string name="flash_count_title">Number of flashes</string>
+    <string name="flash_count_infinite">Infinite</string>
+    <string name="flash_count_suffix">%d flashes</string>
+    <string name="btn_test_flash">Test Flash Sequence</string>
+    <string name="btn_save_config">Save configuration</string>
+
+    <string name="default_apps_profile">Default (Apps)</string>
+    <string name="first_reminder_delay">Delay before the first reminder</string>
+    <string name="custom_profiles">Custom profiles</string>
+    <string name="invalid_pattern">Invalid pattern format</string>
+    <string name="empty_pattern">Pattern cannot be empty</string>
+    <string name="stop_test">Stop Test</string>
+    <string name="invalid_pattern_format">Invalid pattern format. Must be comma separated numbers.</string>
+    <string name="config_saved">Configuration Saved</string>
+    <string name="label_profile">Profile: %s</string>
+    <string name="choose_profile_for">Choose a profile for %s</string>
+    <string name="reminder_interval">Interval between reminders</string>
+    <string name="minutes_suffix">%d minutes</string>
+    <string name="alert_conditions">Alert Conditions</string>
+    <string name="unread_reminder">Unread notification reminder</string>
+    <string name="enable_reminders">Enable reminders</string>
+    <string name="appearance">Appearance</string>
+    <string name="add_profile">Add a profile</string>
+    <string name="profile_name_hint">Profile name</string>
+    <string name="new_profile">New Profile</string>
+    <string name="delete_profile_title">Delete profile?</string>
+    <string name="delete_profile_confirmation">Are you sure you want to delete this profile?</string>
+    <string name="btn_add">Add</string>
+    <string name="btn_delete">Delete</string>
+    <string name="pref_reminder_sound_mode_title">Alert type for reminders</string>
+    <string name="pref_reminder_sound_picker_title">Reminder sound</string>
+    <string name="reminder_sound_mode_flash">Flash only</string>
+    <string name="reminder_sound_mode_sound">Sound only</string>
+    <string name="reminder_sound_mode_both">Flash and Sound</string>
+    <string name="select_reminder_sound">Choose reminder sound</string>
+    <string name="reminder_warning_title">Notification Reminders</string>
+    <string name="reminder_warning_message">It is recommended not to configure a too short delay (less than 10-15 minutes) to avoid excessive battery consumption.\n\nIn addition, to ensure optimal background accuracy and Doze compatibility, granting the exact alarms permission is strongly advised.</string>
+    <string name="btn_continue">Enable</string>
+    <string name="grant_permission">Grant permission</string>
+    <string name="activate_without_permission">Enable without permission</string>
+
+    <!-- Permission Diagnostic Strings -->
+    <string name="permission_diagnostic_title">Permission Diagnostics</string>
+    <string name="permission_diagnostic_desc">Check the status of all required permissions</string>
+    <string name="permission_status_authorized">Authorized</string>
+    <string name="permission_status_denied">Denied</string>
+    <string name="permission_camera_title">Camera (Flash)</string>
+    <string name="permission_camera_desc">Required to control the camera flash hardware.</string>
+    <string name="permission_notification_title">Notification Access</string>
+    <string name="permission_notification_desc">Required to monitor notifications and trigger reminders.</string>
+    <string name="permission_sms_title">Messages (SMS/MMS)</string>
+    <string name="permission_sms_desc">Required to detect and flash on incoming SMS messages.</string>
+    <string name="permission_calls_title">Phone (Incoming Calls)</string>
+    <string name="permission_calls_desc">Required to detect incoming phone calls.</string>
+    <string name="permission_contacts_title">Read Contacts</string>
+    <string name="permission_contacts_desc">Optional: required to filter flashes only for contacts.</string>
+    <string name="permission_alarms_title">Exact Alarms</string>
+    <string name="permission_alarms_desc">Required for precise reminder delivery without OS delays.</string>
+    <string name="btn_grant">Grant</string>
+
+    <string name="pref_debug_logs_title">Enable debug logs</string>
+    <string name="pref_debug_logs_desc">Enable verbose system logs for real-time diagnostic analysis.</string>
+
+    <string name="pref_battery_guard_title">Battery Guard</string>
+    <string name="pref_battery_guard_summary">Suspend all flashes and reminders when the battery is low to preserve energy.</string>
+    <string name="pref_battery_threshold_title">Battery threshold</string>
+    <string name="pref_battery_threshold_summary">Low battery level percentage to trigger the protection.</string>
+
+    <string name="pref_reminder_vibrate_title">Vibration</string>
+    <string name="pref_reminder_vibrate_summary">Vibrate on reminders</string>
+
+    <!-- Debug Simulator -->
+    <string name="menu_debug_simulator">Notification Simulator</string>
+    <string name="debug_simulator_title">Test Simulator (Debug only)</string>
+    <string name="debug_simulator_option_1">1. Run in-memory unit tests (Filters)</string>
+    <string name="debug_simulator_option_2">2. Post standard SMS Notification (Flash and schedule)</string>
+    <string name="debug_simulator_option_3">3. Post hidden Bubble Notification (Excluded, cancel reminder)</string>
+    <string name="debug_simulator_close">Close</string>
+    <string name="debug_simulator_results">In-Memory Test Results</string>
+    <string name="debug_simulator_running">Running tests…</string>
+    <string name="debug_simulator_please_wait">Please wait…</string>
+</resources>

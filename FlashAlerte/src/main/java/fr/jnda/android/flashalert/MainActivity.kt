@@ -141,7 +141,7 @@ class MainActivity : AppCompatActivity() {
     override fun onCreateOptionsMenu(menu: Menu?): Boolean {
         menuInflater.inflate(R.menu.main, menu)
         if (BuildConfig.DEBUG) {
-            menu?.add(Menu.NONE, 999, Menu.NONE, "Simulateur de Notification")
+            menu?.add(Menu.NONE, 999, Menu.NONE, getString(R.string.menu_debug_simulator))
         }
         return true
     }

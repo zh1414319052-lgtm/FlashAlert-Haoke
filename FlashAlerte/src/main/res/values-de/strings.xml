@@ -114,4 +114,15 @@
 
     <string name="pref_reminder_vibrate_title">Vibration</string>
     <string name="pref_reminder_vibrate_summary">Bei Erinnerungen vibrieren</string>
+
+    <!-- Debug Simulator -->
+    <string name="menu_debug_simulator">Benachrichtigungssimulator</string>
+    <string name="debug_simulator_title">Test-Simulator (nur Debug)</string>
+    <string name="debug_simulator_option_1">1. In-Memory-Unit-Tests ausführen (Filter)</string>
+    <string name="debug_simulator_option_2">2. Standard-SMS-Benachrichtigung senden (Blinken und planen)</string>
+    <string name="debug_simulator_option_3">3. Versteckte Bubble-Benachrichtigung senden (Ausgeschlossen, Erinnerung abbrechen)</string>
+    <string name="debug_simulator_close">Schließen</string>
+    <string name="debug_simulator_results">In-Memory-Testergebnisse</string>
+    <string name="debug_simulator_running">Tests werden ausgeführt…</string>
+    <string name="debug_simulator_please_wait">Bitte warten…</string>
 </resources>

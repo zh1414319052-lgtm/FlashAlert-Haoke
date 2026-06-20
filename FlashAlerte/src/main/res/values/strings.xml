@@ -122,4 +122,15 @@
 
     <string name="pref_reminder_vibrate_title">Vibration</string>
     <string name="pref_reminder_vibrate_summary">Vibrate on reminders</string>
+
+    <!-- Debug Simulator -->
+    <string name="menu_debug_simulator">Notification Simulator</string>
+    <string name="debug_simulator_title">Test Simulator (Debug only)</string>
+    <string name="debug_simulator_option_1">1. Run in-memory unit tests (Filters)</string>
+    <string name="debug_simulator_option_2">2. Post standard SMS Notification (Flash and schedule)</string>
+    <string name="debug_simulator_option_3">3. Post hidden Bubble Notification (Excluded, cancel reminder)</string>
+    <string name="debug_simulator_close">Close</string>
+    <string name="debug_simulator_results">In-Memory Test Results</string>
+    <string name="debug_simulator_running">Running tests…</string>
+    <string name="debug_simulator_please_wait">Please wait…</string>
 </resources>

@@ -17,7 +17,7 @@
     <string name="settings_night">Thème</string>
     <string name="event_actif">Actif</string>
     <string name="title_activate">Activation de l\'application</string>
-    <string name="refresh_apps" >Refresh</string>
+    <string name="refresh_apps" >Actualiser</string>
     <string name="load_in_progress" >Chargement en cours</string>
     <string name="notification_listener_permission">Demande d\'accès</string>
     <string name="notification_listener_permission_explanation">Pour utiliser cette fonctionnalité, vous accorder l\'accès aux notifications. Veuillez activer l\'application dans l\'écran suivant</string>
@@ -112,4 +112,15 @@
 
     <string name="pref_reminder_vibrate_title">Vibration</string>
     <string name="pref_reminder_vibrate_summary">Faire vibrer l\'appareil lors des rappels</string>
+
+    <!-- Debug Simulator -->
+    <string name="menu_debug_simulator">Simulateur de Notification</string>
+    <string name="debug_simulator_title">Simulateur de Tests (Debug uniquement)</string>
+    <string name="debug_simulator_option_1">1. Lancer la suite de tests unitaires in-memory (Filtres)</string>
+    <string name="debug_simulator_option_2">2. Poster une Notification SMS Standard (Flashe et planifie)</string>
+    <string name="debug_simulator_option_3">3. Poster une Notification Bulle Masquée (Exclue, annule le rappel)</string>
+    <string name="debug_simulator_close">Fermer</string>
+    <string name="debug_simulator_results">Résultats des Tests In-Memory</string>
+    <string name="debug_simulator_running">Exécution des tests…</string>
+    <string name="debug_simulator_please_wait">Veuillez patienter…</string>
 </resources>
