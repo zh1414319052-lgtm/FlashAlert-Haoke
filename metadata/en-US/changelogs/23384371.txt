@@ -1,0 +1,2 @@
+- Fixed a startup and notification crash on Android 9 devices (#60).
+- Fixed English language fallback on multi-locale devices and updated translations (#59).

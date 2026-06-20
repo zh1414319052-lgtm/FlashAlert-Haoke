@@ -1,0 +1,2 @@
+- Behebung eines Absturzes beim Start und bei Benachrichtigungen auf Android 9-Geräten (#60).
+- Fehlerbehebung beim englischen Sprach-Fallback auf Multi-Locale-Geräten und aktualisierte Übersetzungen (#59).

@@ -1,0 +1,2 @@
+- Résolution d'un crash au démarrage ou à la réception de notifications sur Android 9 (#60).
+- Correction du problème de sélection de langue (fallback anglais) et traduction française de l'option d'actualisation (#59).
