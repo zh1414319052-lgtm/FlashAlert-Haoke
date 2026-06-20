@@ -64,6 +64,19 @@ object DeviceController {
             ) {
                 return false
             }
+            Log.d(TAG, "continueEvent: 4.5")
+            val isQuietHoursEnabled = sharedPreferences.getBoolean("pref_quiet_hours_enabled", false)
+            if (isQuietHoursEnabled && !FlashAlert.isRunning) {
+                val startHour = sharedPreferences.getInt("pref_quiet_hours_start_hour", 22)
+                val startMin = sharedPreferences.getInt("pref_quiet_hours_start_minute", 0)
+                val endHour = sharedPreferences.getInt("pref_quiet_hours_end_hour", 7)
+                val endMin = sharedPreferences.getInt("pref_quiet_hours_end_minute", 0)
+                
+                if (isCurrentTimeInQuietHours(startHour, startMin, endHour, endMin)) {
+                    Log.d(TAG, "continueEvent: Quiet Hours is active. Skipping flash.")
+                    return false
+                }
+            }
             Log.d(TAG, "continueEvent: 5")
             val onlyFlat = sharedPreferences.getBoolean("event_onlyflat", false)
             if (onlyFlat && !FlashAlert.isRunning && !deviceIsFlat(context))
@@ -150,6 +163,27 @@ object DeviceController {
         }
         
         return level <= threshold
+    }
+
+    private fun isCurrentTimeInQuietHours(
+        startHour: Int, startMinute: Int,
+        endHour: Int, endMinute: Int
+    ): Boolean {
+        val calendar = java.util.Calendar.getInstance()
+        val currentHour = calendar.get(java.util.Calendar.HOUR_OF_DAY)
+        val currentMinute = calendar.get(java.util.Calendar.MINUTE)
+
+        val currentTotalMinutes = currentHour * 60 + currentMinute
+        val startTotalMinutes = startHour * 60 + startMinute
+        val endTotalMinutes = endHour * 60 + endMinute
+
+        return if (startTotalMinutes < endTotalMinutes) {
+            // Case 1: Quiet hours do not cross midnight (e.g. 13:00 to 15:00)
+            currentTotalMinutes in startTotalMinutes until endTotalMinutes
+        } else {
+            // Case 2: Quiet hours cross midnight (e.g. 22:00 to 07:00)
+            currentTotalMinutes >= startTotalMinutes || currentTotalMinutes < endTotalMinutes
+        }
     }
 
     interface DeviceControllerCallBack {
