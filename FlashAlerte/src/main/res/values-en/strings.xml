@@ -133,4 +133,9 @@
     <string name="debug_simulator_results">In-Memory Test Results</string>
     <string name="debug_simulator_running">Running tests…</string>
     <string name="debug_simulator_please_wait">Please wait…</string>
+
+    <string name="pref_quiet_hours_title">Quiet Hours</string>
+    <string name="pref_quiet_hours_summary">Suspend flashes and reminders during a specific time period</string>
+    <string name="pref_quiet_hours_start_title">Start Time</string>
+    <string name="pref_quiet_hours_end_title">End Time</string>
 </resources>

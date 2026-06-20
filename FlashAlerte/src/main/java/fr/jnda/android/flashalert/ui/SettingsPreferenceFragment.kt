@@ -95,6 +95,16 @@ class SettingsPreferenceFragment : androidx.fragment.app.Fragment(), IPermission
         updateHighPrioritySummary(binding.switchHighPriority.isChecked)
         binding.switchDebugLogs.isChecked = prefs.getBoolean("pref_debug_logs", false)
 
+        val isQuietHoursEnabled = prefs.getBoolean("pref_quiet_hours_enabled", false)
+        binding.switchQuietHours.isChecked = isQuietHoursEnabled
+        val qStartHour = prefs.getInt("pref_quiet_hours_start_hour", 22)
+        val qStartMin = prefs.getInt("pref_quiet_hours_start_minute", 0)
+        updateQuietHoursStartDisplay(qStartHour, qStartMin)
+        val qEndHour = prefs.getInt("pref_quiet_hours_end_hour", 7)
+        val qEndMin = prefs.getInt("pref_quiet_hours_end_minute", 0)
+        updateQuietHoursEndDisplay(qEndHour, qEndMin)
+        updateQuietHoursVisibility(isQuietHoursEnabled)
+
         val isBatteryGuardEnabled = prefs.getBoolean("pref_battery_guard", false)
         binding.switchBatteryGuard.isChecked = isBatteryGuardEnabled
         binding.textBatteryThresholdValue.text = "${prefs.getInt("pref_battery_threshold", 15)}%"
@@ -144,6 +154,56 @@ class SettingsPreferenceFragment : androidx.fragment.app.Fragment(), IPermission
 
         binding.switchDebugLogs.setOnCheckedChangeListener { _, isChecked ->
             prefs.edit { putBoolean("pref_debug_logs", isChecked) }
+        }
+
+        binding.switchQuietHours.setOnCheckedChangeListener { _, isChecked ->
+            prefs.edit { putBoolean("pref_quiet_hours_enabled", isChecked) }
+            updateQuietHoursVisibility(isChecked)
+            NotificationService.instance?.runCheckReminders()
+        }
+
+        binding.rowQuietHoursStart.setOnClickListener {
+            val currentHour = prefs.getInt("pref_quiet_hours_start_hour", 22)
+            val currentMin = prefs.getInt("pref_quiet_hours_start_minute", 0)
+            
+            val picker = com.google.android.material.timepicker.MaterialTimePicker.Builder()
+                .setTimeFormat(com.google.android.material.timepicker.TimeFormat.CLOCK_24H)
+                .setHour(currentHour)
+                .setMinute(currentMin)
+                .setTitleText(getString(R.string.pref_quiet_hours_start_title))
+                .build()
+                
+            picker.addOnPositiveButtonClickListener {
+                prefs.edit {
+                    putInt("pref_quiet_hours_start_hour", picker.hour)
+                    putInt("pref_quiet_hours_start_minute", picker.minute)
+                }
+                updateQuietHoursStartDisplay(picker.hour, picker.minute)
+                NotificationService.instance?.runCheckReminders()
+            }
+            picker.show(childFragmentManager, "quiet_hours_start_picker")
+        }
+
+        binding.rowQuietHoursEnd.setOnClickListener {
+            val currentHour = prefs.getInt("pref_quiet_hours_end_hour", 7)
+            val currentMin = prefs.getInt("pref_quiet_hours_end_minute", 0)
+            
+            val picker = com.google.android.material.timepicker.MaterialTimePicker.Builder()
+                .setTimeFormat(com.google.android.material.timepicker.TimeFormat.CLOCK_24H)
+                .setHour(currentHour)
+                .setMinute(currentMin)
+                .setTitleText(getString(R.string.pref_quiet_hours_end_title))
+                .build()
+                
+            picker.addOnPositiveButtonClickListener {
+                prefs.edit {
+                    putInt("pref_quiet_hours_end_hour", picker.hour)
+                    putInt("pref_quiet_hours_end_minute", picker.minute)
+                }
+                updateQuietHoursEndDisplay(picker.hour, picker.minute)
+                NotificationService.instance?.runCheckReminders()
+            }
+            picker.show(childFragmentManager, "quiet_hours_end_picker")
         }
 
         binding.switchBatteryGuard.setOnCheckedChangeListener { _, isChecked ->
@@ -666,6 +726,22 @@ class SettingsPreferenceFragment : androidx.fragment.app.Fragment(), IPermission
             alpha = 0.2f
         }
         container.addView(separator)
+    }
+
+    private fun updateQuietHoursStartDisplay(hour: Int, minute: Int) {
+        binding.textQuietHoursStartValue.text = String.format(java.util.Locale.getDefault(), "%02d:%02d", hour, minute)
+    }
+
+    private fun updateQuietHoursEndDisplay(hour: Int, minute: Int) {
+        binding.textQuietHoursEndValue.text = String.format(java.util.Locale.getDefault(), "%02d:%02d", hour, minute)
+    }
+
+    private fun updateQuietHoursVisibility(enabled: Boolean) {
+        val visibility = if (enabled) android.view.View.VISIBLE else android.view.View.GONE
+        binding.dividerQuietHoursStart.visibility = visibility
+        binding.rowQuietHoursStart.visibility = visibility
+        binding.dividerQuietHoursEnd.visibility = visibility
+        binding.rowQuietHoursEnd.visibility = visibility
     }
 
     private fun dpToPx(dp: Int): Int {
