@@ -8,9 +8,11 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.drawable.Icon
 import android.os.Build
+import androidx.annotation.RequiresApi
 import android.service.notification.StatusBarNotification
 import androidx.appcompat.app.AlertDialog
 import fr.jnda.android.flashalert.MainActivity
+import fr.jnda.android.flashalert.R
 import fr.jnda.android.flashalert.db.AppDatabase
 import fr.jnda.android.flashalert.db.AppEntryRepository
 import kotlinx.coroutines.CoroutineScope
@@ -23,13 +25,13 @@ object DebugSimulator {
     @JvmStatic
     fun show(activity: MainActivity) {
         val options = arrayOf(
-            "1. Lancer la suite de tests unitaires in-memory (Filtres)",
-            "2. Poster une Notification SMS Standard (Flashe et planifie)",
-            "3. Poster une Notification Bulle Masquée (Exclue, annule le rappel)"
+            activity.getString(R.string.debug_simulator_option_1),
+            activity.getString(R.string.debug_simulator_option_2),
+            activity.getString(R.string.debug_simulator_option_3)
         )
 
         AlertDialog.Builder(activity)
-            .setTitle("Simulateur de Tests (Debug uniquement)")
+            .setTitle(activity.getString(R.string.debug_simulator_title))
             .setItems(options) { _, which ->
                 when (which) {
                     0 -> runInMemoryTests(activity)
@@ -37,7 +39,7 @@ object DebugSimulator {
                     2 -> sendTestNotification(activity, isSms = true, isBubble = true)
                 }
             }
-            .setNegativeButton("Fermer", null)
+            .setNegativeButton(activity.getString(R.string.debug_simulator_close), null)
             .show()
     }
 
@@ -46,8 +48,8 @@ object DebugSimulator {
         
         CoroutineScope(Dispatchers.Main).launch {
             val progressDialog = AlertDialog.Builder(activity)
-                .setTitle("Exécution des tests...")
-                .setMessage("Veuillez patienter...")
+                .setTitle(activity.getString(R.string.debug_simulator_running))
+                .setMessage(activity.getString(R.string.debug_simulator_please_wait))
                 .setCancelable(false)
                 .create()
             progressDialog.show()
@@ -105,12 +107,7 @@ object DebugSimulator {
                     }
                     builder.setSmallIcon(android.R.drawable.ic_dialog_info)
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                        val intent = Intent(context, MainActivity::class.java)
-                        val pendingIntent = PendingIntent.getActivity(context, 0, intent, PendingIntent.FLAG_MUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-                        val bubble = Notification.BubbleMetadata.Builder(pendingIntent, Icon.createWithResource(context, android.R.drawable.ic_dialog_info))
-                            .setSuppressNotification(true)
-                            .build()
-                        builder.setBubbleMetadata(bubble)
+                        DebugBubbleHelper.setBubbleMetadata(builder, context)
                     }
                     val notification = builder.build().apply {
                         flags = flags or Notification.FLAG_AUTO_CANCEL or 0x00001000 // FLAG_BUBBLE
@@ -153,9 +150,9 @@ object DebugSimulator {
             progressDialog.dismiss()
 
             AlertDialog.Builder(activity)
-                .setTitle("Résultats des Tests In-Memory")
+                .setTitle(activity.getString(R.string.debug_simulator_results))
                 .setMessage(results.joinToString("\n\n"))
-                .setPositiveButton("OK", null)
+                .setPositiveButton(activity.getString(R.string.ok), null)
                 .show()
         }
     }
@@ -200,13 +197,7 @@ object DebugSimulator {
             .setAutoCancel(true)
             
         if (isBubble && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            val intent = Intent(activity, MainActivity::class.java)
-            val pendingIntent = PendingIntent.getActivity(activity, 0, intent, PendingIntent.FLAG_MUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-            val bubble = Notification.BubbleMetadata.Builder(pendingIntent, Icon.createWithResource(activity, android.R.drawable.ic_dialog_info))
-                .setDesiredHeight(600)
-                .setSuppressNotification(true)
-                .build()
-            builder.setBubbleMetadata(bubble)
+            DebugBubbleHelper.setBubbleMetadataWithHeight(builder, activity)
         }
         
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -220,5 +211,27 @@ object DebugSimulator {
         
         notificationManager.notify(12345, builder.build())
         android.widget.Toast.makeText(activity, "Notification de test envoyée !", android.widget.Toast.LENGTH_SHORT).show()
+    }
+}
+
+@RequiresApi(Build.VERSION_CODES.R)
+private object DebugBubbleHelper {
+    fun setBubbleMetadata(builder: Notification.Builder, context: Context) {
+        val intent = Intent(context, MainActivity::class.java)
+        val pendingIntent = PendingIntent.getActivity(context, 0, intent, PendingIntent.FLAG_MUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+        val bubble = Notification.BubbleMetadata.Builder(pendingIntent, Icon.createWithResource(context, android.R.drawable.ic_dialog_info))
+            .setSuppressNotification(true)
+            .build()
+        builder.setBubbleMetadata(bubble)
+    }
+
+    fun setBubbleMetadataWithHeight(builder: Notification.Builder, activity: MainActivity) {
+        val intent = Intent(activity, MainActivity::class.java)
+        val pendingIntent = PendingIntent.getActivity(activity, 0, intent, PendingIntent.FLAG_MUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+        val bubble = Notification.BubbleMetadata.Builder(pendingIntent, Icon.createWithResource(activity, android.R.drawable.ic_dialog_info))
+            .setDesiredHeight(600)
+            .setSuppressNotification(true)
+            .build()
+        builder.setBubbleMetadata(bubble)
     }
 }

@@ -200,12 +200,11 @@ class NotificationService : NotificationListenerService() {
     internal suspend fun isNotificationEligible(sbn: StatusBarNotification, appEntry: AppEntryRepository): Pair<Boolean, String> {
         val FLAG_BUBBLE = 0x00001000
         val hasBubbleFlag = (sbn.notification.flags and FLAG_BUBBLE) != 0
-        val bubbleMetadata = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            sbn.notification.bubbleMetadata
-        } else null
-        val hasBubbleMetadata = bubbleMetadata != null
-        val suppressNotification = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            bubbleMetadata?.isNotificationSuppressed == true
+        val hasBubbleMetadata = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            BubbleHelper.hasBubbleMetadata(sbn.notification)
+        } else false
+        val suppressNotification = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            BubbleHelper.isNotificationSuppressed(sbn.notification)
         } else false
         
         var isConversation = false
@@ -635,4 +634,18 @@ class NotificationService : NotificationListenerService() {
         return false
     }
 
+}
+
+@RequiresApi(Build.VERSION_CODES.Q)
+private object BubbleHelper {
+    fun hasBubbleMetadata(notification: Notification): Boolean {
+        return notification.bubbleMetadata != null
+    }
+
+    fun isNotificationSuppressed(notification: Notification): Boolean {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            return notification.bubbleMetadata?.isNotificationSuppressed == true
+        }
+        return false
+    }
 }
