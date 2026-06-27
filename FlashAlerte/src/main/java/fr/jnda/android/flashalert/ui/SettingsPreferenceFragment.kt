@@ -115,8 +115,22 @@ class SettingsPreferenceFragment : androidx.fragment.app.Fragment(), IPermission
         binding.textReminderDelayValue.text = getString(R.string.minutes_suffix, prefs.getInt("pref_reminder_delay", 15))
         binding.textReminderIntervalValue.text = getString(R.string.minutes_suffix, prefs.getInt("pref_reminder_interval", 15))
 
-        val soundMode = prefs.getString("pref_reminder_sound_mode", "flash")
-        updateReminderSoundModeSummary(soundMode)
+        // Migrate old sound mode preference if exists
+        if (prefs.contains("pref_reminder_sound_mode")) {
+            val oldMode = prefs.getString("pref_reminder_sound_mode", "flash")
+            prefs.edit {
+                putBoolean("pref_reminder_flash", oldMode == "flash" || oldMode == "both")
+                putBoolean("pref_reminder_sound", oldMode == "sound" || oldMode == "both")
+                remove("pref_reminder_sound_mode")
+            }
+        }
+
+        val isFlashEnabled = prefs.getBoolean("pref_reminder_flash", true)
+        val isSoundEnabled = prefs.getBoolean("pref_reminder_sound", false)
+        binding.switchReminderFlash.isChecked = isFlashEnabled
+        binding.switchReminderSound.isChecked = isSoundEnabled
+        updateSoundPickerVisibility(isSoundEnabled)
+
         val soundUriStr = prefs.getString("pref_reminder_sound_uri", null)
         updateReminderSoundSummary(soundUriStr)
         binding.switchReminderVibrate.isChecked = prefs.getBoolean("pref_reminder_vibrate", false)
@@ -283,28 +297,16 @@ class SettingsPreferenceFragment : androidx.fragment.app.Fragment(), IPermission
             prefs.edit { putBoolean("pref_reminder_vibrate", isChecked) }
         }
 
-        binding.rowReminderSoundMode.setOnClickListener {
-            val modes = arrayOf("flash", "sound", "both")
-            val modeLabels = arrayOf(
-                getString(R.string.reminder_sound_mode_flash),
-                getString(R.string.reminder_sound_mode_sound),
-                getString(R.string.reminder_sound_mode_both)
-            )
-            val currentMode = prefs.getString("pref_reminder_sound_mode", "flash")
-            val currentIndex = modes.indexOf(currentMode).takeIf { it >= 0 } ?: 0
-
-            AlertDialog.Builder(requireContext())
-                .setTitle(R.string.pref_reminder_sound_mode_title)
-                .setSingleChoiceItems(modeLabels, currentIndex) { dialog, which ->
-                    val selectedMode = modes[which]
-                    prefs.edit { putString("pref_reminder_sound_mode", selectedMode) }
-                    updateReminderSoundModeSummary(selectedMode)
-                    dialog.dismiss()
-                }
-                .show()
+        binding.switchReminderFlash.setOnCheckedChangeListener { _, isChecked ->
+            prefs.edit { putBoolean("pref_reminder_flash", isChecked) }
         }
 
-        binding.rowReminderSound.setOnClickListener {
+        binding.switchReminderSound.setOnCheckedChangeListener { _, isChecked ->
+            prefs.edit { putBoolean("pref_reminder_sound", isChecked) }
+            updateSoundPickerVisibility(isChecked)
+        }
+
+        binding.rowReminderSoundPicker.setOnClickListener {
             val currentUriStr = prefs.getString("pref_reminder_sound_uri", null)
             val currentUri = if (currentUriStr != null) Uri.parse(currentUriStr) else null
             val intent = Intent(RingtoneManager.ACTION_RINGTONE_PICKER).apply {
@@ -461,13 +463,10 @@ class SettingsPreferenceFragment : androidx.fragment.app.Fragment(), IPermission
         }
     }
 
-    private fun updateReminderSoundModeSummary(mode: String?) {
-        val summaryRes = when (mode) {
-            "sound" -> R.string.reminder_sound_mode_sound
-            "both" -> R.string.reminder_sound_mode_both
-            else -> R.string.reminder_sound_mode_flash
-        }
-        binding.textReminderSoundModeValue.text = getString(summaryRes)
+    private fun updateSoundPickerVisibility(enabled: Boolean) {
+        val visibility = if (enabled) android.view.View.VISIBLE else android.view.View.GONE
+        binding.rowReminderSoundPicker.visibility = visibility
+        binding.dividerReminderSoundPicker.visibility = visibility
     }
 
     private fun updateReminderSoundSummary(uriStr: String?) {

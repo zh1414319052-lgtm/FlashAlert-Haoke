@@ -114,6 +114,11 @@
     <string name="pref_reminder_vibrate_title">Vibration</string>
     <string name="pref_reminder_vibrate_summary">Faire vibrer l\'appareil lors des rappels</string>
 
+    <string name="pref_reminder_flash_title">Flash</string>
+    <string name="pref_reminder_flash_summary">Activer le flash lors des rappels</string>
+    <string name="pref_reminder_sound_title">Son</string>
+    <string name="pref_reminder_sound_summary">Jouer un son lors des rappels</string>
+
     <!-- Debug Simulator -->
     <string name="menu_debug_simulator">Simulateur de Notification</string>
     <string name="debug_simulator_title">Simulateur de Tests (Debug uniquement)</string>

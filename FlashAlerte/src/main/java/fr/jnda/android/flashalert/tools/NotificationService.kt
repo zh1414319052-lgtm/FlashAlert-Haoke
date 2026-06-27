@@ -391,15 +391,17 @@ class NotificationService : NotificationListenerService() {
                         }
 
                         if (shouldRemind) {
-                            val soundMode = preferenceManager.getString("pref_reminder_sound_mode", "flash")
-                            val shouldFlash = (soundMode == "flash" || soundMode == "both") && !FlashAlert.isRunning
-                            val shouldSound = soundMode == "sound" || soundMode == "both"
+                            val globalFlash = preferenceManager.getBoolean("pref_reminder_flash", true)
+                            val globalSound = preferenceManager.getBoolean("pref_reminder_sound", false)
+                            val globalVibrate = preferenceManager.getBoolean("pref_reminder_vibrate", false)
+
+                            val shouldFlash = globalFlash && !FlashAlert.isRunning
+                            val shouldSound = globalSound
                             
                             val audioManager = mContext.getSystemService(Context.AUDIO_SERVICE) as android.media.AudioManager
                             val ringerMode = audioManager.ringerMode
                             
-                            val isVibrateEnabled = preferenceManager.getBoolean("pref_reminder_vibrate", false)
-                            val shouldVibrate = isVibrateEnabled || (shouldSound && ringerMode == android.media.AudioManager.RINGER_MODE_VIBRATE)
+                            val shouldVibrate = globalVibrate || (shouldSound && ringerMode == android.media.AudioManager.RINGER_MODE_VIBRATE)
 
                             Log.d(TAG, "checkReminders: Déclenchement du rappel (Flasher: $shouldFlash, Sonner: $shouldSound, Vibrer: $shouldVibrate)")
 

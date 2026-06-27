@@ -123,6 +123,11 @@
     <string name="pref_reminder_vibrate_title">Vibration</string>
     <string name="pref_reminder_vibrate_summary">Vibrate on reminders</string>
 
+    <string name="pref_reminder_flash_title">Flash</string>
+    <string name="pref_reminder_flash_summary">Flash on reminders</string>
+    <string name="pref_reminder_sound_title">Sound</string>
+    <string name="pref_reminder_sound_summary">Play a sound on reminders</string>
+
     <!-- Debug Simulator -->
     <string name="menu_debug_simulator">Notification Simulator</string>
     <string name="debug_simulator_title">Test Simulator (Debug only)</string>

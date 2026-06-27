@@ -97,3 +97,6 @@ lint/reports/
 /captures
 .idea
 tickets.md
+/FlashAlerte/lint/
+/.gradle_home/
+/.vscode/

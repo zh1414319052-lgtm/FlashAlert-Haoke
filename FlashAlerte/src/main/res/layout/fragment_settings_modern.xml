@@ -593,14 +593,11 @@
                         android:layout_height="1dp"
                         android:background="?attr/colorSurfaceVariant" />
 
-                    <!-- Alert Type Mode selection for Reminders -->
+                    <!-- Flash option for Reminders -->
                     <LinearLayout
-                        android:id="@+id/row_reminder_sound_mode"
+                        android:id="@+id/row_reminder_flash"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:clickable="true"
-                        android:focusable="true"
-                        android:background="?attr/selectableItemBackground"
                         android:gravity="center_vertical"
                         android:orientation="horizontal"
                         android:padding="16dp">
@@ -614,27 +611,73 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="@string/pref_reminder_sound_mode_title"
+                                android:text="@string/pref_reminder_flash_title"
                                 android:textAppearance="?attr/textAppearanceBodyLarge" />
 
                             <TextView
-                                android:id="@+id/text_reminder_sound_mode_value"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="@string/reminder_sound_mode_flash"
+                                android:text="@string/pref_reminder_flash_summary"
                                 android:textAppearance="?attr/textAppearanceBodySmall"
                                 android:textColor="?attr/colorOutline" />
                         </LinearLayout>
+
+                        <com.google.android.material.materialswitch.MaterialSwitch
+                            android:id="@+id/switch_reminder_flash"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content" />
                     </LinearLayout>
 
                     <View
+                        android:id="@+id/divider_reminder_flash"
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:background="?attr/colorSurfaceVariant" />
+
+                    <!-- Sound Option Switch for Reminders -->
+                    <LinearLayout
+                        android:id="@+id/row_reminder_sound"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:padding="16dp">
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/pref_reminder_sound_title"
+                                android:textAppearance="?attr/textAppearanceBodyLarge" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/pref_reminder_sound_summary"
+                                android:textAppearance="?attr/textAppearanceBodySmall"
+                                android:textColor="?attr/colorOutline" />
+                        </LinearLayout>
+
+                        <com.google.android.material.materialswitch.MaterialSwitch
+                            android:id="@+id/switch_reminder_sound"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content" />
+                    </LinearLayout>
+
+                    <View
+                        android:id="@+id/divider_reminder_sound"
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
                         android:background="?attr/colorSurfaceVariant" />
 
                     <!-- Sound Selection Picker for Reminders -->
                     <LinearLayout
-                        android:id="@+id/row_reminder_sound"
+                        android:id="@+id/row_reminder_sound_picker"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:clickable="true"
@@ -667,12 +710,14 @@
                     </LinearLayout>
 
                     <View
+                        android:id="@+id/divider_reminder_sound_picker"
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
                         android:background="?attr/colorSurfaceVariant" />
 
                     <!-- Vibrate option for Reminders -->
                     <LinearLayout
+                        android:id="@+id/row_reminder_vibrate"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:gravity="center_vertical"
