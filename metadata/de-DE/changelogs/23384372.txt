@@ -1,0 +1,3 @@
+- Implementierung von Ruhezeiten, um Blitze und Erinnerungen während eines bestimmten Zeitraums stummzuschalten (#48).
+- Konfiguration von Datensicherungs- und Wiederherstellungsregeln hinzugefügt.
+- Verschiedene Verbesserungen und Fehlerbehebungen für Android 13+ (Konversationserkennung, Debug-Simulator, Übersetzungen) (#61).

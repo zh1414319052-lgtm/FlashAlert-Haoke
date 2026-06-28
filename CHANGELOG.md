@@ -1,3 +1,12 @@
+## 2.7.0
+* Implémentation des heures silencieuses pour couper les flashs et rappels sur une période définie (#48)
+* Configuration des règles de sauvegarde et d'extraction des données pour Android 12+
+* Améliorations et corrections diverses pour Android 13+ (détection des conversations, simulateur de debug, traductions) (#61)
+
+## 2.6.6
+* Résolution d'un crash au démarrage ou à la réception de notifications sur Android 9 (#60)
+* Correction du problème de sélection de langue (fallback anglais) et traduction française (#59)
+
 ## 2.6.4
 * Ajout d'un tableau de bord de diagnostic interactif pour tester et accorder les permissions
 * Optimisation des rappels de notifications périodiques pour une fiabilité maximale sous Doze

@@ -1,0 +1,3 @@
+- Implemented quiet hours to mute flashes and reminders during a specific time range (#48).
+- Added data backup and restore rules configuration.
+- Various improvements and bug fixes for Android 13+ (conversation detection, debug simulator, translations) (#61).

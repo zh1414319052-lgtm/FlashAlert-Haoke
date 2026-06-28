@@ -1,0 +1,3 @@
+- Implémentation des heures silencieuses pour couper les flashs et rappels sur une période définie (#48).
+- Configuration des règles de sauvegarde et de restauration des données.
+- Améliorations et corrections diverses pour Android 13+ (détection des conversations, simulateur de debug, traductions) (#61).
