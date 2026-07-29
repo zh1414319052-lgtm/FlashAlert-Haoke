@@ -73,3 +73,14 @@ This application provides a reliable light notification, especially useful in no
 L'application est disponible sur F-Droid :
 
 [<img src="https://fdroid.gitlab.io/artwork/badge/get-it-on.png" alt="Get it on F-Droid" height="80">](https://f-droid.org/packages/fr.jnda.android.flashalert/)
+
+---
+
+## Soutenir le projet / Support
+
+Si vous souhaitez soutenir le développement de **FlashAlert** :
+
+[<img src="https://img.shields.io/badge/Buy%20Me%20a%20Coffee-ffdd00?style=for-the-badge&logo=buy-me-a-coffee&logoColor=black" alt="Buy Me A Coffee">](https://buymeacoffee.com/jonda)
+[<img src="https://img.shields.io/badge/Liberapay-F6C915?style=for-the-badge&logo=liberapay&logoColor=black" alt="Liberapay">](https://liberapay.com/jonda/donate)
+
+
