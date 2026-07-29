@@ -1,3 +1,5 @@
+package fr.jnda.android.flashalert.ui
+
 import android.animation.AnimatorSet
 import android.animation.ObjectAnimator
 import android.os.Bundle

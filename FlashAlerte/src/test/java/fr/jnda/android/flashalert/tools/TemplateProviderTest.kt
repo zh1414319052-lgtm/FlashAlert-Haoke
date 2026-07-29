@@ -2,9 +2,9 @@ package fr.jnda.android.flashalert.tools
 
 import android.content.Context
 import android.content.SharedPreferences
-import androidx.preference.PreferenceManager
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -70,5 +70,50 @@ class TemplateProviderTest {
         // SMS default to 3
         val smsCount = TemplateProvider.getFlashCount(mockContext, "sms")
         assertEquals(3, smsCount)
+    }
+
+    @Test
+    fun testSetAndGetBrightness() {
+        `when`(mockPrefs.getInt(eq("brightness_call"), anyInt())).thenReturn(5)
+
+        TemplateProvider.setBrightness(mockContext, "call", 5)
+        verify(mockEditor).putInt("brightness_call", 5)
+
+        val brightness = TemplateProvider.getBrightness(mockContext, "call")
+        assertEquals(5, brightness)
+    }
+
+    @Test
+    fun testSetAndGetPattern() {
+        `when`(mockPrefs.getString(eq("pattern_call"), anyString())).thenReturn("500,500")
+
+        TemplateProvider.setPattern(mockContext, "call", "500,500")
+        verify(mockEditor).putString("pattern_call", "500,500")
+
+        val pattern = TemplateProvider.getPattern(mockContext, "call")
+        assertArrayEquals(arrayOf(500L, 500L), pattern)
+    }
+
+    @Test
+    fun testCustomProfilesManagement() {
+        val initialProfiles = setOf("custom1", "custom2")
+        `when`(mockPrefs.getStringSet(eq("custom_profiles"), anySet())).thenReturn(initialProfiles)
+
+        val profiles = TemplateProvider.getCustomProfiles(mockContext)
+        assertEquals(2, profiles.size)
+        assertTrue(profiles.contains("custom1"))
+
+        TemplateProvider.addCustomProfile(mockContext, "custom3")
+        verify(mockEditor).putStringSet(eq("custom_profiles"), anySet())
+
+        TemplateProvider.removeCustomProfile(mockContext, "custom1")
+        verify(mockEditor).remove("pattern_custom1")
+        verify(mockEditor).remove("brightness_custom1")
+    }
+
+    @Test
+    fun testGetMaxBrightness() {
+        val maxBrightness = TemplateProvider.getMaxBrightness(mockContext)
+        assertNotNull(maxBrightness)
     }
 }

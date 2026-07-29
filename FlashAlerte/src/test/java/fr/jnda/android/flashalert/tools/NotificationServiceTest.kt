@@ -242,4 +242,23 @@ class NotificationServiceTest {
         assertTrue("Une notification de catégorie MESSAGE devrait être admissible", eligible)
         assertEquals("sms", profile)
     }
+
+    @Test
+    fun testContactAllowedNullOrEmpty() {
+        assertFalse(notificationService.contactAllowed(null))
+        assertFalse(notificationService.contactAllowed(""))
+    }
+
+    @Test
+    fun testContactAllowedAllEnabled() {
+        `when`(mockPrefs.getBoolean("settings_all", true)).thenReturn(true)
+        assertTrue(notificationService.contactAllowed("Alice"))
+    }
+
+    @Test
+    fun testContactAllowedDisabled() {
+        `when`(mockPrefs.getBoolean("settings_all", true)).thenReturn(false)
+        `when`(mockPrefs.getBoolean("settings_contacts", false)).thenReturn(false)
+        assertFalse(notificationService.contactAllowed("Bob"))
+    }
 }
