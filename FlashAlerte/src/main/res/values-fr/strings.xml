@@ -136,4 +136,19 @@
     <string name="pref_quiet_hours_summary">Suspendre les flashs et rappels durant une période définie</string>
     <string name="pref_quiet_hours_start_title">Heure de début</string>
     <string name="pref_quiet_hours_end_title">Heure de fin</string>
+
+    <!-- Onboarding Strings -->
+    <string name="onboarding_skip">Ignorer</string>
+    <string name="onboarding_next">Suivant</string>
+    <string name="onboarding_finish">Commencer</string>
+    <string name="onboarding_welcome_title">Bienvenue sur FlashAlert</string>
+    <string name="onboarding_welcome_desc">Ne manquez plus aucun appel, SMS ou notification grâce aux alerte flash intelligentes et personnalisables.</string>
+    <string name="onboarding_permissions_title">Autorisations essentielles</string>
+    <string name="onboarding_permissions_desc">FlashAlert a besoin des autorisations pour utiliser le flash de l\'appareil photo et détecter vos appels, messages et notifications d\'apps.</string>
+    <string name="onboarding_grant_all">Accorder les autorisations</string>
+    <string name="onboarding_permissions_granted">Toutes les autorisations sont accordées !</string>
+    <string name="onboarding_quick_config_title">Configuration rapide</string>
+    <string name="onboarding_quick_config_desc">Choisissez les événements déclenchant les alerte flash et activez rapidement vos applications principales.</string>
+    <string name="onboarding_enable_calls">Flash sur Appels</string>
+    <string name="onboarding_enable_sms">Flash sur SMS</string>
 </resources>

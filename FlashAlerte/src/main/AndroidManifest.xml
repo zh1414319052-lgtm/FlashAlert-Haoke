@@ -51,6 +51,10 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="false"
         android:theme="@style/Theme.FlashAlert">
+        <activity
+            android:name=".ui.onboarding.OnboardingActivity"
+            android:exported="false"
+            android:theme="@style/Theme.FlashAlert" />
         <service
             android:name=".tools.NotificationService"
             android:enabled="true"

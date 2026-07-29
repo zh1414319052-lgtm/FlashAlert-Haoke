@@ -138,4 +138,18 @@
     <string name="pref_quiet_hours_start_title">Startzeit</string>
     <string name="pref_quiet_hours_end_title">Endzeit</string>
 
+    <!-- Onboarding Strings -->
+    <string name="onboarding_skip">Überspringen</string>
+    <string name="onboarding_next">Weiter</string>
+    <string name="onboarding_finish">Starten</string>
+    <string name="onboarding_welcome_title">Willkommen bei FlashAlert</string>
+    <string name="onboarding_welcome_desc">Verpassen Sie nie wieder wichtige Anrufe, SMS oder Benachrichtigungen dank anpassbarer Blitzlichter.</string>
+    <string name="onboarding_permissions_title">Erforderliche Berechtigungen</string>
+    <string name="onboarding_permissions_desc">FlashAlert benötigt Berechtigungen zur Steuerung des Blitzlichts und zur Erkennung von Anrufen, SMS und Benachrichtigungen.</string>
+    <string name="onboarding_grant_all">Berechtigungen erteilen</string>
+    <string name="onboarding_permissions_granted">Alle Berechtigungen erteilt!</string>
+    <string name="onboarding_quick_config_title">Schnelleinrichtung</string>
+    <string name="onboarding_quick_config_desc">Wählen Sie aus, welche Ereignisse Blitzbenachrichtigungen auslösen.</string>
+    <string name="onboarding_enable_calls">Blitz bei Anrufen</string>
+    <string name="onboarding_enable_sms">Blitz bei SMS</string>
 </resources>

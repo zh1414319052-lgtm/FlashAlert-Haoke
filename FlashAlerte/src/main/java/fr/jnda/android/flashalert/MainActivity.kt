@@ -48,6 +48,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         initDashboard()
+        checkOnboarding()
         
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
@@ -122,6 +123,13 @@ class MainActivity : AppCompatActivity() {
 
         binding.btnInfo.setOnClickListener {
             startActivity(Intent(this, Informations::class.java))
+        }
+    }
+
+    private fun checkOnboarding() {
+        val prefs = PreferenceManager.getDefaultSharedPreferences(this)
+        if (!prefs.getBoolean("onboarding_completed", false)) {
+            startActivity(Intent(this, fr.jnda.android.flashalert.ui.onboarding.OnboardingActivity::class.java))
         }
     }
 

@@ -145,4 +145,19 @@
     <string name="pref_quiet_hours_summary">Suspend flashes and reminders during a specific time period</string>
     <string name="pref_quiet_hours_start_title">Start Time</string>
     <string name="pref_quiet_hours_end_title">End Time</string>
+
+    <!-- Onboarding Strings -->
+    <string name="onboarding_skip">Skip</string>
+    <string name="onboarding_next">Next</string>
+    <string name="onboarding_finish">Get Started</string>
+    <string name="onboarding_welcome_title">Welcome to FlashAlert</string>
+    <string name="onboarding_welcome_desc">Never miss an important call, SMS, or notification again with smart customizable camera flash alerts.</string>
+    <string name="onboarding_permissions_title">Essential Permissions</string>
+    <string name="onboarding_permissions_desc">FlashAlert requires permission to use the camera flash and detect incoming calls, messages, and app notifications.</string>
+    <string name="onboarding_grant_all">Grant Essential Permissions</string>
+    <string name="onboarding_permissions_granted">All permissions granted!</string>
+    <string name="onboarding_quick_config_title">Quick Setup</string>
+    <string name="onboarding_quick_config_desc">Choose which events trigger flash alerts and quickly enable your favorite apps.</string>
+    <string name="onboarding_enable_calls">Flash on Calls</string>
+    <string name="onboarding_enable_sms">Flash on SMS</string>
 </resources>
