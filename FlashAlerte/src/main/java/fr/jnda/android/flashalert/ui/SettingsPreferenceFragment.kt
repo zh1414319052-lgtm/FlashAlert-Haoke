@@ -471,7 +471,7 @@ class SettingsPreferenceFragment : androidx.fragment.app.Fragment(), IPermission
 
     private fun updateReminderSoundSummary(uriStr: String?) {
         if (uriStr == null) {
-            binding.textReminderSoundValue.text = "Silent"
+            binding.textReminderSoundValue.text = getString(R.string.reminder_sound_silent)
             return
         }
         val uri = Uri.parse(uriStr)
@@ -479,7 +479,7 @@ class SettingsPreferenceFragment : androidx.fragment.app.Fragment(), IPermission
             val ringtone = RingtoneManager.getRingtone(requireContext(), uri)
             binding.textReminderSoundValue.text = ringtone.getTitle(requireContext())
         } catch (e: Exception) {
-            binding.textReminderSoundValue.text = "Default"
+            binding.textReminderSoundValue.text = getString(R.string.reminder_sound_default)
         }
     }
 

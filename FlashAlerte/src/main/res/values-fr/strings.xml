@@ -78,6 +78,8 @@
     <string name="reminder_sound_mode_sound">Son uniquement</string>
     <string name="reminder_sound_mode_both">Flash et Son</string>
     <string name="select_reminder_sound">Choisir le son du rappel</string>
+    <string name="reminder_sound_silent">Silencieux</string>
+    <string name="reminder_sound_default">Par défaut</string>
     <string name="reminder_warning_title">Rappels de notifications</string>
     <string name="reminder_warning_message">Il est recommandé de ne pas configurer un délai trop court (moins de 10-15 minutes) afin d\'éviter une consommation excessive de la batterie.\n\nDe plus, pour assurer une précision optimale en arrière-plan et en mode veille, l\'octroi de l\'autorisation des alarmes exactes est fortement conseillé.</string>
     <string name="btn_continue">Activer</string>

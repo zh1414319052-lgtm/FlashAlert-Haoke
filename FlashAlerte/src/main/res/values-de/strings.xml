@@ -54,6 +54,8 @@
     <string name="reminder_sound_mode_sound">Nur Ton</string>
     <string name="reminder_sound_mode_both">Blitz und Ton</string>
     <string name="select_reminder_sound">Erinnerungston auswählen</string>
+    <string name="reminder_sound_silent">Stumm</string>
+    <string name="reminder_sound_default">Standard</string>
 
     <string name="default_apps_profile">Standard (Apps)</string>
     <string name="first_reminder_delay">Verzögerung vor der ersten Erinnerung</string>
