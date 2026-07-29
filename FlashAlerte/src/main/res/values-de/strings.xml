@@ -158,4 +158,8 @@
     <string name="snackbar_battery_guard_disabled">Batterieschutz deaktiviert</string>
     <string name="snackbar_profile_updated">Profil aktualisiert für %s</string>
     <string name="snackbar_template_saved">Konfiguration erfolgreich gespeichert</string>
+
+    <!-- Info Action Buttons -->
+    <string name="btn_report_bug">Fehler melden</string>
+    <string name="btn_donate">Projekt unterstützen</string>
 </resources>

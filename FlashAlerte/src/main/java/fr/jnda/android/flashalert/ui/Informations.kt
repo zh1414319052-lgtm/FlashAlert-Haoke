@@ -16,6 +16,9 @@ import fr.jnda.android.flashalert.databinding.ActivityInformationsBinding
 import fr.jnda.android.flashalert.tools.ThemeSelector
 
 import androidx.activity.enableEdgeToEdge
+import android.content.Intent
+import android.net.Uri
+import android.text.method.LinkMovementMethod
 
 class Informations : AppCompatActivity() {
 
@@ -63,6 +66,28 @@ class Informations : AppCompatActivity() {
         binding.txtSources.text     = String.format(getString(R.string.info_sources),"https://gitlab.com/jnda/FlashAlert")
         binding.txtChangeLog.text   = String.format(getString(R.string.info_changelog),"https://gitlab.com/jnda/FlashAlert/blob/master/CHANGELOG")
         binding.txtIssues.text   = String.format(getString(R.string.info_issues),"https://gitlab.com/jnda/FlashAlert/issues")
+
+        binding.txtPermissions.movementMethod = LinkMovementMethod.getInstance()
+        binding.txtSources.movementMethod     = LinkMovementMethod.getInstance()
+        binding.txtChangeLog.movementMethod   = LinkMovementMethod.getInstance()
+        binding.txtIssues.movementMethod      = LinkMovementMethod.getInstance()
+
+        binding.btnReportBug.setOnClickListener {
+            openUrl("https://gitlab.com/jnda/FlashAlert/-/issues")
+        }
+
+        binding.btnDonate.setOnClickListener {
+            openUrl("https://liberapay.com/jonda/donate")
+        }
+    }
+
+    private fun openUrl(url: String) {
+        try {
+            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
+            startActivity(intent)
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
     }
 
     override fun onOptionsItemSelected(menuItem: MenuItem): Boolean {

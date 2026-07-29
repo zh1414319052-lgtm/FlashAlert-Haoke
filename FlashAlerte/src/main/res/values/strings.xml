@@ -166,4 +166,8 @@
     <string name="snackbar_battery_guard_disabled">Battery Guard disabled</string>
     <string name="snackbar_profile_updated">Profile updated for %s</string>
     <string name="snackbar_template_saved">Configuration saved successfully</string>
+
+    <!-- Info Action Buttons -->
+    <string name="btn_report_bug">Report a Bug</string>
+    <string name="btn_donate">Support the Project</string>
 </resources>
