@@ -75,8 +75,9 @@ class TemplateConfigFragment : Fragment() {
         }
 
         ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, windowInsets ->
-            val insets = windowInsets.getInsets(WindowInsetsCompat.Type.statusBars())
-            binding.appBarLayout.updatePadding(top = insets.top)
+            val systemBars = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
+            binding.appBarLayout.updatePadding(top = systemBars.top)
+            binding.nestedScrollView.updatePadding(bottom = systemBars.bottom)
             windowInsets
         }
     }
