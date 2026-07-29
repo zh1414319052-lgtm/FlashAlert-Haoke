@@ -1,0 +1,13 @@
+- Beheben von Cursor-Speicherlecks in contactAllowed (#63).
+- Absicherung von Nebenläufigkeits-Flags in FlashAlert (#64).
+- Stroboskop-Thread in FlashAlert-Stroboscope benannt (#65).
+- Ersetzen der QUERY_ALL_PACKAGES-Berechtigung durch gezielte Abfragen (#66).
+- Entfernen des ungenutzten Deep Links für erhöhte Sicherheit (#67).
+- ProGuard-Regeln für Stacktraces und Room-Modelle hinzugefügt (#68).
+- Automatische Backup-Regel bestätigt (#69).
+- Rechtschreibfehler in insertAppItem behoben (#70).
+- Überflüssigen notifyDataSetChanged-Aufruf entfernt (#71).
+- Migration auf ActivityResultContracts für Berechtigungen (#72).
+- Veraltetes adapterPosition durch bindingAdapterPosition ersetzt (#73).
+- Koroutine-Scope für DB-Zugriffe auf Dispatchers.IO abgesichert (#74).
+- Benutzeroberflächen-Texte in Ressourcendateien ausgelagert (#75).

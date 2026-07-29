@@ -1,0 +1,13 @@
+- Resolved Cursor memory leaks in contactAllowed (#63).
+- Secured concurrency and state flags in FlashAlert (#64).
+- Named stroboscope thread FlashAlert-Stroboscope (#65).
+- Replaced QUERY_ALL_PACKAGES permission with targeted launcher queries (#66).
+- Removed unused deep link for enhanced security (#67).
+- Added ProGuard rules for stacktrace preservation and Room models (#68).
+- Validated auto-backup configuration (#69).
+- Fixed typo in insertAppItem (#70).
+- Removed redundant notifyDataSetChanged call for smoother animations (#71).
+- Migrated to ActivityResultContracts for permission requests (#72).
+- Migrated deprecated adapterPosition to bindingAdapterPosition (#73).
+- Secured repository coroutine scope on Dispatchers.IO (#74).
+- Externalized UI string literals to resource files (#75).

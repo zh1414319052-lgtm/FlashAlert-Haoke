@@ -1,3 +1,18 @@
+## 2.8.0
+* Correction des fuites mémoire de Cursor dans la vérification de contacts (#63)
+* Sécurisation des accès concurrents et flags d'état avec @Volatile et AtomicBoolean (#64)
+* Nommage du thread du stroboscope FlashAlert-Stroboscope pour le débogage (#65)
+* Remplacement de la permission QUERY_ALL_PACKAGES par un élément <queries> ciblé (#66)
+* Suppression du deep link inutilisé app://flashalert (#67)
+* Configuration des règles ProGuard pour préserver les numéros de ligne et entités Room (#68)
+* Conservation de la sauvegarde automatique pour la continuité utilisateur (#69)
+* Correction de la typo inserAppItem en insertAppItem (#70)
+* Suppression de notifyDataSetChanged() après submitList() pour les animations DiffUtil (#71)
+* Migration vers ActivityResultContracts dans MainActivity (#72)
+* Remplacement d'adapterPosition par bindingAdapterPosition (#73)
+* Sécurisation du scope coroutine d'accès DB sur Dispatchers.IO (#74)
+* Traduction et externalisation des chaînes de caractères UI vers strings.xml (#75)
+
 ## 2.7.0
 * Implémentation des heures silencieuses pour couper les flashs et rappels sur une période définie (#48)
 * Configuration des règles de sauvegarde et d'extraction des données pour Android 12+

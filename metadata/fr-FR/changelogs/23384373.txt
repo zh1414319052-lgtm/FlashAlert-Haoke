@@ -1,0 +1,13 @@
+- Fuites mémoire de Cursor résolues dans contactAllowed (#63).
+- Race conditions et concurrence d'état de l'application sécurisées (#64).
+- Thread du stroboscope nommé FlashAlert-Stroboscope (#65).
+- Remplacement de QUERY_ALL_PACKAGES par des déclarations ciblées (#66).
+- Deep link inutilisé supprimé pour renforcer la sécurité (#67).
+- Configuration ProGuard ajoutée pour la préservation des stacktraces et modèles Room (#68).
+- Règle de sauvegarde automatique validée (#69).
+- Correction de la faute de frappe insertAppItem (#70).
+- Suppression du rafraîchissement redondant d'adapter (#71).
+- Migration vers ActivityResultContracts pour la gestion des permissions (#72).
+- Migration vers bindingAdapterPosition dans les listes (#73).
+- Scope coroutine d'accès DB sécurisé sur Dispatchers.IO (#74).
+- Traduction et externalisation des chaînes de caractères UI (#75).
