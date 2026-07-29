@@ -115,7 +115,10 @@ class ProfileListFragment : Fragment() {
             
             init {
                 view.setOnClickListener {
-                    openTemplateConfig(profilesList[adapterPosition])
+                    val pos = bindingAdapterPosition
+                    if (pos != RecyclerView.NO_POSITION && pos < profilesList.size) {
+                        openTemplateConfig(profilesList[pos])
+                    }
                 }
             }
         }
