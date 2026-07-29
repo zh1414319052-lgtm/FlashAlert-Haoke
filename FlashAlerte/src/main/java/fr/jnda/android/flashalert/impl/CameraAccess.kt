@@ -57,7 +57,7 @@ class CameraAccess(private val mContext: Context) {
             shouldStroboscopeStop.set(false)
             isStroboscopeRunning.set(false)
 
-            val t = Thread(stroboscope)
+            val t = Thread(stroboscope, "FlashAlert-Stroboscope")
             stroboscopeThread = t
             t.start()
             true
