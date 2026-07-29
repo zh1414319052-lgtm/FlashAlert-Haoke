@@ -72,6 +72,24 @@ lintDebug:
     expose_as: "lint-report"
     when: always
 
+# Run Unit Tests and Generate Coverage
+unitTests:
+  interruptible: true
+  stage: build
+  script:
+    - ./gradlew -Pci --console=plain :FlashAlerte:testDebugUnitTest :FlashAlerte:jacocoTestReport
+  coverage: '/LINE\s+:\s+\d+\s+\/\s+\d+\s+\(\s*(\d+(?:\.\d+)?%)'
+  artifacts:
+    paths:
+      - FlashAlerte/build/reports/jacoco/jacocoTestReport/html/
+      - FlashAlerte/build/reports/tests/testDebugUnitTest/
+    reports:
+      coverage_report:
+        coverage_format: cobertura
+        path: FlashAlerte/build/reports/jacoco/jacocoTestReport/jacocoTestReport.xml
+    expose_as: "coverage-report"
+    when: always
+
 # Make Project
 assembleDebug:
   interruptible: true
