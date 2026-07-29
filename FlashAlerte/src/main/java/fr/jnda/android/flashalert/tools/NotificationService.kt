@@ -615,20 +615,16 @@ class NotificationService : NotificationListenerService() {
                 val resolver = mContext.contentResolver
                 if (nameOrNumber.any { it.isDigit() }) {
                     val uri = android.net.Uri.withAppendedPath(android.provider.ContactsContract.PhoneLookup.CONTENT_FILTER_URI, android.net.Uri.encode(nameOrNumber))
-                    val c = resolver.query(uri, arrayOf(android.provider.ContactsContract.PhoneLookup.DISPLAY_NAME), null, null, null)
-                    if (c != null && c.count > 0) {
-                        c.close()
-                        return true
-                    }
+                    val foundByPhone = resolver.query(uri, arrayOf(android.provider.ContactsContract.PhoneLookup.DISPLAY_NAME), null, null, null)?.use { cursor ->
+                        cursor.count > 0
+                    } ?: false
+                    if (foundByPhone) return true
                 }
                 val uri = android.provider.ContactsContract.Contacts.CONTENT_URI
                 val selection = "${android.provider.ContactsContract.Contacts.DISPLAY_NAME} = ?"
-                val c = resolver.query(uri, arrayOf(android.provider.ContactsContract.Contacts._ID), selection, arrayOf(nameOrNumber), null)
-                if (c != null && c.count > 0) {
-                    c.close()
-                    return true
-                }
-                false
+                resolver.query(uri, arrayOf(android.provider.ContactsContract.Contacts._ID), selection, arrayOf(nameOrNumber), null)?.use { cursor ->
+                    cursor.count > 0
+                } ?: false
             } catch (ex: Exception) {
                 false
             }

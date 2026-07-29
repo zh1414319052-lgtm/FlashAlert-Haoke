@@ -156,14 +156,9 @@ class EventReceiver : BroadcastReceiver() {
                     return false
                 val resolver = mContext.contentResolver
                 val uri = Uri.withAppendedPath(PhoneLookup.CONTENT_FILTER_URI, Uri.encode(number))
-                val c = resolver.query(uri, arrayOf(PhoneLookup.DISPLAY_NAME), null, null, null)
-
-                if (c != null && c.count > 0) {
-                    c.close()
-                    true
-                } else {
-                    false
-                }
+                resolver.query(uri, arrayOf(PhoneLookup.DISPLAY_NAME), null, null, null)?.use { cursor ->
+                    cursor.count > 0
+                } ?: false
             } catch (ex: Exception) {
                 false
             }
