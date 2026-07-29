@@ -193,7 +193,6 @@ class AppListFragment : Fragment() {
         }.sortedWith(compareByDescending<AppItem> { it.selected }.thenBy { it.name.lowercase() })
         
         adapter.submitList(filtered)
-        adapter.notifyDataSetChanged()
     }
 
     private fun showLoading(show: Boolean) {
