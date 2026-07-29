@@ -7,15 +7,16 @@ import android.hardware.camera2.CameraManager
 import android.os.Build
 import android.os.Handler
 import android.os.PowerManager
+import java.util.concurrent.atomic.AtomicBoolean
 import fr.jnda.android.flashalert.tools.FlashLog as Log
 import fr.jnda.android.flashalert.FlashAlert
 
 class CameraAccess(private val mContext: Context) {
     companion object {
-        private var isFlashlightOn = false
-        private var shouldStroboscopeStop = false
-        private var isStroboscopeRunning = false
-        private var shouldEnableFlashlight = false
+        private val isFlashlightOn = AtomicBoolean(false)
+        private val shouldStroboscopeStop = AtomicBoolean(false)
+        private val isStroboscopeRunning = AtomicBoolean(false)
+        private val shouldEnableFlashlight = AtomicBoolean(false)
         private var currentTemplate = default
         private var currentBrightness = 1
         private var currentFlashCount = 0
@@ -30,7 +31,7 @@ class CameraAccess(private val mContext: Context) {
     private val camManager = mContext.getSystemService(Context.CAMERA_SERVICE) as CameraManager
 
     fun stopStroboscope(){
-        shouldStroboscopeStop = true
+        shouldStroboscopeStop.set(true)
         stroboscopeThread?.interrupt()
     }
 
@@ -43,8 +44,8 @@ class CameraAccess(private val mContext: Context) {
             Log.d("FlashAlertDebug", "toggleStroboscope: count=$flashCount, brightness=$brightness, pattern=${templates.joinToString(",")}")
         }
         return try {
-            if (isStroboscopeRunning) {
-                shouldStroboscopeStop = true
+            if (isStroboscopeRunning.get()) {
+                shouldStroboscopeStop.set(true)
                 stroboscopeThread?.interrupt()
                 try {
                     stroboscopeThread?.join(100)
@@ -53,8 +54,8 @@ class CameraAccess(private val mContext: Context) {
                 disableFlashlight()
             }
 
-            shouldStroboscopeStop = false
-            isStroboscopeRunning = false
+            shouldStroboscopeStop.set(false)
+            isStroboscopeRunning.set(false)
 
             val t = Thread(stroboscope)
             stroboscopeThread = t
@@ -66,12 +67,12 @@ class CameraAccess(private val mContext: Context) {
     }
 
     private val stroboscope = Runnable {
-        if (isStroboscopeRunning) {
+        if (isStroboscopeRunning.get()) {
             return@Runnable
         }
 
-        shouldStroboscopeStop = false
-        isStroboscopeRunning = true
+        shouldStroboscopeStop.set(false)
+        isStroboscopeRunning.set(true)
 
         val pm = mContext.getSystemService(Context.POWER_SERVICE) as PowerManager
         val wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "FlashAlert:Stroboscope")
@@ -108,13 +109,13 @@ class CameraAccess(private val mContext: Context) {
 
                 var cyclesPerformed = 0
                 try {
-                    while (!shouldStroboscopeStop) {
+                    while (!shouldStroboscopeStop.get()) {
                         if (currentFlashCount > 0 && cyclesPerformed >= currentFlashCount) {
                             break
                         }
                         
                         for (i in currentTemplate.indices) {
-                            if (shouldStroboscopeStop) break
+                            if (shouldStroboscopeStop.get()) break
                             
                             val duration = currentTemplate.getTemplateInterval(i)
                             if (duration <= 0) continue
@@ -158,8 +159,8 @@ class CameraAccess(private val mContext: Context) {
             e.printStackTrace()
         } finally {
             if (Thread.currentThread() == stroboscopeThread) {
-                isStroboscopeRunning = false
-                shouldStroboscopeStop = false
+                isStroboscopeRunning.set(false)
+                shouldStroboscopeStop.set(false)
                 FlashAlert.isRunning = false
             }
             
@@ -172,9 +173,9 @@ class CameraAccess(private val mContext: Context) {
                 // Ignore
             }
 
-            if (shouldEnableFlashlight) {
+            if (shouldEnableFlashlight.get()) {
                 enableFlashlight()
-                shouldEnableFlashlight = false
+                shouldEnableFlashlight.set(false)
             }
             if (wakeLock.isHeld) {
                 wakeLock.release()
@@ -187,11 +188,11 @@ class CameraAccess(private val mContext: Context) {
     }
 
     private fun stateChanged(isEnabled: Boolean) {
-        isFlashlightOn = isEnabled
+        isFlashlightOn.set(isEnabled)
     }
 
     private fun disableFlashlight() {
-        if (isStroboscopeRunning) {
+        if (isStroboscopeRunning.get()) {
             return
         }
         camManager.cameraIdList.forEach {
@@ -209,9 +210,9 @@ class CameraAccess(private val mContext: Context) {
     }
 
     private fun enableFlashlight() {
-        shouldStroboscopeStop = true
-        if (isStroboscopeRunning) {
-            shouldEnableFlashlight = true
+        shouldStroboscopeStop.set(true)
+        if (isStroboscopeRunning.get()) {
+            shouldEnableFlashlight.set(true)
             return
         }
         camManager.cameraIdList.forEach {

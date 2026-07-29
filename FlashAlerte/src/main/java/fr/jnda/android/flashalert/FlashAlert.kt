@@ -16,7 +16,9 @@ import com.google.android.material.color.DynamicColors
  */
 class FlashAlert: Application() {
     companion object {
+        @Volatile
         var isRunning = false
+        @Volatile
         var lastSmsHandledTime = 0L
         lateinit var instance: FlashAlert
             private set
