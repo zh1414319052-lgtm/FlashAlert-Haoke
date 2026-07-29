@@ -12,17 +12,9 @@ import android.provider.Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS
 import android.text.TextUtils
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
+import fr.jnda.android.flashalert.MainActivity
 import fr.jnda.android.flashalert.R
 
-
-/**
- * @author x192697
- * @project FlashAlert
- *
- * Création 29/07/18
- *
- *
- */
 class PermissionHelper(private val context: Activity){
 
     private val enabledNotification = "enabled_notification_listeners"
@@ -76,8 +68,14 @@ class PermissionHelper(private val context: Activity){
         val alertDialogBuilder = AlertDialog.Builder(context)
         alertDialogBuilder.setTitle(R.string.notification_listener_permission)
         alertDialogBuilder.setMessage(R.string.notification_listener_permission_explanation)
-        alertDialogBuilder.setPositiveButton(R.string.ok
-        ) { _, _ -> context.startActivityForResult(Intent(ACTION_NOTIFICATION_LISTENER_SETTINGS),6719) }
+        alertDialogBuilder.setPositiveButton(R.string.ok) { _, _ ->
+            val intent = Intent(ACTION_NOTIFICATION_LISTENER_SETTINGS)
+            if (context is MainActivity) {
+                context.notificationListenerLauncher.launch(intent)
+            } else {
+                context.startActivity(intent)
+            }
+        }
         alertDialogBuilder.setNegativeButton(R.string.cancel
         ) { dialog, _ -> dialog.dismiss()  }
         return alertDialogBuilder.create()

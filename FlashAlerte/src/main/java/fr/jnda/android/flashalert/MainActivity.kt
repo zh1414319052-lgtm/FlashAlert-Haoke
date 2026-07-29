@@ -209,15 +209,18 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-        super.onActivityResult(requestCode, resultCode, data)
-        if(requestCode == 6719){
-            val fragment = supportFragmentManager.findFragmentById(R.id.fragment_container)
-            fragment?.takeIf {
-                it is SettingsPreferenceFragment
-            }?.let {
-                (it as SettingsPreferenceFragment).onPermissionEvent(requestCode, arrayOf("android.permission.BIND_NOTIFICATION_LISTENER_SERVICE"), IntArray(1){PackageManager.PERMISSION_GRANTED})
-            }
+    val notificationListenerLauncher = registerForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()
+    ) {
+        val fragment = supportFragmentManager.findFragmentById(R.id.fragment_container)
+        fragment?.takeIf {
+            it is SettingsPreferenceFragment
+        }?.let {
+            (it as SettingsPreferenceFragment).onPermissionEvent(
+                6719,
+                arrayOf("android.permission.BIND_NOTIFICATION_LISTENER_SERVICE"),
+                intArrayOf(PackageManager.PERMISSION_GRANTED)
+            )
         }
     }
 
