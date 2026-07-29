@@ -67,4 +67,25 @@ class DeviceControllerTest {
         val result = DeviceController.isBatteryLow(mockContext, 15)
         assertFalse(result)
     }
+
+    @Test
+    fun testQuietHoursCrossingMidnight() {
+        // Quiet hours: 23:30 to 06:30
+        assertTrue("23:45 should be in quiet hours", DeviceController.isTimeInQuietHours(23, 45, 23, 30, 6, 30))
+        assertTrue("02:15 should be in quiet hours", DeviceController.isTimeInQuietHours(2, 15, 23, 30, 6, 30))
+        assertFalse("10:00 should NOT be in quiet hours", DeviceController.isTimeInQuietHours(10, 0, 23, 30, 6, 30))
+    }
+
+    @Test
+    fun testQuietHoursSameStartEnd() {
+        // Quiet hours: 12:00 to 12:00
+        assertFalse("Same start/end should return false", DeviceController.isTimeInQuietHours(12, 0, 12, 0, 12, 0))
+    }
+
+    @Test
+    fun testQuietHoursNormalDay() {
+        // Quiet hours: 13:00 to 15:00
+        assertTrue("14:00 should be in quiet hours", DeviceController.isTimeInQuietHours(14, 0, 13, 0, 15, 0))
+        assertFalse("16:00 should NOT be in quiet hours", DeviceController.isTimeInQuietHours(16, 0, 13, 0, 15, 0))
+    }
 }

@@ -170,4 +170,76 @@ class NotificationServiceTest {
         val (eligible, _) = notificationService.isNotificationEligible(sbn, appEntryRepository)
         assertFalse("Une notification de catégorie location_sharing ne devrait pas être admissible", eligible)
     }
+
+    @Test
+    fun testIneligibleGroupSummaryNotification() = runBlocking {
+        val packageName = "com.whatsapp"
+        val sbn = mockSbn(
+            packageName = packageName,
+            flags = Notification.FLAG_GROUP_SUMMARY or Notification.FLAG_AUTO_CANCEL,
+            isClearable = true,
+            isOngoing = false
+        )
+
+        val appItem = AppItem("WhatsApp", packageName, true, "apps")
+        `when`(appEntryRepository.getItemByPackage(packageName)).thenReturn(appItem)
+
+        val (eligible, _) = notificationService.isNotificationEligible(sbn, appEntryRepository)
+        assertFalse("Un résumé de groupe ne devrait pas déclencher un flash", eligible)
+    }
+
+    @Test
+    fun testIneligibleBubbleNotification() = runBlocking {
+        val packageName = "com.facebook.orca"
+        val sbn = mockSbn(
+            packageName = packageName,
+            flags = Notification.FLAG_BUBBLE or Notification.FLAG_AUTO_CANCEL,
+            isClearable = true,
+            isOngoing = false
+        )
+
+        val appItem = AppItem("Messenger", packageName, true, "apps")
+        `when`(appEntryRepository.getItemByPackage(packageName)).thenReturn(appItem)
+
+        val (eligible, _) = notificationService.isNotificationEligible(sbn, appEntryRepository)
+        assertFalse("Une notification de bulle ne devrait pas déclencher un flash", eligible)
+    }
+
+    @Test
+    fun testEligibleCallCategoryNotification() = runBlocking {
+        val packageName = "com.skype.raider"
+        val sbn = mockSbn(
+            packageName = packageName,
+            flags = Notification.FLAG_AUTO_CANCEL,
+            isClearable = true,
+            isOngoing = false,
+            category = Notification.CATEGORY_CALL
+        )
+
+        val appItem = AppItem("Skype", packageName, true, "call")
+        `when`(appEntryRepository.getItemByPackage(packageName)).thenReturn(appItem)
+
+        val (eligible, profile) = notificationService.isNotificationEligible(sbn, appEntryRepository)
+        assertTrue("Une notification de catégorie CALL devrait être admissible", eligible)
+        assertEquals("call", profile)
+    }
+
+    @Test
+    fun testEligibleMessageCategoryNotification() = runBlocking {
+        val packageName = "org.telegram.messenger"
+        val sbn = mockSbn(
+            packageName = packageName,
+            flags = Notification.FLAG_AUTO_CANCEL,
+            isClearable = true,
+            isOngoing = false,
+            category = Notification.CATEGORY_MESSAGE
+        )
+
+        val appItem = AppItem("Telegram", packageName, true, "sms")
+        `when`(appEntryRepository.getItemByPackage(packageName)).thenReturn(appItem)
+
+        val (eligible, profile) = notificationService.isNotificationEligible(sbn, appEntryRepository)
+        assertTrue("Une notification de catégorie MESSAGE devrait être admissible", eligible)
+        assertEquals("sms", profile)
+    }
 }

@@ -165,6 +165,24 @@ object DeviceController {
         return level <= threshold
     }
 
+    internal fun isTimeInQuietHours(
+        currentHour: Int, currentMinute: Int,
+        startHour: Int, startMinute: Int,
+        endHour: Int, endMinute: Int
+    ): Boolean {
+        val currentTotalMinutes = currentHour * 60 + currentMinute
+        val startTotalMinutes = startHour * 60 + startMinute
+        val endTotalMinutes = endHour * 60 + endMinute
+
+        if (startTotalMinutes == endTotalMinutes) return false
+
+        return if (startTotalMinutes < endTotalMinutes) {
+            currentTotalMinutes in startTotalMinutes until endTotalMinutes
+        } else {
+            currentTotalMinutes >= startTotalMinutes || currentTotalMinutes < endTotalMinutes
+        }
+    }
+
     private fun isCurrentTimeInQuietHours(
         startHour: Int, startMinute: Int,
         endHour: Int, endMinute: Int
@@ -172,18 +190,7 @@ object DeviceController {
         val calendar = java.util.Calendar.getInstance()
         val currentHour = calendar.get(java.util.Calendar.HOUR_OF_DAY)
         val currentMinute = calendar.get(java.util.Calendar.MINUTE)
-
-        val currentTotalMinutes = currentHour * 60 + currentMinute
-        val startTotalMinutes = startHour * 60 + startMinute
-        val endTotalMinutes = endHour * 60 + endMinute
-
-        return if (startTotalMinutes < endTotalMinutes) {
-            // Case 1: Quiet hours do not cross midnight (e.g. 13:00 to 15:00)
-            currentTotalMinutes in startTotalMinutes until endTotalMinutes
-        } else {
-            // Case 2: Quiet hours cross midnight (e.g. 22:00 to 07:00)
-            currentTotalMinutes >= startTotalMinutes || currentTotalMinutes < endTotalMinutes
-        }
+        return isTimeInQuietHours(currentHour, currentMinute, startHour, startMinute, endHour, endMinute)
     }
 
     interface DeviceControllerCallBack {

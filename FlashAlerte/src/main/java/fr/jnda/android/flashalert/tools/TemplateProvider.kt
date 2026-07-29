@@ -41,11 +41,11 @@ object TemplateProvider {
             .apply()
     }
 
-    private fun arrayToString(array: Array<Long>): String {
+    internal fun arrayToString(array: Array<Long>): String {
         return array.joinToString(",")
     }
 
-    private fun stringToArray(string: String, defaultArray: Array<Long>): Array<Long> {
+    internal fun stringToArray(string: String, defaultArray: Array<Long>): Array<Long> {
         return try {
             string.split(",").map { it.trim().toLong() }.toTypedArray()
         } catch (e: Exception) {

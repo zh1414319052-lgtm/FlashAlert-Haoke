@@ -229,7 +229,7 @@ class NotificationService : NotificationListenerService() {
             "category=${sbn.notification.category}"
         )
 
-        if (suppressNotification) return Pair(false, "apps")
+        if (hasBubbleFlag || suppressNotification) return Pair(false, "apps")
 
         if (!sbn.isClearable) return Pair(false, "apps")
         if (sbn.isOngoing) return Pair(false, "apps")
