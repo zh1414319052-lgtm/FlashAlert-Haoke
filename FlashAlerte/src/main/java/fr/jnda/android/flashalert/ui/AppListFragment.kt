@@ -157,7 +157,7 @@ class AppListFragment : Fragment() {
                         false
                     )
                     scannedApps.add(appItem)
-                    appEntry.inserAppItem(appItem)
+                    appEntry.insertAppItem(appItem)
                 }
             }
         }

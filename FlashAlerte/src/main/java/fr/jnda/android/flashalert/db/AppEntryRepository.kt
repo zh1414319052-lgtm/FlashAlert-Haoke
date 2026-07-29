@@ -19,7 +19,7 @@ class AppEntryRepository(
             mDao.getAppItemByPackageId(packageId)
         }
     }
-    fun inserAppItem(appItem: AppItem): Job{
+    fun insertAppItem(appItem: AppItem): Job{
         return repositoryScope.launch {
             mDao.insertApp(appItem)
         }
