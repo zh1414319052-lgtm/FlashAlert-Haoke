@@ -3,17 +3,6 @@ plugins {
     alias(libs.plugins.google.devtools.ksp)
 }
 
-
-val vCode = ((System.currentTimeMillis() / 1000) - 1538344800) / 10
-println("Vcode is : $vCode")
-
-fun getVersionName(): String {
-    val process = ProcessBuilder("git", "describe", "--tags", "--always").start()
-    val reader = process.inputStream.bufferedReader()
-    return reader.readLine().trim()
-}
-
-println("VersionName ${getVersionName()}")
 android {
     namespace = "fr.jnda.android.flashalert"
 
@@ -21,7 +10,7 @@ android {
     defaultConfig {
         applicationId = "fr.jnda.android.flashalert"
         minSdk = 24
-        targetSdk = 36
+        targetSdk = 37
         versionCode = 23384373
         versionName = "2.8.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -39,6 +28,7 @@ android {
     buildTypes {
         getByName("release") {
             isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
         getByName("debug") {
