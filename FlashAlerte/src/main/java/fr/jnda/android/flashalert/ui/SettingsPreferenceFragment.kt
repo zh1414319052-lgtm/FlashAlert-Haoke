@@ -25,6 +25,7 @@ import android.widget.ImageView
 import android.widget.TextView
 import android.widget.LinearLayout
 import androidx.core.content.ContextCompat
+import com.google.android.material.snackbar.Snackbar
 
 
 /**
@@ -227,6 +228,7 @@ class SettingsPreferenceFragment : androidx.fragment.app.Fragment(), IPermission
             if (isChecked) {
                 NotificationService.instance?.runCheckReminders()
             }
+            Snackbar.make(binding.root, if (isChecked) R.string.snackbar_battery_guard_enabled else R.string.snackbar_battery_guard_disabled, Snackbar.LENGTH_SHORT).show()
         }
 
         binding.switchReminder.setOnCheckedChangeListener(object : android.widget.CompoundButton.OnCheckedChangeListener {

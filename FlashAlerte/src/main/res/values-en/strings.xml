@@ -161,4 +161,10 @@
     <string name="pref_quiet_hours_summary">Suspend flashes and reminders during a specific time period</string>
     <string name="pref_quiet_hours_start_title">Start Time</string>
     <string name="pref_quiet_hours_end_title">End Time</string>
+
+    <!-- Snackbar Strings -->
+    <string name="snackbar_battery_guard_enabled">Battery Guard enabled</string>
+    <string name="snackbar_battery_guard_disabled">Battery Guard disabled</string>
+    <string name="snackbar_profile_updated">Profile updated for %s</string>
+    <string name="snackbar_template_saved">Configuration saved successfully</string>
 </resources>

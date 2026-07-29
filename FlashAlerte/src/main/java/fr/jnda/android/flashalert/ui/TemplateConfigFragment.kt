@@ -256,7 +256,8 @@ class TemplateConfigFragment : Fragment() {
         val flashCount = binding.sliderFlashCount.value.toInt()
         TemplateProvider.setFlashCount(requireContext(), templateType, flashCount)
 
-        Toast.makeText(requireContext(), R.string.config_saved, Toast.LENGTH_SHORT).show()
+        val rootView: View = requireActivity().findViewById(android.R.id.content)
+        com.google.android.material.snackbar.Snackbar.make(rootView, R.string.snackbar_template_saved, com.google.android.material.snackbar.Snackbar.LENGTH_SHORT).show()
         requireActivity().onBackPressedDispatcher.onBackPressed()
     }
 

@@ -160,4 +160,10 @@
     <string name="onboarding_quick_config_desc">Choose which events trigger flash alerts and quickly enable your favorite apps.</string>
     <string name="onboarding_enable_calls">Flash on Calls</string>
     <string name="onboarding_enable_sms">Flash on SMS</string>
+
+    <!-- Snackbar Strings -->
+    <string name="snackbar_battery_guard_enabled">Battery Guard enabled</string>
+    <string name="snackbar_battery_guard_disabled">Battery Guard disabled</string>
+    <string name="snackbar_profile_updated">Profile updated for %s</string>
+    <string name="snackbar_template_saved">Configuration saved successfully</string>
 </resources>

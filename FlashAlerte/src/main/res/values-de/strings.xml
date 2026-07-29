@@ -152,4 +152,10 @@
     <string name="onboarding_quick_config_desc">Wählen Sie aus, welche Ereignisse Blitzbenachrichtigungen auslösen.</string>
     <string name="onboarding_enable_calls">Blitz bei Anrufen</string>
     <string name="onboarding_enable_sms">Blitz bei SMS</string>
+
+    <!-- Snackbar Strings -->
+    <string name="snackbar_battery_guard_enabled">Batterieschutz aktiviert</string>
+    <string name="snackbar_battery_guard_disabled">Batterieschutz deaktiviert</string>
+    <string name="snackbar_profile_updated">Profil aktualisiert für %s</string>
+    <string name="snackbar_template_saved">Konfiguration erfolgreich gespeichert</string>
 </resources>

@@ -23,6 +23,7 @@ import fr.jnda.android.flashalert.db.AppDatabase
 import fr.jnda.android.flashalert.db.AppEntryRepository
 import fr.jnda.android.flashalert.poko.AppItem
 import com.google.android.material.color.MaterialColors
+import com.google.android.material.snackbar.Snackbar
 import android.content.res.ColorStateList
 import kotlinx.coroutines.*
 import java.util.*
@@ -235,6 +236,9 @@ class AppListFragment : Fragment() {
                     appEntry.updateProfileFromPackage(item.packageId, selectedProfileId)
                     withContext(Dispatchers.Main) {
                         adapter.notifyDataSetChanged()
+                        if (_binding != null) {
+                            Snackbar.make(binding.root, getString(R.string.snackbar_profile_updated, item.name), Snackbar.LENGTH_SHORT).show()
+                        }
                     }
                 }
                 dialog.dismiss()
