@@ -1,5 +1,5 @@
-package fr.jnda.android.flashalert.ui
-
+import android.animation.AnimatorSet
+import android.animation.ObjectAnimator
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -10,6 +10,10 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import fr.jnda.android.flashalert.R
 import fr.jnda.android.flashalert.databinding.FragmentTemplateConfigBinding
 import fr.jnda.android.flashalert.impl.CameraAccess
@@ -25,6 +29,7 @@ class TemplateConfigFragment : Fragment() {
     private lateinit var templateType: String
     private var isTesting = false
     private var testTimer: Timer? = null
+    private var visualAnimationJob: Job? = null
 
     companion object {
         const val ARG_TYPE = "template_type"
@@ -147,6 +152,7 @@ class TemplateConfigFragment : Fragment() {
         binding.btnTestFlash.text = getString(R.string.stop_test)
         val flashCount = binding.sliderFlashCount.value.toInt()
         cameraAccess.toggleStroboscope(parsedPattern, brightness, flashCount)
+        startVisualAnimation(parsedPattern, flashCount)
 
         val totalPatternDuration = parsedPattern.sum()
         val testDuration = if (flashCount == 0) {
@@ -165,10 +171,68 @@ class TemplateConfigFragment : Fragment() {
         }, testDuration)
     }
 
+    private fun startVisualAnimation(pattern: Array<Long>, flashCount: Int) {
+        stopVisualAnimation()
+        visualAnimationJob = viewLifecycleOwner.lifecycleScope.launch {
+            var cycles = 0
+            while (isTesting) {
+                if (flashCount > 0 && cycles >= flashCount) break
+                for (i in pattern.indices) {
+                    if (!isTesting) break
+                    val duration = pattern[i]
+                    if (duration <= 0) continue
+
+                    val isOn = i % 2 == 0
+                    if (isOn) {
+                        animateIndicatorOn(duration)
+                    } else {
+                        animateIndicatorOff(duration)
+                    }
+                    delay(duration)
+                }
+                cycles++
+            }
+            animateIndicatorOff(200)
+        }
+    }
+
+    private fun animateIndicatorOn(duration: Long) {
+        if (_binding == null) return
+        val animDuration = duration.coerceAtMost(100L)
+        val alphaAnim = ObjectAnimator.ofFloat(binding.flashTestIndicator, "alpha", binding.flashTestIndicator.alpha, 1.0f).setDuration(animDuration)
+        val scaleXAnim = ObjectAnimator.ofFloat(binding.flashTestIndicator, "scaleX", binding.flashTestIndicator.scaleX, 1.25f).setDuration(animDuration)
+        val scaleYAnim = ObjectAnimator.ofFloat(binding.flashTestIndicator, "scaleY", binding.flashTestIndicator.scaleY, 1.25f).setDuration(animDuration)
+
+        val animatorSet = AnimatorSet()
+        animatorSet.playTogether(alphaAnim, scaleXAnim, scaleYAnim)
+        animatorSet.start()
+    }
+
+    private fun animateIndicatorOff(duration: Long) {
+        if (_binding == null) return
+        val animDuration = duration.coerceAtMost(100L)
+        val alphaAnim = ObjectAnimator.ofFloat(binding.flashTestIndicator, "alpha", binding.flashTestIndicator.alpha, 0.15f).setDuration(animDuration)
+        val scaleXAnim = ObjectAnimator.ofFloat(binding.flashTestIndicator, "scaleX", binding.flashTestIndicator.scaleX, 1.0f).setDuration(animDuration)
+        val scaleYAnim = ObjectAnimator.ofFloat(binding.flashTestIndicator, "scaleY", binding.flashTestIndicator.scaleY, 1.0f).setDuration(animDuration)
+
+        val animatorSet = AnimatorSet()
+        animatorSet.playTogether(alphaAnim, scaleXAnim, scaleYAnim)
+        animatorSet.start()
+    }
+
+    private fun stopVisualAnimation() {
+        visualAnimationJob?.cancel()
+        visualAnimationJob = null
+        if (_binding != null) {
+            animateIndicatorOff(200)
+        }
+    }
+
     private fun stopTest() {
         isTesting = false
         binding.btnTestFlash.text = getString(R.string.btn_test_flash)
         cameraAccess.stopStroboscope()
+        stopVisualAnimation()
         testTimer?.cancel()
         testTimer = null
     }
