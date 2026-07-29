@@ -1,8 +1,10 @@
 package fr.jnda.android.flashalert.ui
 
 import android.content.Context.TELECOM_SERVICE
+import android.content.Intent
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import android.provider.Telephony
 import android.telecom.TelecomManager
@@ -141,24 +143,35 @@ class AppListFragment : Fragment() {
 
     private suspend fun scanInstalledApps() {
         val pm = requireContext().packageManager
-        val packages = pm.getInstalledApplications(PackageManager.GET_META_DATA)
+        val mainIntent = Intent(Intent.ACTION_MAIN, null).apply {
+            addCategory(Intent.CATEGORY_LAUNCHER)
+        }
+        val resolveInfos = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            pm.queryIntentActivities(mainIntent, PackageManager.ResolveInfoFlags.of(0))
+        } else {
+            @Suppress("DEPRECATION")
+            pm.queryIntentActivities(mainIntent, 0)
+        }
+        
         val defaultSMS = Telephony.Sms.getDefaultSmsPackage(requireContext())
         val telecomManager = requireContext().getSystemService(TELECOM_SERVICE) as TelecomManager?
         val defaultDialer = telecomManager?.defaultDialerPackage
+        val myPackageName = requireContext().packageName
         
         val scannedApps = mutableListOf<AppItem>()
+        val seenPackages = mutableSetOf<String>()
         
-        packages.forEach { appInfo ->
-            if (pm.getLaunchIntentForPackage(appInfo.packageName) != null) {
-                if (appInfo.packageName != defaultSMS && appInfo.packageName != defaultDialer) {
-                    val appItem = AppItem(
-                        pm.getApplicationLabel(appInfo).toString(),
-                        appInfo.packageName,
-                        false
-                    )
-                    scannedApps.add(appItem)
-                    appEntry.insertAppItem(appItem)
-                }
+        resolveInfos.forEach { resolveInfo ->
+            val appInfo = resolveInfo.activityInfo.applicationInfo
+            val pkgName = appInfo.packageName
+            if (pkgName != defaultSMS && pkgName != defaultDialer && pkgName != myPackageName && seenPackages.add(pkgName)) {
+                val appItem = AppItem(
+                    pm.getApplicationLabel(appInfo).toString(),
+                    pkgName,
+                    false
+                )
+                scannedApps.add(appItem)
+                appEntry.insertAppItem(appItem)
             }
         }
         fullAppList = scannedApps
