@@ -14,6 +14,8 @@
         android:layout_width="24dp"
         android:layout_height="24dp"
         android:layout_marginEnd="16dp"
+        android:contentDescription="@null"
+        android:importantForAccessibility="no"
         android:src="@drawable/ic_notifications"
         app:tint="?attr/colorPrimary" />
 
@@ -32,5 +34,5 @@
         android:background="?attr/selectableItemBackgroundBorderless"
         android:src="@android:drawable/ic_menu_delete"
         app:tint="?attr/colorError"
-        android:contentDescription="Supprimer" />
+        android:contentDescription="@string/delete_profile_title" />
 </LinearLayout>

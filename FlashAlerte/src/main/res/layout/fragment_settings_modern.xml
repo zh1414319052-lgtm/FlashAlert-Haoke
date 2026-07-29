@@ -70,7 +70,8 @@
                         <com.google.android.material.materialswitch.MaterialSwitch
                             android:id="@+id/switch_screen_off"
                             android:layout_width="wrap_content"
-                            android:layout_height="wrap_content" />
+                            android:layout_height="wrap_content"
+                            android:contentDescription="@string/event_screen" />
                     </LinearLayout>
 
                     <View
@@ -96,7 +97,8 @@
                         <com.google.android.material.materialswitch.MaterialSwitch
                             android:id="@+id/switch_dnd"
                             android:layout_width="wrap_content"
-                            android:layout_height="wrap_content" />
+                            android:layout_height="wrap_content"
+                            android:contentDescription="@string/event_dnd" />
                     </LinearLayout>
 
                     <View
@@ -122,7 +124,8 @@
                         <com.google.android.material.materialswitch.MaterialSwitch
                             android:id="@+id/switch_flat"
                             android:layout_width="wrap_content"
-                            android:layout_height="wrap_content" />
+                            android:layout_height="wrap_content"
+                            android:contentDescription="@string/event_onlyflat" />
                     </LinearLayout>
 
                     <View
