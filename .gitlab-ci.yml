@@ -78,7 +78,7 @@ unitTests:
   stage: build
   script:
     - ./gradlew -Pci --console=plain :FlashAlerte:testDebugUnitTest :FlashAlerte:jacocoTestReport
-  coverage: '/LINE\s+:\s+\d+\s+\/\s+\d+\s+\(\s*(\d+(?:\.\d+)?%)'
+  coverage: '/LINE\s+:\s+\d+\s+\/\s+\d+\s+\(\s*(\d+(?:\.\d+)?%)\)/'
   artifacts:
     paths:
       - FlashAlerte/build/reports/jacoco/jacocoTestReport/html/
