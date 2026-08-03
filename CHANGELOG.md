@@ -1,3 +1,11 @@
+## 2.9.0
+* Ajout d'un écran d'onboarding en 3 étapes avec demande groupée de permissions au premier lancement (#76)
+* Animation visuelle pulsée lors du test de flash de séquence dans la configuration (#77)
+* Confirmation visuelle par Snackbars lors de la sauvegarde et modification de profils (#78)
+* Liens cliquables et boutons de retour de bugs et soutien dans la page À propos (#79)
+* Amélioration de l'accessibilité avec contentDescription et prise en charge des lecteurs d'écran (#80)
+* Extension de la couverture des tests unitaires pour DeviceController, TemplateProvider et filtres (#81)
+
 ## 2.8.0
 * Correction des fuites mémoire de Cursor dans la vérification de contacts (#63)
 * Sécurisation des accès concurrents et flags d'état avec @Volatile et AtomicBoolean (#64)

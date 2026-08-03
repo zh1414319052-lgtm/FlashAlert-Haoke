@@ -1,0 +1,6 @@
+- First-launch 3-step onboarding flow (#76).
+- Pulsing animated indicator during flash testing (#77).
+- Material Snackbar visual confirmations (#78).
+- Clickable links and Bug/Donate buttons in About screen (#79).
+- Enhanced accessibility with contentDescription labels (#80).
+- Unit tests added for DeviceController and TemplateProvider (#81).

@@ -1,0 +1,6 @@
+- 3-stufiger Onboarding-Bildschirm beim ersten Start (#76).
+- Pulsierende visuelle Anzeige beim Testen des Blitzes (#77).
+- Material Snackbar Bestätigungen für wichtige Aktionen (#78).
+- Klickbare Links und Bug-/Spenden-Schaltflächen in Über-Seite (#79).
+- Barrierefreiheit mit contentDescription-Beschriftungen verbessert (#80).
+- Unit-Tests für DeviceController und TemplateProvider hinzugefügt (#81).

@@ -1,0 +1,6 @@
+- Écran d'onboarding au premier lancement en 3 étapes (#76).
+- Animation visuelle pulsée lors des tests de flash (#77).
+- Confirmations visuelles Snackbar pour les actions clés (#78).
+- Liens cliquables et boutons Bug/Soutien dans À Propos (#79).
+- Accessibilité renforcée avec contentDescription pour TalkBack (#80).
+- Rédaction de tests unitaires pour DeviceController et TemplateProvider (#81).
