@@ -117,8 +117,7 @@
                                 android:layout_width="32dp"
                                 android:layout_height="32dp"
                                 android:layout_marginBottom="8dp"
-                                android:contentDescription="@null"
-                                android:importantForAccessibility="no"
+                                android:contentDescription="@string/event_call"
                                 android:src="@drawable/ic_call"
                                 app:tint="?attr/colorPrimary" />
 
@@ -160,8 +159,7 @@
                                 android:layout_width="32dp"
                                 android:layout_height="32dp"
                                 android:layout_marginBottom="8dp"
-                                android:contentDescription="@null"
-                                android:importantForAccessibility="no"
+                                android:contentDescription="@string/event_sms"
                                 android:src="@drawable/ic_sms"
                                 app:tint="?attr/colorPrimary" />
 

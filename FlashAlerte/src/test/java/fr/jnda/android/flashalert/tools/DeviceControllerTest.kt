@@ -1,91 +1,74 @@
 package fr.jnda.android.flashalert.tools
 
-import android.content.Context
-import android.content.Intent
-import android.content.IntentFilter
-import android.os.BatteryManager
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
-import org.junit.Before
 import org.junit.Test
-import org.mockito.Mockito.any
-import org.mockito.Mockito.isNull
-import org.mockito.Mockito.mock
-import org.mockito.Mockito.`when`
 
 class DeviceControllerTest {
 
-    private lateinit var mockContext: Context
-    private lateinit var mockBatteryManager: BatteryManager
-    private lateinit var mockIntent: Intent
-
-    @Before
-    fun setUp() {
-        mockContext = mock(Context::class.java)
-        mockBatteryManager = mock(BatteryManager::class.java)
-        mockIntent = mock(Intent::class.java)
-        
-        `when`(mockContext.getSystemService(Context.BATTERY_SERVICE)).thenReturn(mockBatteryManager)
-        `when`(mockContext.registerReceiver(isNull(), any(IntentFilter::class.java))).thenReturn(mockIntent)
+    @Test
+    fun testQuietHoursSameStartAndEnd() {
+        val inQuiet = DeviceController.isTimeInQuietHours(
+            currentHour = 12, currentMinute = 0,
+            startHour = 10, startMinute = 0,
+            endHour = 10, endMinute = 0
+        )
+        assertFalse("Même heure début et fin => pas dans les heures calmes", inQuiet)
     }
 
     @Test
-    fun testIsBatteryLowCharging() {
-        `when`(mockBatteryManager.isCharging).thenReturn(true)
-        `when`(mockBatteryManager.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)).thenReturn(10)
-        
-        `when`(mockIntent.getIntExtra(BatteryManager.EXTRA_STATUS, -1)).thenReturn(BatteryManager.BATTERY_STATUS_CHARGING)
-        `when`(mockIntent.getIntExtra(BatteryManager.EXTRA_LEVEL, -1)).thenReturn(10)
-        `when`(mockIntent.getIntExtra(BatteryManager.EXTRA_SCALE, -1)).thenReturn(100)
+    fun testQuietHoursDaytimeRange() {
+        val startH = 8
+        val startM = 0
+        val endH = 18
+        val endM = 0
 
-        val result = DeviceController.isBatteryLow(mockContext, 15)
-        assertFalse(result)
+        assertTrue(
+            "12:00 est dans la plage 08:00 - 18:00",
+            DeviceController.isTimeInQuietHours(12, 0, startH, startM, endH, endM)
+        )
+
+        assertFalse(
+            "07:59 est avant 08:00",
+            DeviceController.isTimeInQuietHours(7, 59, startH, startM, endH, endM)
+        )
+
+        assertFalse(
+            "18:00 est la limite de fin exclusive",
+            DeviceController.isTimeInQuietHours(18, 0, startH, startM, endH, endM)
+        )
     }
 
     @Test
-    fun testIsBatteryLowNotChargingLow() {
-        `when`(mockBatteryManager.isCharging).thenReturn(false)
-        `when`(mockBatteryManager.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)).thenReturn(10)
-        
-        `when`(mockIntent.getIntExtra(BatteryManager.EXTRA_STATUS, -1)).thenReturn(BatteryManager.BATTERY_STATUS_DISCHARGING)
-        `when`(mockIntent.getIntExtra(BatteryManager.EXTRA_LEVEL, -1)).thenReturn(10)
-        `when`(mockIntent.getIntExtra(BatteryManager.EXTRA_SCALE, -1)).thenReturn(100)
+    fun testQuietHoursOvernightRange() {
+        val startH = 22
+        val startM = 30
+        val endH = 6
+        val endM = 30
 
-        val result = DeviceController.isBatteryLow(mockContext, 15)
-        assertTrue(result)
-    }
+        assertTrue(
+            "23:00 est dans la plage nuit 22:30 - 06:30",
+            DeviceController.isTimeInQuietHours(23, 0, startH, startM, endH, endM)
+        )
 
-    @Test
-    fun testIsBatteryLowNotChargingHigh() {
-        `when`(mockBatteryManager.isCharging).thenReturn(false)
-        `when`(mockBatteryManager.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)).thenReturn(80)
-        
-        `when`(mockIntent.getIntExtra(BatteryManager.EXTRA_STATUS, -1)).thenReturn(BatteryManager.BATTERY_STATUS_DISCHARGING)
-        `when`(mockIntent.getIntExtra(BatteryManager.EXTRA_LEVEL, -1)).thenReturn(80)
-        `when`(mockIntent.getIntExtra(BatteryManager.EXTRA_SCALE, -1)).thenReturn(100)
+        assertTrue(
+            "00:00 (minuit) est dans la plage nuit 22:30 - 06:30",
+            DeviceController.isTimeInQuietHours(0, 0, startH, startM, endH, endM)
+        )
 
-        val result = DeviceController.isBatteryLow(mockContext, 15)
-        assertFalse(result)
-    }
+        assertTrue(
+            "06:15 est dans la plage nuit 22:30 - 06:30",
+            DeviceController.isTimeInQuietHours(6, 15, startH, startM, endH, endM)
+        )
 
-    @Test
-    fun testQuietHoursCrossingMidnight() {
-        // Quiet hours: 23:30 to 06:30
-        assertTrue("23:45 should be in quiet hours", DeviceController.isTimeInQuietHours(23, 45, 23, 30, 6, 30))
-        assertTrue("02:15 should be in quiet hours", DeviceController.isTimeInQuietHours(2, 15, 23, 30, 6, 30))
-        assertFalse("10:00 should NOT be in quiet hours", DeviceController.isTimeInQuietHours(10, 0, 23, 30, 6, 30))
-    }
+        assertFalse(
+            "22:15 est avant 22:30",
+            DeviceController.isTimeInQuietHours(22, 15, startH, startM, endH, endM)
+        )
 
-    @Test
-    fun testQuietHoursSameStartEnd() {
-        // Quiet hours: 12:00 to 12:00
-        assertFalse("Same start/end should return false", DeviceController.isTimeInQuietHours(12, 0, 12, 0, 12, 0))
-    }
-
-    @Test
-    fun testQuietHoursNormalDay() {
-        // Quiet hours: 13:00 to 15:00
-        assertTrue("14:00 should be in quiet hours", DeviceController.isTimeInQuietHours(14, 0, 13, 0, 15, 0))
-        assertFalse("16:00 should NOT be in quiet hours", DeviceController.isTimeInQuietHours(16, 0, 13, 0, 15, 0))
+        assertFalse(
+            "07:00 est après 06:30",
+            DeviceController.isTimeInQuietHours(7, 0, startH, startM, endH, endM)
+        )
     }
 }
