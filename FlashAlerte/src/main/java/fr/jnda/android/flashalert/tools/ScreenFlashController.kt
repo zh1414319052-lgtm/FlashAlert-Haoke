@@ -123,8 +123,17 @@ object ScreenFlashController {
                 screenBrightness = WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_FULL
             }
 
+            val borderWidth = (10 * context.resources.displayMetrics.density).toInt()
+            val cornerRadius = (16 * context.resources.displayMetrics.density)
+            val borderDrawable = android.graphics.drawable.GradientDrawable().apply {
+                shape = android.graphics.drawable.GradientDrawable.RECTANGLE
+                setColor(Color.TRANSPARENT)
+                setStroke(borderWidth, color)
+                setCornerRadius(cornerRadius)
+            }
+
             val view = View(context).apply {
-                setBackgroundColor(color)
+                background = borderDrawable
                 alpha = 0f
             }
             overlayView = view

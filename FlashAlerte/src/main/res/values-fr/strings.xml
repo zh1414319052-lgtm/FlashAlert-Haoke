@@ -173,15 +173,15 @@
     <string name="widget_toggled_off">FlashAlert désactivé</string>
 
     <!-- Screen Flash Strings -->
-    <string name="screen_flash_section_title">Flash écran (Alternative)</string>
-    <string name="screen_flash_mode_title">Mode de flash</string>
+    <string name="screen_flash_section_title">Flash écran et Bordures lumineuses</string>
+    <string name="screen_flash_mode_title">Mode d\'alerte visuelle</string>
     <string name="screen_flash_mode_camera_only">Flash caméra uniquement</string>
-    <string name="screen_flash_mode_screen_only">Flash écran uniquement</string>
-    <string name="screen_flash_mode_both">Flash caméra et écran</string>
-    <string name="screen_flash_mode_summary">Choisir d\'utiliser le flash caméra, l\'écran ou les deux</string>
-    <string name="screen_flash_color_calls_title">Couleur d\'écran pour Appels</string>
-    <string name="screen_flash_color_sms_title">Couleur d\'écran pour SMS</string>
-    <string name="screen_flash_color_apps_title">Couleur d\'écran pour Notifications</string>
+    <string name="screen_flash_mode_screen_only">Bordures écran uniquement</string>
+    <string name="screen_flash_mode_both">Flash caméra et bordures écran</string>
+    <string name="screen_flash_mode_summary">Choisir d\'utiliser le flash caméra, les bordures d\'écran ou les deux</string>
+    <string name="screen_flash_color_calls_title">Couleur de bordure pour Appels</string>
+    <string name="screen_flash_color_sms_title">Couleur de bordure pour SMS</string>
+    <string name="screen_flash_color_apps_title">Couleur de bordure pour Notifications</string>
     <string name="screen_flash_color_white">Blanc</string>
     <string name="screen_flash_color_yellow">Jaune</string>
     <string name="screen_flash_color_red">Rouge</string>

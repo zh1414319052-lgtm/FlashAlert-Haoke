@@ -182,15 +182,15 @@
     <string name="widget_toggled_off">FlashAlert disabled</string>
 
     <!-- Screen Flash Strings -->
-    <string name="screen_flash_section_title">Screen Flash (Alternative)</string>
-    <string name="screen_flash_mode_title">Flash Output Mode</string>
+    <string name="screen_flash_section_title">Screen &amp; Edge Lighting Flash</string>
+    <string name="screen_flash_mode_title">Visual Alert Mode</string>
     <string name="screen_flash_mode_camera_only">Camera Flash Only</string>
-    <string name="screen_flash_mode_screen_only">Screen Flash Only</string>
-    <string name="screen_flash_mode_both">Camera and Screen Flash</string>
-    <string name="screen_flash_mode_summary">Choose whether to flash camera, screen, or both</string>
-    <string name="screen_flash_color_calls_title">Screen Color for Calls</string>
-    <string name="screen_flash_color_sms_title">Screen Color for SMS</string>
-    <string name="screen_flash_color_apps_title">Screen Color for Notifications</string>
+    <string name="screen_flash_mode_screen_only">Screen Edge Lighting Only</string>
+    <string name="screen_flash_mode_both">Camera Flash and Screen Edge</string>
+    <string name="screen_flash_mode_summary">Choose whether to flash camera, screen edges, or both</string>
+    <string name="screen_flash_color_calls_title">Edge Color for Calls</string>
+    <string name="screen_flash_color_sms_title">Edge Color for SMS</string>
+    <string name="screen_flash_color_apps_title">Edge Color for Notifications</string>
     <string name="screen_flash_color_white">White</string>
     <string name="screen_flash_color_yellow">Yellow</string>
     <string name="screen_flash_color_red">Red</string>
