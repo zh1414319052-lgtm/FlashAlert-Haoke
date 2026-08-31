@@ -141,8 +141,12 @@ object ScreenFlashController {
 
             Thread {
                 try {
-                    val actualCount = if (flashCount <= 0) 1 else flashCount
-                    for (c in 0 until actualCount) {
+                    var cyclesPerformed = 0
+                    while (isFlashing.get()) {
+                        if (flashCount > 0 && cyclesPerformed >= flashCount) {
+                            break
+                        }
+
                         for (i in pattern.indices) {
                             if (!isFlashing.get()) break
                             val delayMs = pattern[i]
@@ -153,6 +157,11 @@ object ScreenFlashController {
                             if (delayMs > 0) {
                                 Thread.sleep(delayMs)
                             }
+                        }
+
+                        cyclesPerformed++
+                        if (flashCount > 0 && cyclesPerformed >= flashCount) {
+                            break
                         }
                     }
                 } catch (e: InterruptedException) {
@@ -171,14 +180,16 @@ object ScreenFlashController {
 
     fun stopScreenFlash(context: Context) {
         isFlashing.set(false)
-        overlayView?.let { view ->
-            try {
-                val windowManager = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
-                windowManager.removeViewImmediate(view)
-            } catch (e: Exception) {
-                Log.e(TAG, "Error removing screen flash overlay", e)
+        mainHandler.post {
+            overlayView?.let { view ->
+                try {
+                    val windowManager = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
+                    windowManager.removeViewImmediate(view)
+                } catch (e: Exception) {
+                    Log.e(TAG, "Error removing screen flash overlay", e)
+                }
+                overlayView = null
             }
-            overlayView = null
         }
     }
 }
