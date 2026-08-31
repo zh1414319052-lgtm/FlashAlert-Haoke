@@ -1,10 +1,10 @@
 [versions]
-agp = "9.3.1"
+agp = "9.3.2"
 junit = "4.13.2"
-kotlin = "2.3.9"
+kotlin = "2.3.11"
 coreKtx = "1.19.0"
 activityKtx = "1.13.0"
-appcompat = "1.7.1"
+appcompat = "1.8.0"
 mockitoCore = "5.23.0"
 mockitoKotlin = "6.3.0"
 preferenceKtx = "1.2.1"

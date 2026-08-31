@@ -67,8 +67,8 @@ dependencies {
     testImplementation(libs.junit)
     testImplementation(libs.mockito.core)
     testImplementation(libs.mockito.kotlin)
-    testImplementation("org.robolectric:robolectric:4.14.1")
-    testImplementation("androidx.fragment:fragment-testing:1.8.6")
+    testImplementation("org.robolectric:robolectric:4.16.1")
+    testImplementation("androidx.fragment:fragment-testing:1.9.0")
 }
 tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
     compilerOptions {
