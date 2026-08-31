@@ -93,6 +93,7 @@ class MainActivity : AppCompatActivity() {
         binding.mainSwitch.setOnCheckedChangeListener { _, isChecked ->
             prefs.edit().putBoolean("isActivate", isChecked).apply()
             updateStatusText(isChecked)
+            fr.jnda.android.flashalert.ui.FlashAlertWidget.updateAllWidgets(this)
         }
 
         binding.switchCalls.setOnCheckedChangeListener { _, isChecked ->

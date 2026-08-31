@@ -47,5 +47,6 @@ class FlashTile : TileService() {
         }
 
         qsTile.updateTile()
+        FlashAlertWidget.updateAllWidgets(this)
     }
 }

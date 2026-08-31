@@ -6,44 +6,47 @@ import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
 import android.content.pm.PackageManager
+import android.graphics.Color
+import android.graphics.drawable.GradientDrawable
 import android.media.RingtoneManager
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.core.content.edit
 import androidx.core.view.updatePadding
+import androidx.lifecycle.lifecycleScope
 import androidx.preference.PreferenceManager
+import com.google.android.material.snackbar.Snackbar
 import fr.jnda.android.flashalert.MainActivity
 import fr.jnda.android.flashalert.R
+import fr.jnda.android.flashalert.databinding.FragmentSettingsModernBinding
+import fr.jnda.android.flashalert.db.AppDatabase
+import fr.jnda.android.flashalert.db.AppEntryRepository
 import fr.jnda.android.flashalert.impl.IPermissionCallBack
-import fr.jnda.android.flashalert.tools.PermissionHelper
-import fr.jnda.android.flashalert.tools.ThemeSelector
+import fr.jnda.android.flashalert.tools.ConfigExporter
+import fr.jnda.android.flashalert.tools.ConfigImporter
 import fr.jnda.android.flashalert.tools.NotificationService
-import android.widget.ImageView
-import android.widget.TextView
-import android.widget.LinearLayout
-import androidx.core.content.ContextCompat
-import com.google.android.material.snackbar.Snackbar
+import fr.jnda.android.flashalert.tools.PermissionDiagnosticsHelper
+import fr.jnda.android.flashalert.tools.PermissionHelper
+import fr.jnda.android.flashalert.tools.ScreenFlashController
+import fr.jnda.android.flashalert.tools.ThemeSelector
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
-
-/**
- * @author x192697
- * @project FlashAlert
- *
- * Création 30/07/18
- *
- *
- */
 class SettingsPreferenceFragment : androidx.fragment.app.Fragment(), IPermissionCallBack {
 
-    private var _binding: fr.jnda.android.flashalert.databinding.FragmentSettingsModernBinding? = null
+    private var _binding: FragmentSettingsModernBinding? = null
     private val binding get() = _binding!!
     private lateinit var permissionHelper: PermissionHelper
     private lateinit var prefs: SharedPreferences
-    private var diagnosticDialog: AlertDialog? = null
-    private var diagnosticContainer: LinearLayout? = null
+    private lateinit var diagnosticsHelper: PermissionDiagnosticsHelper
     private var isRequestingFromDiagnostics = false
 
     private val ringtonePickerLauncher = registerForActivityResult(
@@ -56,12 +59,74 @@ class SettingsPreferenceFragment : androidx.fragment.app.Fragment(), IPermission
         }
     }
 
+    private val exportConfigLauncher = registerForActivityResult(
+        ActivityResultContracts.CreateDocument("application/json")
+    ) { uri ->
+        if (uri != null) {
+            lifecycleScope.launch(Dispatchers.IO) {
+                try {
+                    val appDao = AppDatabase.getAppDataBase(requireContext()).appSelector()
+                    val appEntry = AppEntryRepository(appDao)
+                    val jsonStr = ConfigExporter.exportJson(requireContext(), appEntry)
+
+                    requireContext().contentResolver.openOutputStream(uri)?.use { os ->
+                        os.write(jsonStr.toByteArray(Charsets.UTF_8))
+                    }
+                    withContext(Dispatchers.Main) {
+                        Snackbar.make(binding.root, R.string.export_config_success, Snackbar.LENGTH_LONG).show()
+                    }
+                } catch (e: Exception) {
+                    withContext(Dispatchers.Main) {
+                        Snackbar.make(binding.root, R.string.export_config_failed, Snackbar.LENGTH_LONG).show()
+                    }
+                }
+            }
+        }
+    }
+
+    private val importConfigLauncher = registerForActivityResult(
+        ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri != null) {
+            lifecycleScope.launch(Dispatchers.IO) {
+                try {
+                    val jsonStr = requireContext().contentResolver.openInputStream(uri)?.use { stream ->
+                        stream.bufferedReader(Charsets.UTF_8).readText()
+                    }
+                    if (jsonStr.isNullOrEmpty()) {
+                        withContext(Dispatchers.Main) {
+                            Snackbar.make(binding.root, R.string.import_config_failed, Snackbar.LENGTH_LONG).show()
+                        }
+                        return@launch
+                    }
+
+                    val appDao = AppDatabase.getAppDataBase(requireContext()).appSelector()
+                    val appEntry = AppEntryRepository(appDao)
+                    val success = ConfigImporter.importJson(requireContext(), jsonStr, appEntry)
+
+                    withContext(Dispatchers.Main) {
+                        if (success) {
+                            loadPreferences()
+                            Snackbar.make(binding.root, R.string.import_config_success, Snackbar.LENGTH_LONG).show()
+                        } else {
+                            Snackbar.make(binding.root, R.string.import_config_failed, Snackbar.LENGTH_LONG).show()
+                        }
+                    }
+                } catch (e: Exception) {
+                    withContext(Dispatchers.Main) {
+                        Snackbar.make(binding.root, R.string.import_config_failed, Snackbar.LENGTH_LONG).show()
+                    }
+                }
+            }
+        }
+    }
+
     override fun onCreateView(
         inflater: android.view.LayoutInflater,
         container: android.view.ViewGroup?,
         savedInstanceState: Bundle?
     ): android.view.View {
-        _binding = fr.jnda.android.flashalert.databinding.FragmentSettingsModernBinding.inflate(inflater, container, false)
+        _binding = FragmentSettingsModernBinding.inflate(inflater, container, false)
         return binding.root
     }
 
@@ -69,6 +134,12 @@ class SettingsPreferenceFragment : androidx.fragment.app.Fragment(), IPermission
         super.onViewCreated(view, savedInstanceState)
         permissionHelper = PermissionHelper(requireActivity())
         prefs = PreferenceManager.getDefaultSharedPreferences(requireContext())
+
+        diagnosticsHelper = PermissionDiagnosticsHelper(requireActivity(), permissionHelper) { action ->
+            isRequestingFromDiagnostics = true
+            diagnosticsHelper.dismissDialog()
+            action()
+        }
 
         setupToolbar()
         loadPreferences()
@@ -147,17 +218,23 @@ class SettingsPreferenceFragment : androidx.fragment.app.Fragment(), IPermission
                 prefs.edit { putBoolean("settings_contacts", false) }
             }
         }
+
+        // Screen Flash Settings
+        updateScreenFlashModeSummary()
+        updateColorIndicator(binding.indicatorColorCalls, binding.textScreenColorCallsValue, "pref_screen_flash_color_calls", ScreenFlashController.COLOR_CALLS_DEFAULT)
+        updateColorIndicator(binding.indicatorColorSms, binding.textScreenColorSmsValue, "pref_screen_flash_color_sms", ScreenFlashController.COLOR_SMS_DEFAULT)
+        updateColorIndicator(binding.indicatorColorApps, binding.textScreenColorAppsValue, "pref_screen_flash_color_apps", ScreenFlashController.COLOR_APPS_DEFAULT)
     }
 
     private fun setupListeners() {
         binding.switchScreenOff.setOnCheckedChangeListener { _, isChecked ->
             prefs.edit { putBoolean("event_screenon", isChecked) }
         }
-        
+
         binding.switchDnd.setOnCheckedChangeListener { _, isChecked ->
             prefs.edit { putBoolean("event_dnd", isChecked) }
         }
-        
+
         binding.switchFlat.setOnCheckedChangeListener { _, isChecked ->
             prefs.edit { putBoolean("event_onlyflat", isChecked) }
         }
@@ -180,14 +257,14 @@ class SettingsPreferenceFragment : androidx.fragment.app.Fragment(), IPermission
         binding.rowQuietHoursStart.setOnClickListener {
             val currentHour = prefs.getInt("pref_quiet_hours_start_hour", 22)
             val currentMin = prefs.getInt("pref_quiet_hours_start_minute", 0)
-            
+
             val picker = com.google.android.material.timepicker.MaterialTimePicker.Builder()
                 .setTimeFormat(com.google.android.material.timepicker.TimeFormat.CLOCK_24H)
                 .setHour(currentHour)
                 .setMinute(currentMin)
                 .setTitleText(getString(R.string.pref_quiet_hours_start_title))
                 .build()
-                
+
             picker.addOnPositiveButtonClickListener {
                 prefs.edit {
                     putInt("pref_quiet_hours_start_hour", picker.hour)
@@ -202,14 +279,14 @@ class SettingsPreferenceFragment : androidx.fragment.app.Fragment(), IPermission
         binding.rowQuietHoursEnd.setOnClickListener {
             val currentHour = prefs.getInt("pref_quiet_hours_end_hour", 7)
             val currentMin = prefs.getInt("pref_quiet_hours_end_minute", 0)
-            
+
             val picker = com.google.android.material.timepicker.MaterialTimePicker.Builder()
                 .setTimeFormat(com.google.android.material.timepicker.TimeFormat.CLOCK_24H)
                 .setHour(currentHour)
                 .setMinute(currentMin)
                 .setTitleText(getString(R.string.pref_quiet_hours_end_title))
                 .build()
-                
+
             picker.addOnPositiveButtonClickListener {
                 prefs.edit {
                     putInt("pref_quiet_hours_end_hour", picker.hour)
@@ -243,17 +320,14 @@ class SettingsPreferenceFragment : androidx.fragment.app.Fragment(), IPermission
                     }
 
                     val alarmManager = requireContext().getSystemService(Context.ALARM_SERVICE) as AlarmManager
-                    val needPermission = android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S && !alarmManager.canScheduleExactAlarms()
-                    
+                    val needPermission = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !alarmManager.canScheduleExactAlarms()
+
                     val builder = AlertDialog.Builder(requireContext())
                         .setTitle(R.string.reminder_warning_title)
                         .setMessage(R.string.reminder_warning_message)
-                        .setCancelable(false)
-                    
-                    if (needPermission) {
-                        builder.setPositiveButton(R.string.grant_permission) { dialog, _ ->
+                        .setPositiveButton(R.string.ok) { _, _ ->
                             prefs.edit { putBoolean("pref_reminder_enabled", true) }
-                            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
+                            if (needPermission) {
                                 try {
                                     val intent = Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM).apply {
                                         data = Uri.parse("package:${requireContext().packageName}")
@@ -267,27 +341,18 @@ class SettingsPreferenceFragment : androidx.fragment.app.Fragment(), IPermission
                                     }
                                 }
                             }
-                            dialog.dismiss()
                         }
-                        builder.setNeutralButton(R.string.activate_without_permission) { dialog, _ ->
-                            prefs.edit { putBoolean("pref_reminder_enabled", true) }
-                            dialog.dismiss()
+                        .setNegativeButton(R.string.cancel) { _, _ ->
+                            buttonView.setOnCheckedChangeListener(null)
+                            buttonView.isChecked = false
+                            buttonView.setOnCheckedChangeListener(this)
                         }
-                    } else {
-                        builder.setPositiveButton(R.string.btn_continue) { dialog, _ ->
-                            prefs.edit { putBoolean("pref_reminder_enabled", true) }
-                            dialog.dismiss()
+                        .setOnCancelListener {
+                            buttonView.setOnCheckedChangeListener(null)
+                            buttonView.isChecked = false
+                            buttonView.setOnCheckedChangeListener(this)
                         }
-                    }
-                    
-                    builder.setNegativeButton(R.string.cancel) { dialog, _ ->
-                        buttonView.setOnCheckedChangeListener(null)
-                        buttonView.isChecked = false
-                        buttonView.setOnCheckedChangeListener(this)
-                        prefs.edit { putBoolean("pref_reminder_enabled", false) }
-                        dialog.dismiss()
-                    }
-                    
+
                     builder.show()
                 } else {
                     prefs.edit { putBoolean("pref_reminder_enabled", false) }
@@ -295,8 +360,73 @@ class SettingsPreferenceFragment : androidx.fragment.app.Fragment(), IPermission
             }
         })
 
-        binding.switchReminderVibrate.setOnCheckedChangeListener { _, isChecked ->
-            prefs.edit { putBoolean("pref_reminder_vibrate", isChecked) }
+        binding.rowBatteryThreshold.setOnClickListener {
+            val thresholds = arrayOf("5%", "10%", "15%", "20%", "25%", "30%")
+            val values = intArrayOf(5, 10, 15, 20, 25, 30)
+            val currentThreshold = prefs.getInt("pref_battery_threshold", 15)
+            val selectedIndex = values.indexOf(currentThreshold).coerceAtLeast(0)
+
+            AlertDialog.Builder(requireContext())
+                .setTitle(R.string.pref_battery_threshold_title)
+                .setSingleChoiceItems(thresholds, selectedIndex) { dialog, which ->
+                    val chosen = values[which]
+                    prefs.edit { putInt("pref_battery_threshold", chosen) }
+                    binding.textBatteryThresholdValue.text = "$chosen%"
+                    NotificationService.instance?.runCheckReminders()
+                    dialog.dismiss()
+                }
+                .setNegativeButton(R.string.cancel, null)
+                .show()
+        }
+
+        binding.rowReminderDelay.setOnClickListener {
+            val delays: Array<CharSequence> = arrayOf(
+                getString(R.string.minutes_suffix, 1),
+                getString(R.string.minutes_suffix, 5),
+                getString(R.string.minutes_suffix, 10),
+                getString(R.string.minutes_suffix, 15),
+                getString(R.string.minutes_suffix, 30)
+            )
+            val values = intArrayOf(1, 5, 10, 15, 30)
+            val currentDelay = prefs.getInt("pref_reminder_delay", 15)
+            val selectedIndex = values.indexOf(currentDelay).coerceAtLeast(0)
+
+            AlertDialog.Builder(requireContext())
+                .setTitle(R.string.first_reminder_delay)
+                .setSingleChoiceItems(delays, selectedIndex) { dialog, which ->
+                    val chosen = values[which]
+                    prefs.edit { putInt("pref_reminder_delay", chosen) }
+                    binding.textReminderDelayValue.text = getString(R.string.minutes_suffix, chosen)
+                    NotificationService.instance?.runCheckReminders()
+                    dialog.dismiss()
+                }
+                .setNegativeButton(R.string.cancel, null)
+                .show()
+        }
+
+        binding.rowReminderInterval.setOnClickListener {
+            val intervals: Array<CharSequence> = arrayOf(
+                getString(R.string.minutes_suffix, 1),
+                getString(R.string.minutes_suffix, 5),
+                getString(R.string.minutes_suffix, 10),
+                getString(R.string.minutes_suffix, 15),
+                getString(R.string.minutes_suffix, 30)
+            )
+            val values = intArrayOf(1, 5, 10, 15, 30)
+            val currentInterval = prefs.getInt("pref_reminder_interval", 15)
+            val selectedIndex = values.indexOf(currentInterval).coerceAtLeast(0)
+
+            AlertDialog.Builder(requireContext())
+                .setTitle(R.string.reminder_interval)
+                .setSingleChoiceItems(intervals, selectedIndex) { dialog, which ->
+                    val chosen = values[which]
+                    prefs.edit { putInt("pref_reminder_interval", chosen) }
+                    binding.textReminderIntervalValue.text = getString(R.string.minutes_suffix, chosen)
+                    NotificationService.instance?.runCheckReminders()
+                    dialog.dismiss()
+                }
+                .setNegativeButton(R.string.cancel, null)
+                .show()
         }
 
         binding.switchReminderFlash.setOnCheckedChangeListener { _, isChecked ->
@@ -310,81 +440,34 @@ class SettingsPreferenceFragment : androidx.fragment.app.Fragment(), IPermission
 
         binding.rowReminderSoundPicker.setOnClickListener {
             val currentUriStr = prefs.getString("pref_reminder_sound_uri", null)
-            val currentUri = if (currentUriStr != null) Uri.parse(currentUriStr) else null
+            val currentUri = if (currentUriStr != null) Uri.parse(currentUriStr) else RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
             val intent = Intent(RingtoneManager.ACTION_RINGTONE_PICKER).apply {
                 putExtra(RingtoneManager.EXTRA_RINGTONE_TYPE, RingtoneManager.TYPE_NOTIFICATION)
-                putExtra(RingtoneManager.EXTRA_RINGTONE_TITLE, getString(R.string.select_reminder_sound))
-                putExtra(RingtoneManager.EXTRA_RINGTONE_EXISTING_URI, currentUri)
                 putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_DEFAULT, true)
                 putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_SILENT, true)
+                putExtra(RingtoneManager.EXTRA_RINGTONE_EXISTING_URI, currentUri)
             }
             ringtonePickerLauncher.launch(intent)
         }
 
-        binding.rowReminderDelay.setOnClickListener {
-            val options = arrayOf(1, 2, 5, 10, 15, 30, 60)
-            val current = prefs.getInt("pref_reminder_delay", 15)
-            val index = options.indexOf(current).takeIf { it >= 0 } ?: 4
-            AlertDialog.Builder(requireContext())
-                .setTitle(R.string.first_reminder_delay)
-                .setSingleChoiceItems(options.map { getString(R.string.minutes_suffix, it) }.toTypedArray(), index) { dialog, which ->
-                    val value = options[which]
-                    prefs.edit { putInt("pref_reminder_delay", value) }
-                    binding.textReminderDelayValue.text = getString(R.string.minutes_suffix, value)
-                    dialog.dismiss()
-                }
-                .show()
+        binding.switchReminderVibrate.setOnCheckedChangeListener { _, isChecked ->
+            prefs.edit { putBoolean("pref_reminder_vibrate", isChecked) }
         }
 
-        binding.rowReminderInterval.setOnClickListener {
-            val options = arrayOf(1, 2, 5, 10, 15, 30, 60)
-            val current = prefs.getInt("pref_reminder_interval", 15)
-            val index = options.indexOf(current).takeIf { it >= 0 } ?: 4
-            AlertDialog.Builder(requireContext())
-                .setTitle(R.string.reminder_interval)
-                .setSingleChoiceItems(options.map { getString(R.string.minutes_suffix, it) }.toTypedArray(), index) { dialog, which ->
-                    val value = options[which]
-                    prefs.edit { putInt("pref_reminder_interval", value) }
-                    binding.textReminderIntervalValue.text = getString(R.string.minutes_suffix, value)
-                    dialog.dismiss()
-                }
-                .show()
-        }
-
-        binding.rowBatteryThreshold.setOnClickListener {
-            val options = arrayOf(5, 10, 15, 20, 25, 30)
-            val current = prefs.getInt("pref_battery_threshold", 15)
-            val index = options.indexOf(current).takeIf { it >= 0 } ?: 2
-            AlertDialog.Builder(requireContext())
-                .setTitle(R.string.pref_battery_threshold_title)
-                .setSingleChoiceItems(options.map { "$it%" }.toTypedArray(), index) { dialog, which ->
-                    val value = options[which]
-                    prefs.edit { putInt("pref_battery_threshold", value) }
-                    binding.textBatteryThresholdValue.text = "$value%"
-                    dialog.dismiss()
-                    NotificationService.instance?.runCheckReminders()
-                }
-                .show()
-        }
-
-        binding.rowContactsAll.setOnClickListener {
-            if (!binding.radioContactsAll.isChecked) {
-                binding.radioContactsAll.isChecked = true
-                binding.radioContactsOnly.isChecked = false
-                prefs.edit {
-                    putBoolean("settings_contacts", false)
-                    putBoolean("settings_all", true)
-                }
+        binding.radioContactsAll.setOnClickListener {
+            binding.radioContactsAll.isChecked = true
+            binding.radioContactsOnly.isChecked = false
+            prefs.edit {
+                putBoolean("settings_all", true)
+                putBoolean("settings_contacts", false)
             }
         }
 
-        binding.rowContactsOnly.setOnClickListener {
-            if (!binding.radioContactsOnly.isChecked) {
-                if (!permissionHelper.contactsHasPermission()) {
-                    permissionHelper.askPermission(Manifest.permission.READ_CONTACTS)
-                } else {
-                    enableContactsOnly()
-                }
+        binding.radioContactsOnly.setOnClickListener {
+            if (permissionHelper.contactsHasPermission()) {
+                enableContactsOnly()
+            } else {
+                permissionHelper.askPermission(Manifest.permission.READ_CONTACTS)
             }
         }
 
@@ -418,7 +501,181 @@ class SettingsPreferenceFragment : androidx.fragment.app.Fragment(), IPermission
         }
 
         binding.cardDiagnostics.setOnClickListener {
-            showPermissionDiagnosticsDialog()
+            diagnosticsHelper.showDialog()
+        }
+
+        // Screen Flash Listeners
+        binding.rowScreenFlashMode.setOnClickListener {
+            showScreenFlashModeDialog()
+        }
+
+        binding.rowScreenColorCalls.setOnClickListener {
+            showColorPickerDialog(
+                getString(R.string.screen_flash_color_calls_title),
+                "pref_screen_flash_color_calls",
+                ScreenFlashController.COLOR_CALLS_DEFAULT,
+                binding.indicatorColorCalls,
+                binding.textScreenColorCallsValue
+            )
+        }
+
+        binding.rowScreenColorSms.setOnClickListener {
+            showColorPickerDialog(
+                getString(R.string.screen_flash_color_sms_title),
+                "pref_screen_flash_color_sms",
+                ScreenFlashController.COLOR_SMS_DEFAULT,
+                binding.indicatorColorSms,
+                binding.textScreenColorSmsValue
+            )
+        }
+
+        binding.rowScreenColorApps.setOnClickListener {
+            showColorPickerDialog(
+                getString(R.string.screen_flash_color_apps_title),
+                "pref_screen_flash_color_apps",
+                ScreenFlashController.COLOR_APPS_DEFAULT,
+                binding.indicatorColorApps,
+                binding.textScreenColorAppsValue
+            )
+        }
+
+        // Backup & Restore Listeners
+        binding.rowExportConfig.setOnClickListener {
+            val defaultName = "flashalert_config_${SimpleDateFormat("yyyyMMdd", Locale.getDefault()).format(Date())}.json"
+            exportConfigLauncher.launch(defaultName)
+        }
+
+        binding.rowImportConfig.setOnClickListener {
+            AlertDialog.Builder(requireContext())
+                .setTitle(R.string.import_config_confirm_title)
+                .setMessage(R.string.import_config_confirm_desc)
+                .setPositiveButton(R.string.ok) { _, _ ->
+                    importConfigLauncher.launch(arrayOf("application/json", "text/*", "*/*"))
+                }
+                .setNegativeButton(R.string.cancel, null)
+                .show()
+        }
+    }
+
+    private fun showScreenFlashModeDialog() {
+        val modes: Array<CharSequence> = arrayOf(
+            getString(R.string.screen_flash_mode_camera_only),
+            getString(R.string.screen_flash_mode_screen_only),
+            getString(R.string.screen_flash_mode_both)
+        )
+        val modeValues = arrayOf(
+            ScreenFlashController.MODE_CAMERA_ONLY,
+            ScreenFlashController.MODE_SCREEN_ONLY,
+            ScreenFlashController.MODE_BOTH
+        )
+        val currentMode = prefs.getString("pref_screen_flash_mode", ScreenFlashController.MODE_CAMERA_ONLY)
+        val selectedIndex = modeValues.indexOf(currentMode).coerceAtLeast(0)
+
+        AlertDialog.Builder(requireContext())
+            .setTitle(R.string.screen_flash_mode_title)
+            .setSingleChoiceItems(modes, selectedIndex) { dialog, which ->
+                val chosenMode = modeValues[which]
+                prefs.edit { putString("pref_screen_flash_mode", chosenMode) }
+                updateScreenFlashModeSummary()
+                dialog.dismiss()
+
+                if ((chosenMode == ScreenFlashController.MODE_SCREEN_ONLY || chosenMode == ScreenFlashController.MODE_BOTH) &&
+                    Build.VERSION.SDK_INT >= Build.VERSION_CODES.M &&
+                    !Settings.canDrawOverlays(requireContext())
+                ) {
+                    try {
+                        val intent = Intent(
+                            Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                            Uri.parse("package:${requireContext().packageName}")
+                        )
+                        startActivity(intent)
+                    } catch (e: Exception) {
+                        // Ignore
+                    }
+                }
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
+    }
+
+    private fun updateScreenFlashModeSummary() {
+        val mode = prefs.getString("pref_screen_flash_mode", ScreenFlashController.MODE_CAMERA_ONLY)
+        binding.textScreenFlashModeSummary.text = when (mode) {
+            ScreenFlashController.MODE_SCREEN_ONLY -> getString(R.string.screen_flash_mode_screen_only)
+            ScreenFlashController.MODE_BOTH -> getString(R.string.screen_flash_mode_both)
+            else -> getString(R.string.screen_flash_mode_camera_only)
+        }
+    }
+
+    private fun showColorPickerDialog(
+        title: String,
+        prefKey: String,
+        defaultHex: String,
+        indicatorView: android.view.View,
+        textView: android.widget.TextView
+    ) {
+        val colorNames: Array<CharSequence> = arrayOf(
+            getString(R.string.screen_flash_color_white),
+            getString(R.string.screen_flash_color_yellow),
+            getString(R.string.screen_flash_color_red),
+            getString(R.string.screen_flash_color_green),
+            getString(R.string.screen_flash_color_blue),
+            getString(R.string.screen_flash_color_cyan),
+            getString(R.string.screen_flash_color_magenta)
+        )
+        val colorHexes = arrayOf(
+            "#FFFFFF",
+            "#FFD600",
+            "#FF1744",
+            "#4CAF50",
+            "#2979FF",
+            "#00E5FF",
+            "#E040FB"
+        )
+        val currentHex = prefs.getString(prefKey, defaultHex) ?: defaultHex
+        val selectedIndex = colorHexes.indexOf(currentHex).coerceAtLeast(0)
+
+        AlertDialog.Builder(requireContext())
+            .setTitle(title)
+            .setSingleChoiceItems(colorNames, selectedIndex) { dialog, which ->
+                val chosenHex = colorHexes[which]
+                prefs.edit { putString(prefKey, chosenHex) }
+                updateColorIndicator(indicatorView, textView, prefKey, defaultHex)
+                dialog.dismiss()
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
+    }
+
+    private fun updateColorIndicator(
+        indicatorView: android.view.View,
+        textView: android.widget.TextView,
+        prefKey: String,
+        defaultHex: String
+    ) {
+        val hex = prefs.getString(prefKey, defaultHex) ?: defaultHex
+        val colorInt = try {
+            Color.parseColor(hex)
+        } catch (e: Exception) {
+            Color.WHITE
+        }
+
+        val shape = GradientDrawable().apply {
+            shape = GradientDrawable.OVAL
+            setColor(colorInt)
+            setStroke(dpToPx(1), Color.GRAY)
+        }
+        indicatorView.background = shape
+
+        textView.text = when (hex.uppercase()) {
+            "#FFFFFF" -> getString(R.string.screen_flash_color_white)
+            "#FFD600" -> getString(R.string.screen_flash_color_yellow)
+            "#FF1744" -> getString(R.string.screen_flash_color_red)
+            "#4CAF50" -> getString(R.string.screen_flash_color_green)
+            "#2979FF" -> getString(R.string.screen_flash_color_blue)
+            "#00E5FF" -> getString(R.string.screen_flash_color_cyan)
+            "#E040FB" -> getString(R.string.screen_flash_color_magenta)
+            else -> hex
         }
     }
 
@@ -459,9 +716,9 @@ class SettingsPreferenceFragment : androidx.fragment.app.Fragment(), IPermission
         }
         if (isRequestingFromDiagnostics) {
             isRequestingFromDiagnostics = false
-            showPermissionDiagnosticsDialog()
-        } else if (diagnosticDialog?.isShowing == true) {
-            refreshDiagnostics()
+            diagnosticsHelper.showDialog()
+        } else if (diagnosticsHelper.isShowing) {
+            diagnosticsHelper.refreshDiagnostics()
         }
     }
 
@@ -489,252 +746,18 @@ class SettingsPreferenceFragment : androidx.fragment.app.Fragment(), IPermission
         super.onResume()
         if (isRequestingFromDiagnostics) {
             isRequestingFromDiagnostics = false
-            showPermissionDiagnosticsDialog()
-        } else if (diagnosticDialog?.isShowing == true) {
-            refreshDiagnostics()
+            diagnosticsHelper.showDialog()
+        } else if (diagnosticsHelper.isShowing) {
+            diagnosticsHelper.refreshDiagnostics()
         }
-    }
-
-    private fun showPermissionDiagnosticsDialog() {
-        val context = requireContext()
-        val builder = AlertDialog.Builder(context)
-        builder.setTitle(R.string.permission_diagnostic_title)
-
-        val scrollView = androidx.core.widget.NestedScrollView(context).apply {
-            layoutParams = android.view.ViewGroup.LayoutParams(
-                android.view.ViewGroup.LayoutParams.MATCH_PARENT,
-                android.view.ViewGroup.LayoutParams.WRAP_CONTENT
-            )
-        }
-
-        val container = LinearLayout(context).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(dpToPx(16), dpToPx(16), dpToPx(16), dpToPx(16))
-            layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            )
-        }
-        scrollView.addView(container)
-        builder.setView(scrollView)
-
-        builder.setPositiveButton(R.string.ok) { dialog, _ -> dialog.dismiss() }
-        val dialog = builder.create()
-        diagnosticDialog = dialog
-        diagnosticContainer = container
-        refreshDiagnostics()
-        dialog.show()
-    }
-
-    private fun requestDiagnosticPermission(action: () -> Unit) {
-        isRequestingFromDiagnostics = true
-        diagnosticDialog?.dismiss()
-        action()
-    }
-
-    private fun refreshDiagnostics() {
-        val container = diagnosticContainer ?: return
-        container.removeAllViews()
-
-        // 1. Camera (Only required for SDK < 30)
-        val cameraGranted = android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R || permissionHelper.cameraHasPermission()
-        addDiagnosticRow(
-            container,
-            R.drawable.ic_flash_enabled,
-            R.string.permission_camera_title,
-            R.string.permission_camera_desc,
-            cameraGranted
-        ) {
-            requestDiagnosticPermission {
-                permissionHelper.askPermission(Manifest.permission.CAMERA)
-            }
-        }
-
-        // 2. Notification Access
-        val notifGranted = permissionHelper.canReadNotifications()
-        addDiagnosticRow(
-            container,
-            R.drawable.ic_notifications,
-            R.string.permission_notification_title,
-            R.string.permission_notification_desc,
-            notifGranted
-        ) {
-            requestDiagnosticPermission {
-                permissionHelper.buildNotificationServiceAlertDialog().show()
-            }
-        }
-
-        // 3. SMS
-        val smsGranted = permissionHelper.smsHasPermission()
-        addDiagnosticRow(
-            container,
-            R.drawable.ic_sms,
-            R.string.permission_sms_title,
-            R.string.permission_sms_desc,
-            smsGranted
-        ) {
-            requestDiagnosticPermission {
-                permissionHelper.askPermission(Manifest.permission.RECEIVE_SMS, Manifest.permission.RECEIVE_MMS)
-            }
-        }
-
-        // 4. Calls
-        val callGranted = permissionHelper.callHasPermission()
-        addDiagnosticRow(
-            container,
-            R.drawable.ic_call,
-            R.string.permission_calls_title,
-            R.string.permission_calls_desc,
-            callGranted
-        ) {
-            requestDiagnosticPermission {
-                permissionHelper.askPermission(Manifest.permission.READ_PHONE_STATE, Manifest.permission.READ_CALL_LOG)
-            }
-        }
-
-        // 5. Contacts
-        val contactsGranted = permissionHelper.contactsHasPermission()
-        addDiagnosticRow(
-            container,
-            R.drawable.ic_contacts_24dp,
-            R.string.permission_contacts_title,
-            R.string.permission_contacts_desc,
-            contactsGranted
-        ) {
-            requestDiagnosticPermission {
-                permissionHelper.askPermission(Manifest.permission.READ_CONTACTS)
-            }
-        }
-
-        // 6. Exact Alarms
-        val alarmManager = requireContext().getSystemService(Context.ALARM_SERVICE) as AlarmManager
-        val alarmsGranted = android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.S || alarmManager.canScheduleExactAlarms()
-        addDiagnosticRow(
-            container,
-            R.drawable.ic_android_24dp,
-            R.string.permission_alarms_title,
-            R.string.permission_alarms_desc,
-            alarmsGranted
-        ) {
-            requestDiagnosticPermission {
-                if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
-                    try {
-                        val intent = Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM).apply {
-                            data = Uri.parse("package:${requireContext().packageName}")
-                        }
-                        startActivity(intent)
-                    } catch (e: Exception) {
-                        try {
-                            startActivity(Intent(Settings.ACTION_SETTINGS))
-                        } catch (ex: Exception) {
-                            // Ignore
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    private fun addDiagnosticRow(
-        container: LinearLayout,
-        iconRes: Int,
-        titleRes: Int,
-        descRes: Int,
-        isGranted: Boolean,
-        onRequest: () -> Unit
-    ) {
-        val context = requireContext()
-        val row = LinearLayout(context).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = android.view.Gravity.CENTER_VERTICAL
-            setPadding(0, dpToPx(8), 0, dpToPx(8))
-            layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            )
-        }
-
-        val imageView = ImageView(context).apply {
-            setImageResource(iconRes)
-            layoutParams = LinearLayout.LayoutParams(dpToPx(24), dpToPx(24)).apply {
-                marginEnd = dpToPx(16)
-            }
-            val typedValue = android.util.TypedValue()
-            context.theme.resolveAttribute(android.R.attr.colorPrimary, typedValue, true)
-            imageTintList = android.content.res.ColorStateList.valueOf(typedValue.data)
-        }
-        row.addView(imageView)
-
-        val textContainer = LinearLayout(context).apply {
-            orientation = LinearLayout.VERTICAL
-            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
-                marginEnd = dpToPx(16)
-            }
-        }
-
-        val titleView = TextView(context).apply {
-            text = getString(titleRes)
-            setTextAppearance(android.R.style.TextAppearance_Medium)
-            textSize = 15f
-        }
-        textContainer.addView(titleView)
-
-        val descView = TextView(context).apply {
-            text = getString(descRes)
-            setTextAppearance(android.R.style.TextAppearance_Small)
-            setTextColor(ContextCompat.getColor(context, android.R.color.darker_gray))
-        }
-        textContainer.addView(descView)
-        row.addView(textContainer)
-
-        if (isGranted) {
-            val badge = TextView(context).apply {
-                text = getString(R.string.permission_status_authorized)
-                setTextColor(ContextCompat.getColor(context, android.R.color.holo_green_dark))
-                setTextAppearance(android.R.style.TextAppearance_Medium)
-                textSize = 14f
-                setPadding(dpToPx(8), dpToPx(4), dpToPx(8), dpToPx(4))
-                gravity = android.view.Gravity.CENTER
-            }
-            row.addView(badge)
-        } else {
-            val button = com.google.android.material.button.MaterialButton(context).apply {
-                text = getString(R.string.btn_grant)
-                textSize = 12f
-                setPadding(dpToPx(8), dpToPx(4), dpToPx(8), dpToPx(4))
-                layoutParams = LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.WRAP_CONTENT,
-                    dpToPx(36)
-                )
-                setOnClickListener {
-                    onRequest()
-                }
-            }
-            row.addView(button)
-        }
-
-        container.addView(row)
-
-        val separator = android.view.View(context).apply {
-            layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                dpToPx(1)
-            ).apply {
-                topMargin = dpToPx(4)
-                bottomMargin = dpToPx(4)
-            }
-            setBackgroundColor(ContextCompat.getColor(context, android.R.color.darker_gray))
-            alpha = 0.2f
-        }
-        container.addView(separator)
     }
 
     private fun updateQuietHoursStartDisplay(hour: Int, minute: Int) {
-        binding.textQuietHoursStartValue.text = String.format(java.util.Locale.getDefault(), "%02d:%02d", hour, minute)
+        binding.textQuietHoursStartValue.text = String.format(Locale.getDefault(), "%02d:%02d", hour, minute)
     }
 
     private fun updateQuietHoursEndDisplay(hour: Int, minute: Int) {
-        binding.textQuietHoursEndValue.text = String.format(java.util.Locale.getDefault(), "%02d:%02d", hour, minute)
+        binding.textQuietHoursEndValue.text = String.format(Locale.getDefault(), "%02d:%02d", hour, minute)
     }
 
     private fun updateQuietHoursVisibility(enabled: Boolean) {
@@ -752,8 +775,7 @@ class SettingsPreferenceFragment : androidx.fragment.app.Fragment(), IPermission
 
     override fun onDestroyView() {
         super.onDestroyView()
-        diagnosticDialog = null
-        diagnosticContainer = null
+        diagnosticsHelper.cleanUp()
         _binding = null
     }
 }

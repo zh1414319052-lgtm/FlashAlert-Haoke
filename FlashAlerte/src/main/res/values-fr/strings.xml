@@ -161,4 +161,45 @@
     <!-- Info Action Buttons -->
     <string name="btn_report_bug">Signaler un bug</string>
     <string name="btn_donate">Soutenir le projet</string>
+
+    <!-- Permission Diagnostics Strings -->
+    <string name="permission_overlay_title">Afficher par-dessus d\'autres applications</string>
+    <string name="permission_overlay_desc">Permet d\'afficher les flashs d\'écran par-dessus les autres applications ou en veille</string>
+
+    <!-- Widget Strings -->
+    <string name="widget_name">Bascule FlashAlert</string>
+    <string name="widget_description">Widget 1x1 pour activer ou désactiver FlashAlert rapidement</string>
+    <string name="widget_toggled_on">FlashAlert activé</string>
+    <string name="widget_toggled_off">FlashAlert désactivé</string>
+
+    <!-- Screen Flash Strings -->
+    <string name="screen_flash_section_title">Flash écran (Alternative)</string>
+    <string name="screen_flash_mode_title">Mode de flash</string>
+    <string name="screen_flash_mode_camera_only">Flash caméra uniquement</string>
+    <string name="screen_flash_mode_screen_only">Flash écran uniquement</string>
+    <string name="screen_flash_mode_both">Flash caméra et écran</string>
+    <string name="screen_flash_mode_summary">Choisir d\'utiliser le flash caméra, l\'écran ou les deux</string>
+    <string name="screen_flash_color_calls_title">Couleur d\'écran pour Appels</string>
+    <string name="screen_flash_color_sms_title">Couleur d\'écran pour SMS</string>
+    <string name="screen_flash_color_apps_title">Couleur d\'écran pour Notifications</string>
+    <string name="screen_flash_color_white">Blanc</string>
+    <string name="screen_flash_color_yellow">Jaune</string>
+    <string name="screen_flash_color_red">Rouge</string>
+    <string name="screen_flash_color_green">Vert</string>
+    <string name="screen_flash_color_blue">Bleu</string>
+    <string name="screen_flash_color_cyan">Cyan</string>
+    <string name="screen_flash_color_magenta">Magenta</string>
+
+    <!-- Config Import / Export Strings -->
+    <string name="config_backup_section_title">Sauvegarde et Restauration</string>
+    <string name="export_config_title">Exporter la configuration</string>
+    <string name="export_config_desc">Enregistrer les réglages, profils et sélections d\'apps dans un fichier JSON</string>
+    <string name="import_config_title">Importer une configuration</string>
+    <string name="import_config_desc">Restaurer vos paramètres depuis une sauvegarde précédente</string>
+    <string name="export_config_success">Configuration exportée avec succès</string>
+    <string name="export_config_failed">Échec de l\'exportation de la configuration</string>
+    <string name="import_config_success">Configuration importée avec succès</string>
+    <string name="import_config_failed">Échec de l\'importation (fichier invalide ou corrompu)</string>
+    <string name="import_config_confirm_title">Importer une configuration</string>
+    <string name="import_config_confirm_desc">L\'importation de cette configuration va remplacer vos paramètres actuels. Continuer ?</string>
 </resources>

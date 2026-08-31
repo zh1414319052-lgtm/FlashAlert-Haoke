@@ -171,4 +171,45 @@
     <!-- Info Action Buttons -->
     <string name="btn_report_bug">Report a Bug</string>
     <string name="btn_donate">Support the Project</string>
+
+    <!-- Permission Diagnostics Strings -->
+    <string name="permission_overlay_title">Display Over Other Apps</string>
+    <string name="permission_overlay_desc">Allows screen flash alerts to display while using other apps or when locked</string>
+
+    <!-- Widget Strings -->
+    <string name="widget_name">FlashAlert Toggle</string>
+    <string name="widget_description">Quick 1x1 widget to toggle FlashAlert ON/OFF</string>
+    <string name="widget_toggled_on">FlashAlert enabled</string>
+    <string name="widget_toggled_off">FlashAlert disabled</string>
+
+    <!-- Screen Flash Strings -->
+    <string name="screen_flash_section_title">Screen Flash (Alternative)</string>
+    <string name="screen_flash_mode_title">Flash Output Mode</string>
+    <string name="screen_flash_mode_camera_only">Camera Flash Only</string>
+    <string name="screen_flash_mode_screen_only">Screen Flash Only</string>
+    <string name="screen_flash_mode_both">Camera and Screen Flash</string>
+    <string name="screen_flash_mode_summary">Choose whether to flash camera, screen, or both</string>
+    <string name="screen_flash_color_calls_title">Screen Color for Calls</string>
+    <string name="screen_flash_color_sms_title">Screen Color for SMS</string>
+    <string name="screen_flash_color_apps_title">Screen Color for Notifications</string>
+    <string name="screen_flash_color_white">White</string>
+    <string name="screen_flash_color_yellow">Yellow</string>
+    <string name="screen_flash_color_red">Red</string>
+    <string name="screen_flash_color_green">Green</string>
+    <string name="screen_flash_color_blue">Blue</string>
+    <string name="screen_flash_color_cyan">Cyan</string>
+    <string name="screen_flash_color_magenta">Magenta</string>
+
+    <!-- Config Import / Export Strings -->
+    <string name="config_backup_section_title">Backup and Restore</string>
+    <string name="export_config_title">Export Configuration</string>
+    <string name="export_config_desc">Save current settings, custom profiles and app selections to a JSON file</string>
+    <string name="import_config_title">Import Configuration</string>
+    <string name="import_config_desc">Restore settings and profiles from a previous backup file</string>
+    <string name="export_config_success">Configuration exported successfully</string>
+    <string name="export_config_failed">Failed to export configuration</string>
+    <string name="import_config_success">Configuration imported successfully</string>
+    <string name="import_config_failed">Failed to import configuration (invalid or corrupted file)</string>
+    <string name="import_config_confirm_title">Import Configuration</string>
+    <string name="import_config_confirm_desc">Importing this configuration will overwrite your current settings. Continue?</string>
 </resources>

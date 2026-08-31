@@ -162,4 +162,45 @@
     <!-- Info Action Buttons -->
     <string name="btn_report_bug">Fehler melden</string>
     <string name="btn_donate">Projekt unterstützen</string>
+
+    <!-- Permission Diagnostics Strings -->
+    <string name="permission_overlay_title">Über anderen Apps anzeigen</string>
+    <string name="permission_overlay_desc">Ermöglicht die Anzeige von Bildschirmblitz-Benachrichtigungen über anderen Apps</string>
+
+    <!-- Widget Strings -->
+    <string name="widget_name">FlashAlert Umschalter</string>
+    <string name="widget_description">1x1-Widget zum schnellen Ein- und Ausschalten von FlashAlert</string>
+    <string name="widget_toggled_on">FlashAlert aktiviert</string>
+    <string name="widget_toggled_off">FlashAlert deaktiviert</string>
+
+    <!-- Screen Flash Strings -->
+    <string name="screen_flash_section_title">Bildschirmblitz (Alternative)</string>
+    <string name="screen_flash_mode_title">Blitz-Ausgabemodus</string>
+    <string name="screen_flash_mode_camera_only">Nur Kamerablitz</string>
+    <string name="screen_flash_mode_screen_only">Nur Bildschirmblitz</string>
+    <string name="screen_flash_mode_both">Kamera- und Bildschirmblitz</string>
+    <string name="screen_flash_mode_summary">Wählen Sie zwischen Kamerablitz, Bildschirmblitz oder beidem</string>
+    <string name="screen_flash_color_calls_title">Bildschirmfarbe für Anrufe</string>
+    <string name="screen_flash_color_sms_title">Bildschirmfarbe für SMS</string>
+    <string name="screen_flash_color_apps_title">Bildschirmfarbe für Benachrichtigungen</string>
+    <string name="screen_flash_color_white">Weiß</string>
+    <string name="screen_flash_color_yellow">Gelb</string>
+    <string name="screen_flash_color_red">Rot</string>
+    <string name="screen_flash_color_green">Grün</string>
+    <string name="screen_flash_color_blue">Blau</string>
+    <string name="screen_flash_color_cyan">Cyan</string>
+    <string name="screen_flash_color_magenta">Magenta</string>
+
+    <!-- Config Import / Export Strings -->
+    <string name="config_backup_section_title">Sicherung und Wiederherstellung</string>
+    <string name="export_config_title">Konfiguration exportieren</string>
+    <string name="export_config_desc">Einstellungen, benutzerdefinierte Profile und App-Auswahl in JSON-Datei speichern</string>
+    <string name="import_config_title">Konfiguration importieren</string>
+    <string name="import_config_desc">Einstellungen und Profile aus Sicherungsdatei wiederherstellen</string>
+    <string name="export_config_success">Konfiguration erfolgreich exportiert</string>
+    <string name="export_config_failed">Fehler beim Exportieren der Konfiguration</string>
+    <string name="import_config_success">Konfiguration erfolgreich importiert</string>
+    <string name="import_config_failed">Fehler beim Importieren (ungültige Datei)</string>
+    <string name="import_config_confirm_title">Konfiguration importieren</string>
+    <string name="import_config_confirm_desc">Beim Importieren werden Ihre aktuellen Einstellungen überschrieben. Fortfahren?</string>
 </resources>
