@@ -1,13 +1,10 @@
 package fr.jnda.android.flashalert.ui
 
-import android.content.Context.TELECOM_SERVICE
 import android.content.Intent
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
-import android.provider.Telephony
-import android.telecom.TelecomManager
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -120,7 +117,10 @@ class AppListFragment : Fragment() {
         appScope.launch(Dispatchers.IO) {
             appEntry.clearAll()
             fullAppList.clear()
-            loadApps()
+            fullAppList = scanInstalledApps(emptyList())
+            withContext(Dispatchers.Main) {
+                applyFilter()
+            }
         }
     }
 
@@ -128,12 +128,7 @@ class AppListFragment : Fragment() {
         showLoading(true)
         appScope.launch(Dispatchers.IO) {
             val dbApps = appEntry.getAllApps()
-            
-            if (dbApps.isEmpty()) {
-                scanInstalledApps()
-            } else {
-                fullAppList = dbApps.toMutableList()
-            }
+            fullAppList = scanInstalledApps(dbApps)
             
             withContext(Dispatchers.Main) {
                 applyFilter()
@@ -142,7 +137,7 @@ class AppListFragment : Fragment() {
         }
     }
 
-    private suspend fun scanInstalledApps() {
+    private suspend fun scanInstalledApps(dbApps: List<AppItem>): MutableList<AppItem> {
         val pm = requireContext().packageManager
         val mainIntent = Intent(Intent.ACTION_MAIN, null).apply {
             addCategory(Intent.CATEGORY_LAUNCHER)
@@ -154,28 +149,36 @@ class AppListFragment : Fragment() {
             pm.queryIntentActivities(mainIntent, 0)
         }
         
-        val defaultSMS = Telephony.Sms.getDefaultSmsPackage(requireContext())
-        val telecomManager = requireContext().getSystemService(TELECOM_SERVICE) as TelecomManager?
-        val defaultDialer = telecomManager?.defaultDialerPackage
         val myPackageName = requireContext().packageName
-        
+        val dbMap = dbApps.associateBy { it.packageId }
         val scannedApps = mutableListOf<AppItem>()
         val seenPackages = mutableSetOf<String>()
         
         resolveInfos.forEach { resolveInfo ->
             val appInfo = resolveInfo.activityInfo.applicationInfo
             val pkgName = appInfo.packageName
-            if (pkgName != defaultSMS && pkgName != defaultDialer && pkgName != myPackageName && seenPackages.add(pkgName)) {
-                val appItem = AppItem(
-                    pm.getApplicationLabel(appInfo).toString(),
-                    pkgName,
-                    false
-                )
-                scannedApps.add(appItem)
-                appEntry.insertAppItem(appItem)
+            if (pkgName != myPackageName && seenPackages.add(pkgName)) {
+                val existingItem = dbMap[pkgName]
+                if (existingItem != null) {
+                    scannedApps.add(existingItem)
+                } else {
+                    val appLabel = try {
+                        pm.getApplicationLabel(appInfo).toString()
+                    } catch (e: Exception) {
+                        pkgName
+                    }.ifBlank { pkgName }
+
+                    val appItem = AppItem(
+                        appLabel,
+                        pkgName,
+                        false
+                    )
+                    scannedApps.add(appItem)
+                    appEntry.insertAppItem(appItem)
+                }
             }
         }
-        fullAppList = scannedApps
+        return scannedApps
     }
 
     private fun applyFilter() {
@@ -200,7 +203,8 @@ class AppListFragment : Fragment() {
             
             try {
                 val appInfo = pm.getApplicationInfo(app.packageId, 0)
-                (appInfo.flags and ApplicationInfo.FLAG_SYSTEM) == 0
+                (appInfo.flags and ApplicationInfo.FLAG_SYSTEM) == 0 ||
+                (appInfo.flags and ApplicationInfo.FLAG_UPDATED_SYSTEM_APP) != 0
             } catch (e: PackageManager.NameNotFoundException) {
                 true 
             }
