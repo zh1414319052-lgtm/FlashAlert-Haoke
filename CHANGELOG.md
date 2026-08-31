@@ -1,3 +1,8 @@
+## 2.9.1
+* Actualisation dynamique de la liste des applications au chargement de l'écran (#98)
+* Détection et ajout automatique en base des nouvelles applications installées (#98)
+* Prise en charge des applications SMS et Téléphone personnalisées dans le sélecteur (#98)
+
 ## 2.9.0
 * Ajout d'un écran d'onboarding en 3 étapes avec demande groupée de permissions au premier lancement (#76)
 * Animation visuelle pulsée lors du test de flash de séquence dans la configuration (#77)

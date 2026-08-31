@@ -1,0 +1,3 @@
+- Dynamic installed applications refresh on screen open (#98).
+- Automatically detect and include newly installed apps (#98).
+- Support custom SMS and Dialer apps in the notification picker (#98).

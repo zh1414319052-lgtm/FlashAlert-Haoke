@@ -1,0 +1,3 @@
+- Dynamische Aktualisierung der installierten Apps beim Öffnen (#98).
+- Automatische Erkennung und Anzeige neu installierter Apps (#98).
+- Unterstützung für benutzerdefinierte SMS- und Telefon-Apps in der Benachrichtigungsauswahl (#98).

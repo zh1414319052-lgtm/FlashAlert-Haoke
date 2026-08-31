@@ -1,0 +1,3 @@
+- Actualisation dynamique de la liste des applications à l'ouverture (#98).
+- Détection et ajout automatique des nouvelles applications installées (#98).
+- Prise en charge des applications SMS et Téléphone personnalisées dans le sélecteur (#98).
