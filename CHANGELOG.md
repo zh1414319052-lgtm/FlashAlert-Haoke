@@ -1,3 +1,10 @@
+## 3.0.0
+* Refactoring modulaire de NotificationService et des diagnostics de permissions (#88)
+* Ajout d'un widget d'écran d'accueil 1x1 avec bascule rapide ON/OFF (#84)
+* Flash d'écran avec bordures lumineuses (Edge Lighting) non-bloquantes et couleurs personnalisables (#85)
+* Sauvegarde et restauration de la configuration complète en JSON (#86)
+* Mise à jour des dépendances et de Gradle 9.7.1
+
 ## 2.9.1
 * Actualisation dynamique de la liste des applications au chargement de l'écran (#98)
 * Détection et ajout automatique en base des nouvelles applications installées (#98)

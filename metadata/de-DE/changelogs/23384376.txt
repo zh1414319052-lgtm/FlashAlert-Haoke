@@ -1,0 +1,5 @@
+- Modulares Refactoring von NotificationService und Berechtigungsdiagnose (#88).
+- Schnelles 1x1-Startbildschirm-Widget zum Ein-/Ausschalten von FlashAlert (#84).
+- Bildschirmblitz mit nicht-störender Randbeleuchtung (Edge Lighting) und anpassbaren Farben für Anrufe, SMS und Benachrichtigungen (#85).
+- Vollständige Sicherung und Wiederherstellung der Konfiguration über JSON-Export/Import (#86).
+- Aktualisierte Abhängigkeiten und Gradle 9.7.1.

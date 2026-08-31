@@ -1,0 +1,5 @@
+- Refactoring modulaire de NotificationService et des diagnostics de permissions (#88).
+- Widget d'écran d'accueil 1x1 avec bascule rapide ON/OFF (#84).
+- Flash d'écran avec bordures lumineuses (Edge Lighting) non-bloquantes et couleurs personnalisables (#85).
+- Sauvegarde et restauration de la configuration complète en JSON (#86).
+- Mise à jour des dépendances et de Gradle 9.7.1.

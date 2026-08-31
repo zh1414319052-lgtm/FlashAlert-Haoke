@@ -1,0 +1,5 @@
+- Modular refactoring of NotificationService and permission diagnostics (#88).
+- Quick 1x1 home screen widget to toggle FlashAlert ON/OFF (#84).
+- Screen flash with non-intrusive Edge Lighting and customizable colors for calls, SMS, and notifications (#85).
+- Full configuration backup and restore via JSON export/import (#86).
+- Updated dependencies and Gradle 9.7.1.
