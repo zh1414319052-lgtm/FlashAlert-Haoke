@@ -116,6 +116,20 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/flash_alert_widget_info" />
         </receiver>
+        <receiver
+            android:name=".ui.FlashAlertControlWidget"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="fr.jnda.android.flashalert.ACTION_TOGGLE_CONTROL_MASTER" />
+                <action android:name="fr.jnda.android.flashalert.ACTION_TOGGLE_CONTROL_CALLS" />
+                <action android:name="fr.jnda.android.flashalert.ACTION_TOGGLE_CONTROL_SMS" />
+                <action android:name="fr.jnda.android.flashalert.ACTION_TOGGLE_CONTROL_APPS" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/flash_alert_control_widget_info" />
+        </receiver>
 
         <service
             android:name=".ui.FlashTile"

@@ -37,6 +37,7 @@ class NotificationServiceTest {
             val preferenceManagerField = NotificationService::class.java.getDeclaredField("preferenceManager")
             preferenceManagerField.isAccessible = true
             preferenceManagerField.set(notificationService, mockPrefs)
+            `when`(mockPrefs.getBoolean(org.mockito.ArgumentMatchers.eq("event_apps"), org.mockito.ArgumentMatchers.anyBoolean())).thenReturn(true)
         } catch (e: Exception) {
             e.printStackTrace()
         }

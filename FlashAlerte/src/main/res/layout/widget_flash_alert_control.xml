@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_control_container"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_widget_control_bar"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:padding="6dp"
+    android:weightSum="4">
+
+    <!-- Bouton Master ON/OFF -->
+    <FrameLayout
+        android:id="@+id/btn_widget_master"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:layout_margin="3dp"
+        android:background="@drawable/bg_widget_item_active"
+        android:clickable="true"
+        android:focusable="true">
+
+        <ImageView
+            android:id="@+id/icon_widget_master"
+            android:layout_width="28dp"
+            android:layout_height="28dp"
+            android:layout_gravity="center"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_flash_enabled"
+            android:contentDescription="@string/widget_name" />
+    </FrameLayout>
+
+    <!-- Bouton Appels -->
+    <FrameLayout
+        android:id="@+id/btn_widget_calls"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:layout_margin="3dp"
+        android:background="@drawable/bg_widget_item_active"
+        android:clickable="true"
+        android:focusable="true">
+
+        <ImageView
+            android:id="@+id/icon_widget_calls"
+            android:layout_width="28dp"
+            android:layout_height="28dp"
+            android:layout_gravity="center"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_widget_call_active"
+            android:contentDescription="@string/event_call" />
+    </FrameLayout>
+
+    <!-- Bouton SMS -->
+    <FrameLayout
+        android:id="@+id/btn_widget_sms"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:layout_margin="3dp"
+        android:background="@drawable/bg_widget_item_active"
+        android:clickable="true"
+        android:focusable="true">
+
+        <ImageView
+            android:id="@+id/icon_widget_sms"
+            android:layout_width="28dp"
+            android:layout_height="28dp"
+            android:layout_gravity="center"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_widget_sms_active"
+            android:contentDescription="@string/event_sms" />
+    </FrameLayout>
+
+    <!-- Bouton Notifications d'apps -->
+    <FrameLayout
+        android:id="@+id/btn_widget_apps"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:layout_margin="3dp"
+        android:background="@drawable/bg_widget_item_active"
+        android:clickable="true"
+        android:focusable="true">
+
+        <ImageView
+            android:id="@+id/icon_widget_apps"
+            android:layout_width="28dp"
+            android:layout_height="28dp"
+            android:layout_gravity="center"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_widget_apps_active"
+            android:contentDescription="@string/event_apps" />
+    </FrameLayout>
+
+</LinearLayout>

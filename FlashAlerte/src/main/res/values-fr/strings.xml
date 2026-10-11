@@ -169,6 +169,8 @@
     <!-- Widget Strings -->
     <string name="widget_name">Bascule FlashAlert</string>
     <string name="widget_description">Widget 1x1 pour activer ou désactiver FlashAlert rapidement</string>
+    <string name="widget_control_name">Barre de contrôle FlashAlert</string>
+    <string name="widget_control_description">Barre 4x1 pour basculer Principal, Appels, SMS et Notifications</string>
     <string name="widget_toggled_on">FlashAlert activé</string>
     <string name="widget_toggled_off">FlashAlert désactivé</string>
 

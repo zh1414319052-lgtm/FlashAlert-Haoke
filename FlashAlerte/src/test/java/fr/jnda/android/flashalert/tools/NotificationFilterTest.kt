@@ -28,6 +28,7 @@ class NotificationFilterTest {
         mockContext = mock(Context::class.java)
 
         `when`(mockContext.packageName).thenReturn("fr.jnda.android.flashalert")
+        `when`(mockPrefs.getBoolean(org.mockito.ArgumentMatchers.eq("event_apps"), org.mockito.ArgumentMatchers.anyBoolean())).thenReturn(true)
     }
 
     private fun mockSbn(
@@ -91,5 +92,27 @@ class NotificationFilterTest {
         )
         assertTrue(eligible)
         assertEquals("custom_profile", profileId)
+    }
+
+    @Test
+    fun testAppsDisabledReturnsFalse() = runBlocking {
+        val sbn = mockSbn(
+            packageName = "org.thoughtcrime.securesms",
+            flags = 0,
+            isClearable = true,
+            isOngoing = false
+        )
+
+        `when`(mockPrefs.getBoolean(org.mockito.ArgumentMatchers.eq("event_apps"), org.mockito.ArgumentMatchers.anyBoolean()))
+            .thenReturn(false)
+
+        val (eligible, _) = NotificationFilter.isNotificationEligible(
+            mockContext,
+            sbn,
+            appEntryRepository,
+            null,
+            mockPrefs
+        )
+        assertFalse(eligible)
     }
 }

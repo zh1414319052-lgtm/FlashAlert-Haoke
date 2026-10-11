@@ -94,6 +94,7 @@ class MainActivity : AppCompatActivity() {
             prefs.edit().putBoolean("isActivate", isChecked).apply()
             updateStatusText(isChecked)
             fr.jnda.android.flashalert.ui.FlashAlertWidget.updateAllWidgets(this)
+            fr.jnda.android.flashalert.ui.FlashAlertControlWidget.updateAllWidgets(this)
         }
 
         binding.switchCalls.setOnCheckedChangeListener { _, isChecked ->
@@ -101,6 +102,7 @@ class MainActivity : AppCompatActivity() {
                 permissionHelper.askPermission(Manifest.permission.READ_PHONE_STATE, Manifest.permission.READ_CALL_LOG)
             }
             prefs.edit().putBoolean("event_call", isChecked).apply()
+            fr.jnda.android.flashalert.ui.FlashAlertControlWidget.updateAllWidgets(this)
         }
 
         binding.switchSms.setOnCheckedChangeListener { _, isChecked ->
@@ -108,6 +110,7 @@ class MainActivity : AppCompatActivity() {
                 permissionHelper.askPermission(Manifest.permission.RECEIVE_SMS, Manifest.permission.RECEIVE_MMS)
             }
             prefs.edit().putBoolean("event_sms", isChecked).apply()
+            fr.jnda.android.flashalert.ui.FlashAlertControlWidget.updateAllWidgets(this)
         }
 
         binding.cardApps.setOnClickListener {
@@ -230,6 +233,24 @@ class MainActivity : AppCompatActivity() {
                 arrayOf("android.permission.BIND_NOTIFICATION_LISTENER_SERVICE"),
                 intArrayOf(PackageManager.PERMISSION_GRANTED)
             )
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        val prefs = PreferenceManager.getDefaultSharedPreferences(this)
+        val isActivated = prefs.getBoolean("isActivate", true)
+        val isCall = prefs.getBoolean("event_call", false)
+        val isSms = prefs.getBoolean("event_sms", false)
+        if (binding.mainSwitch.isChecked != isActivated) {
+            binding.mainSwitch.isChecked = isActivated
+            updateStatusText(isActivated)
+        }
+        if (binding.switchCalls.isChecked != isCall) {
+            binding.switchCalls.isChecked = isCall
+        }
+        if (binding.switchSms.isChecked != isSms) {
+            binding.switchSms.isChecked = isSms
         }
     }
 

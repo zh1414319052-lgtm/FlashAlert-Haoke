@@ -66,6 +66,7 @@ class FlashAlertWidget : AppWidgetProvider() {
             val newState = !currentState
             prefs.edit { putBoolean("isActivate", newState) }
             updateAllWidgets(context)
+            FlashAlertControlWidget.updateAllWidgets(context)
         }
     }
 }

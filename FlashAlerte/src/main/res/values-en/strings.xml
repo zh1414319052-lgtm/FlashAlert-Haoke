@@ -179,6 +179,8 @@
     <!-- Widget Strings -->
     <string name="widget_name">FlashAlert Toggle</string>
     <string name="widget_description">Quick 1x1 widget to toggle FlashAlert ON/OFF</string>
+    <string name="widget_control_name">FlashAlert Control Bar</string>
+    <string name="widget_control_description">4x1 control bar to toggle Master, Calls, SMS, and Notifications</string>
     <string name="widget_toggled_on">FlashAlert enabled</string>
     <string name="widget_toggled_off">FlashAlert disabled</string>
 
