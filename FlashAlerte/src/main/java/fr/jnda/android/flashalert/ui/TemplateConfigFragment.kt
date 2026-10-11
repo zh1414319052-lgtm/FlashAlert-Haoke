@@ -154,7 +154,7 @@ class TemplateConfigFragment : Fragment() {
         isTesting = true
         binding.btnTestFlash.text = getString(R.string.stop_test)
         val flashCount = binding.sliderFlashCount.value.toInt()
-        cameraAccess.toggleStroboscope(parsedPattern, brightness, flashCount)
+        cameraAccess.toggleStroboscope(parsedPattern, brightness, flashCount, eventType = "test")
         startVisualAnimation(parsedPattern, flashCount)
 
         val totalPatternDuration = parsedPattern.sum()

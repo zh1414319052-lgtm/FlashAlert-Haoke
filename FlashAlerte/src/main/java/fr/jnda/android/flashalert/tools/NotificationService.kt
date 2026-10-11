@@ -259,7 +259,7 @@ class NotificationService : NotificationListenerService() {
                                     val pattern = TemplateProvider.getPattern(mContext, profileIdToUse)
                                     val brightness = TemplateProvider.getBrightness(mContext, profileIdToUse)
                                     val flashCount = TemplateProvider.getFlashCount(mContext, profileIdToUse)
-                                    FlashAlert.isRunning = mCameraImpl.toggleStroboscope(pattern, brightness, flashCount)
+                                    FlashAlert.isRunning = mCameraImpl.toggleStroboscope(pattern, brightness, flashCount, "reminder")
                                 }
                             }
 
@@ -328,7 +328,7 @@ class NotificationService : NotificationListenerService() {
                                     val pattern = TemplateProvider.getPattern(mContext, "sms")
                                     val brightness = TemplateProvider.getBrightness(mContext, "sms")
                                     val flashCount = TemplateProvider.getFlashCount(mContext, "sms")
-                                    FlashAlert.isRunning = mCameraImpl.toggleStroboscope(pattern, brightness, flashCount, "sms")
+                                    FlashAlert.isRunning = mCameraImpl.toggleStroboscope(pattern, brightness, flashCount, "sms", "SMS")
                                 }
                             }
                         } else {
@@ -336,7 +336,13 @@ class NotificationService : NotificationListenerService() {
                                 val pattern = TemplateProvider.getPattern(mContext, profileId)
                                 val brightness = TemplateProvider.getBrightness(mContext, profileId)
                                 val flashCount = TemplateProvider.getFlashCount(mContext, profileId)
-                                FlashAlert.isRunning = mCameraImpl.toggleStroboscope(pattern, brightness, flashCount, profileId)
+                                val appName = try {
+                                    val pm = mContext.packageManager
+                                    pm.getApplicationLabel(pm.getApplicationInfo(pack, 0)).toString()
+                                } catch (e: Exception) {
+                                    pack
+                                }
+                                FlashAlert.isRunning = mCameraImpl.toggleStroboscope(pattern, brightness, flashCount, profileId, appName)
                             }
                         }
                     } else {

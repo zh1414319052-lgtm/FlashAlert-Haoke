@@ -34,17 +34,21 @@ class CameraAccess(private val mContext: Context) {
         shouldStroboscopeStop.set(true)
         stroboscopeThread?.interrupt()
         fr.jnda.android.flashalert.tools.ScreenFlashController.stopScreenFlash(mContext)
+        fr.jnda.android.flashalert.tools.AlertNotifier.cancelAlertNotification(mContext)
     }
 
     fun toggleStroboscope(
         templates: Array<Long> = default,
         brightness: Int = 1,
         flashCount: Int = 0,
-        eventType: String = "apps"
+        eventType: String = "apps",
+        sourceLabel: String? = null
     ): Boolean {
         currentTemplate = templates
         currentBrightness = brightness
         currentFlashCount = flashCount
+
+        fr.jnda.android.flashalert.tools.AlertNotifier.notifyAlertActive(mContext, eventType, sourceLabel)
 
         if (fr.jnda.android.flashalert.tools.ScreenFlashController.shouldFlashScreen(mContext)) {
             fr.jnda.android.flashalert.tools.ScreenFlashController.triggerScreenFlash(
@@ -181,6 +185,7 @@ class CameraAccess(private val mContext: Context) {
                 isStroboscopeRunning.set(false)
                 shouldStroboscopeStop.set(false)
                 FlashAlert.isRunning = false
+                fr.jnda.android.flashalert.tools.AlertNotifier.cancelAlertNotification(mContext)
             }
             
             try {

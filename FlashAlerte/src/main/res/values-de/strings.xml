@@ -203,4 +203,18 @@
     <string name="import_config_failed">Fehler beim Importieren (ungültige Datei)</string>
     <string name="import_config_confirm_title">Konfiguration importieren</string>
     <string name="import_config_confirm_desc">Beim Importieren werden Ihre aktuellen Einstellungen überschrieben. Fortfahren?</string>
+
+    <!-- Alert Activity Notification (Issue #99) -->
+    <string name="notification_channel_alert_activity">Blitzalarm-Aktivität</string>
+    <string name="notification_channel_alert_activity_desc">Benachrichtigungen beim Auslösen von Blitzalarmen</string>
+    <string name="pref_alert_notification_title">Benachrichtigung bei Alarm</string>
+    <string name="pref_alert_notification_summary">Systembenachrichtigung beim Blinken anzeigen, um Aktivierungen im Benachrichtigungsverlauf zu protokollieren.</string>
+    <string name="alert_notif_title_call">Eingehender Anruf-Alarm</string>
+    <string name="alert_notif_title_sms">SMS-Alarm</string>
+    <string name="alert_notif_title_reminder">Benachrichtigungserinnerung</string>
+    <string name="alert_notif_title_app">Alarm: %s</string>
+    <string name="alert_notif_title_generic">FlashAlert aktiv</string>
+    <string name="alert_notif_body_active">Visueller Blitzalarm läuft</string>
+    <string name="permission_post_notification_title">Benachrichtigungen anzeigen</string>
+    <string name="permission_post_notification_desc">Erforderlich, um Alarm-Aktivitätsbenachrichtigungen anzuzeigen und zu protokollieren.</string>
 </resources>

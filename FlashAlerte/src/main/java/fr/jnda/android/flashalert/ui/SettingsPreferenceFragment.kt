@@ -165,6 +165,7 @@ class SettingsPreferenceFragment : androidx.fragment.app.Fragment(), IPermission
         binding.switchFlat.isChecked = prefs.getBoolean("event_onlyflat", false)
         binding.switchHighPriority.isChecked = prefs.getBoolean("event_notification_high_priority", false)
         updateHighPrioritySummary(binding.switchHighPriority.isChecked)
+        binding.switchAlertNotification.isChecked = prefs.getBoolean("pref_show_alert_notification", true)
         binding.switchDebugLogs.isChecked = prefs.getBoolean("pref_debug_logs", false)
 
         val isQuietHoursEnabled = prefs.getBoolean("pref_quiet_hours_enabled", false)
@@ -242,6 +243,10 @@ class SettingsPreferenceFragment : androidx.fragment.app.Fragment(), IPermission
         binding.switchHighPriority.setOnCheckedChangeListener { _, isChecked ->
             prefs.edit { putBoolean("event_notification_high_priority", isChecked) }
             updateHighPrioritySummary(isChecked)
+        }
+
+        binding.switchAlertNotification.setOnCheckedChangeListener { _, isChecked ->
+            prefs.edit { putBoolean("pref_show_alert_notification", isChecked) }
         }
 
         binding.switchDebugLogs.setOnCheckedChangeListener { _, isChecked ->

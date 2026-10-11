@@ -211,4 +211,18 @@
     <string name="import_config_failed">Failed to import configuration (invalid or corrupted file)</string>
     <string name="import_config_confirm_title">Import Configuration</string>
     <string name="import_config_confirm_desc">Importing this configuration will overwrite your current settings. Continue?</string>
+
+    <!-- Alert Activity Notification (Issue #99) -->
+    <string name="notification_channel_alert_activity">Flash Alert Activity</string>
+    <string name="notification_channel_alert_activity_desc">Notifications posted when flash alerts trigger</string>
+    <string name="pref_alert_notification_title">Alert Notification</string>
+    <string name="pref_alert_notification_summary">Show a system notification when flashing to log activations in Android notification history.</string>
+    <string name="alert_notif_title_call">Incoming call alert</string>
+    <string name="alert_notif_title_sms">SMS alert</string>
+    <string name="alert_notif_title_reminder">Notification reminder</string>
+    <string name="alert_notif_title_app">Alert: %s</string>
+    <string name="alert_notif_title_generic">FlashAlert active</string>
+    <string name="alert_notif_body_active">Visual flash alert in progress</string>
+    <string name="permission_post_notification_title">Display Notifications</string>
+    <string name="permission_post_notification_desc">Required to show alert activity notifications and log them in Android history.</string>
 </resources>

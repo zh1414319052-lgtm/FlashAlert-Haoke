@@ -199,6 +199,26 @@ class PermissionDiagnosticsHelper(
                 }
             }
         }
+
+        // 8. Display Notifications (Android 13+)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            val postNotifGranted = ContextCompat.checkSelfPermission(
+                context,
+                Manifest.permission.POST_NOTIFICATIONS
+            ) == android.content.pm.PackageManager.PERMISSION_GRANTED
+
+            addDiagnosticRow(
+                container,
+                R.drawable.ic_notifications,
+                R.string.permission_post_notification_title,
+                R.string.permission_post_notification_desc,
+                postNotifGranted
+            ) {
+                onRequestPermission {
+                    permissionHelper.askPermission(Manifest.permission.POST_NOTIFICATIONS)
+                }
+            }
+        }
     }
 
     private fun addDiagnosticRow(

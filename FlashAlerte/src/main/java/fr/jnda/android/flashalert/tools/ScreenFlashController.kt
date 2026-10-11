@@ -190,6 +190,7 @@ object ScreenFlashController {
                 }
                 overlayView = null
             }
+            AlertNotifier.cancelAlertNotification(context)
         }
     }
 }
