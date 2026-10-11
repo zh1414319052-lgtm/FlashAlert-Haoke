@@ -1,0 +1,3 @@
+- Discreet system notification during active alerts to log events in Android history (#99).
+- Settings option to enable or disable alert notifications.
+- Added POST_NOTIFICATIONS permission support and diagnostics (Android 13+).

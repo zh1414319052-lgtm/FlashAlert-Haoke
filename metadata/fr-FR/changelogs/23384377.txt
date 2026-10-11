@@ -1,0 +1,3 @@
+- Notification système discrète lors des alertes actives pour historisation Android (#99).
+- Option dans les paramètres pour activer ou désactiver la notification d'alerte.
+- Prise en charge et diagnostic de la permission POST_NOTIFICATIONS (Android 13+).

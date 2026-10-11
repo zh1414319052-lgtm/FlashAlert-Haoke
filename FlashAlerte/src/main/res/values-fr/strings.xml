@@ -202,4 +202,18 @@
     <string name="import_config_failed">Échec de l\'importation (fichier invalide ou corrompu)</string>
     <string name="import_config_confirm_title">Importer une configuration</string>
     <string name="import_config_confirm_desc">L\'importation de cette configuration va remplacer vos paramètres actuels. Continuer ?</string>
+
+    <!-- Alert Activity Notification (Issue #99) -->
+    <string name="notification_channel_alert_activity">Activité de flash</string>
+    <string name="notification_channel_alert_activity_desc">Notifications émises lors du déclenchement des alertes lumineuses</string>
+    <string name="pref_alert_notification_title">Notification lors de l\'alerte</string>
+    <string name="pref_alert_notification_summary">Affiche une notification système lors du flash pour enregistrer l\'activité dans l\'historique.</string>
+    <string name="alert_notif_title_call">Alerte Appel entrant</string>
+    <string name="alert_notif_title_sms">Alerte SMS</string>
+    <string name="alert_notif_title_reminder">Rappel de notification</string>
+    <string name="alert_notif_title_app">Alerte : %s</string>
+    <string name="alert_notif_title_generic">FlashAlert actif</string>
+    <string name="alert_notif_body_active">Alerte lumineuse en cours</string>
+    <string name="permission_post_notification_title">Affichage des notifications</string>
+    <string name="permission_post_notification_desc">Nécessaire pour afficher la notification lors du flash et historiser l\'activité.</string>
 </resources>

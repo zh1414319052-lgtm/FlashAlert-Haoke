@@ -1,0 +1,3 @@
+- Diskrete Systembenachrichtigung bei aktiven Alarmen zur Protokollierung im Android-Verlauf (#99).
+- Einstellungsoption zum Aktivieren oder Deaktivieren von Alarmbenachrichtigungen.
+- Unterstützung und Diagnose der POST_NOTIFICATIONS-Berechtigung (Android 13+).

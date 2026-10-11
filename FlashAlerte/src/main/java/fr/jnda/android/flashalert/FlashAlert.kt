@@ -30,5 +30,6 @@ class FlashAlert: Application() {
         DynamicColors.applyToActivitiesIfAvailable(this)
         ThemeSelector.setTheme(this)
         AppDatabase.getAppDataBase(this)
+        fr.jnda.android.flashalert.tools.AlertNotifier.createNotificationChannel(this)
     }
 }

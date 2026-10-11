@@ -117,7 +117,7 @@ class EventReceiver : BroadcastReceiver() {
                 val pattern = TemplateProvider.getPattern(mContext, "sms")
                 val brightness = TemplateProvider.getBrightness(mContext, "sms")
                 val flashCount = TemplateProvider.getFlashCount(mContext, "sms")
-                FlashAlert.isRunning = mCameraImpl.toggleStroboscope(pattern, brightness, flashCount, "sms")
+                FlashAlert.isRunning = mCameraImpl.toggleStroboscope(pattern, brightness, flashCount, "sms", "SMS")
             }
         }
     }
