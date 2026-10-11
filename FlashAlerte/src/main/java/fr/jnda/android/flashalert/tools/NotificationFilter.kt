@@ -103,6 +103,10 @@ object NotificationFilter {
                 }
             }
         } else {
+            val isAppsEnabled = preferenceManager.getBoolean("event_apps", true)
+            if (!isAppsEnabled) {
+                return Pair(false, "apps")
+            }
             if (BuildConfig.DEBUG && pack == context.packageName) {
                 return Pair(true, "apps")
             }

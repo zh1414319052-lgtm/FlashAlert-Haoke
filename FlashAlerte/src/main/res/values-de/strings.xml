@@ -170,6 +170,8 @@
     <!-- Widget Strings -->
     <string name="widget_name">FlashAlert Umschalter</string>
     <string name="widget_description">1x1-Widget zum schnellen Ein- und Ausschalten von FlashAlert</string>
+    <string name="widget_control_name">FlashAlert Steuerleiste</string>
+    <string name="widget_control_description">4x1 Steuerleiste zum Umschalten von Hauptschalter, Anrufen, SMS und Benachrichtigungen</string>
     <string name="widget_toggled_on">FlashAlert aktiviert</string>
     <string name="widget_toggled_off">FlashAlert deaktiviert</string>
 
