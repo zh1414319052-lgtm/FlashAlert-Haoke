@@ -1,3 +1,8 @@
+## 3.0.2
+* Correction de la forme du widget 1x1 : passage d'un ovale étiré à un squircle Material 3 moderne (#100)
+* Nouveau widget barre de contrôle 4x1 permettant d'activer ou désactiver indépendamment le bouton principal, les appels, les SMS et les notifications (#101)
+* Prise en compte du paramètre des notifications d'applications dans le filtrage et synchronisation en temps réel des états
+
 ## 3.0.1
 * Notification système discrète lors des alertes actives pour historisation Android (#99)
 * Option de configuration pour activer ou désactiver la notification d'alerte

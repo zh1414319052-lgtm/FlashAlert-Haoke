@@ -1,0 +1,3 @@
+- Form des 1x1-Widgets korrigiert: Ersetzung des verzerrten Ovals durch ein modernes Material 3-Squircle (#100).
+- Neue 4x1-Steuerleiste zum unabhängigen Umschalten von Hauptschalter, Anrufen, SMS und Benachrichtigungen (#101).
+- Sofortige Zustandssynchronisierung zwischen Widgets, Schnelleinstellungskachel und App.

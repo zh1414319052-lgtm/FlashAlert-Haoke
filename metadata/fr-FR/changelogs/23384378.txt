@@ -1,0 +1,3 @@
+- Correction de la forme du widget 1x1 : passage d'un ovale étiré à un squircle Material 3 moderne (#100).
+- Nouveau widget barre de contrôle 4x1 permettant d'activer/désactiver indépendamment le bouton principal, les appels, les SMS et les notifications (#101).
+- Synchronisation instantanée des états entre les widgets, la tuile rapide et l'application.
