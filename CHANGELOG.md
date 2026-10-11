@@ -1,3 +1,8 @@
+## 3.0.1
+* Notification système discrète lors des alertes actives pour historisation Android (#99)
+* Option de configuration pour activer ou désactiver la notification d'alerte
+* Prise en charge et diagnostic de la permission POST_NOTIFICATIONS (Android 13+)
+
 ## 3.0.0
 * Refactoring modulaire de NotificationService et des diagnostics de permissions (#88)
 * Ajout d'un widget d'écran d'accueil 1x1 avec bascule rapide ON/OFF (#84)

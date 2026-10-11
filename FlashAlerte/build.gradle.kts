@@ -12,8 +12,8 @@ android {
         applicationId = "fr.jnda.android.flashalert"
         minSdk = 24
         targetSdk = 37
-        versionCode = 23384376
-        versionName = "3.0.0"
+        versionCode = 23384377
+        versionName = "3.0.1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         javaCompileOptions {
@@ -67,8 +67,8 @@ dependencies {
     testImplementation(libs.junit)
     testImplementation(libs.mockito.core)
     testImplementation(libs.mockito.kotlin)
-    testImplementation("org.robolectric:robolectric:4.16.1")
-    testImplementation("androidx.fragment:fragment-testing:1.9.0")
+    testImplementation("org.robolectric:robolectric:4.17")
+    testImplementation("androidx.fragment:fragment-testing:1.9.1")
 }
 tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
     compilerOptions {
