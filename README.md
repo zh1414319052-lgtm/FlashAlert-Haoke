@@ -83,4 +83,14 @@ Si vous souhaitez soutenir le développement de **FlashAlert** :
 [<img src="https://img.shields.io/badge/Buy%20Me%20a%20Coffee-ffdd00?style=for-the-badge&logo=buy-me-a-coffee&logoColor=black" alt="Buy Me A Coffee">](https://buymeacoffee.com/jonda)
 [<img src="https://img.shields.io/badge/Liberapay-F6C915?style=for-the-badge&logo=liberapay&logoColor=black" alt="Liberapay">](https://liberapay.com/jonda/donate)
 
+---
+
+## 👥 Contributeurs / Contributors
+
+Merci à tous ceux qui contribuent à **FlashAlert** !  
+Consultez la liste complète des contributeurs dans [CONTRIBUTORS.md](CONTRIBUTORS.md).
+
+Pour savoir comment participer au projet, consultez notre guide [CONTRIBUTING.md](CONTRIBUTING.md).
+
+
 
