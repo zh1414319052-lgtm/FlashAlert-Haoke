@@ -360,9 +360,27 @@ class NotificationService : NotificationListenerService() {
 
     override fun onNotificationRemoved(sbn: StatusBarNotification) {
         Log.i("Msg", "Notification Removed ${sbn.packageName}")
-        seenNotificationKeys.remove(sbn.key)
+        val wasSeen = seenNotificationKeys.remove(sbn.key)
         if (isDefaultDialer(mContext, sbn.packageName)) {
             mCameraImpl.stopStroboscope()
+        } else if (CameraAccess.isInfiniteFlashRunning()) {
+            val isSms = sbn.packageName == Telephony.Sms.getDefaultSmsPackage(mContext)
+            if (wasSeen || isSms) {
+                CameraAccess.stopInfiniteFlashIfRunning(mContext, ignoreGracePeriod = true)
+            } else {
+                notificationScope.launch(Dispatchers.IO) {
+                    try {
+                        val appDao = AppDatabase.getAppDataBase(mContext).appSelector()
+                        val appEntry = AppEntryRepository(appDao)
+                        val (eligible, _) = isNotificationEligible(sbn, appEntry)
+                        if (eligible) {
+                            CameraAccess.stopInfiniteFlashIfRunning(mContext, ignoreGracePeriod = true)
+                        }
+                    } catch (e: Exception) {
+                        Log.e(TAG, "Error checking eligibility on notification removed", e)
+                    }
+                }
+            }
         }
 
         notificationScope.launch(Dispatchers.IO) {

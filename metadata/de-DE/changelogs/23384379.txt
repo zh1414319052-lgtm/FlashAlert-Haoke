@@ -1,0 +1,4 @@
+- Unendliches Blinken wird beim Entsperren des Bildschirms automatisch beendet (#102).
+- Unendliches Blinken stoppt sofort, wenn die Benachrichtigung weggewischt oder entfernt wird (#102).
+- Kulanzzeit zur Vermeidung von Fehlalarmen auf Geräten ohne Sperrbildschirm.
+

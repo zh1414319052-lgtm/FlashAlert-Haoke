@@ -7,8 +7,10 @@ import android.hardware.camera2.CameraManager
 import android.os.Build
 import android.os.Handler
 import android.os.PowerManager
+import android.os.SystemClock
 import java.util.concurrent.atomic.AtomicBoolean
 import fr.jnda.android.flashalert.tools.FlashLog as Log
+import fr.jnda.android.flashalert.tools.ScreenFlashController
 import fr.jnda.android.flashalert.FlashAlert
 
 class CameraAccess(private val mContext: Context) {
@@ -23,6 +25,48 @@ class CameraAccess(private val mContext: Context) {
         private var index = 0
         private var stroboscopeThread: Thread? = null
 
+        /**
+         * Vrai si le flash (caméra et/ou écran) clignote actuellement en mode "infini"
+         * (nombre de flashs == 0).
+         */
+        fun isInfiniteFlashRunning(): Boolean =
+            (isStroboscopeRunning.get() && currentFlashCount == 0) ||
+                ScreenFlashController.isInfiniteFlashRunning()
+
+        /**
+         * Arrête le clignotement uniquement s'il est en mode "infini".
+         * Un clignotement à nombre de flashs fini n'est pas interrompu.
+         *
+         * @param ignoreGracePeriod si true, ignore la période de grâce de 1s (ex. swipe explicite de notification).
+         * @return true si un clignotement infini a été arrêté.
+         */
+        fun stopInfiniteFlashIfRunning(context: Context, ignoreGracePeriod: Boolean = false): Boolean {
+            if (!isInfiniteFlashRunning()) {
+                return false
+            }
+            if (!ignoreGracePeriod && SystemClock.elapsedRealtime() - infiniteStartTimestamp() < UNLOCK_GRACE_MS) {
+                return false
+            }
+            FlashAlert.isRunning = false
+            CameraAccess(context.applicationContext ?: context).stopStroboscope()
+            return true
+        }
+
+        private fun infiniteStartTimestamp(): Long {
+            val screenStart = ScreenFlashController.infiniteFlashStartedAt()
+            return if (isStroboscopeRunning.get()) maxOf(infiniteFlashStartedAt, screenStart)
+            else screenStart
+        }
+
+        /**
+         * Instant (elapsedRealtime) du démarrage du dernier clignotement infini.
+         * Sert à ignorer un ACTION_USER_PRESENT provoqué par l'allumage de l'écran
+         * par l'alerte elle-même (FLAG_TURN_SCREEN_ON, API < 27, appareils sans verrouillage).
+         */
+        @Volatile
+        private var infiniteFlashStartedAt = 0L
+        private const val UNLOCK_GRACE_MS = 1000L
+
         private var cachedCameraId: String? = null
         private var cachedMaxStrength: Int? = null
         private var cachedIsTorchAvailable: Boolean? = null
@@ -33,7 +77,7 @@ class CameraAccess(private val mContext: Context) {
     fun stopStroboscope(){
         shouldStroboscopeStop.set(true)
         stroboscopeThread?.interrupt()
-        fr.jnda.android.flashalert.tools.ScreenFlashController.stopScreenFlash(mContext)
+        ScreenFlashController.stopScreenFlash(mContext)
         fr.jnda.android.flashalert.tools.AlertNotifier.cancelAlertNotification(mContext)
     }
 
@@ -47,11 +91,14 @@ class CameraAccess(private val mContext: Context) {
         currentTemplate = templates
         currentBrightness = brightness
         currentFlashCount = flashCount
+        if (flashCount == 0) {
+            infiniteFlashStartedAt = SystemClock.elapsedRealtime()
+        }
 
         fr.jnda.android.flashalert.tools.AlertNotifier.notifyAlertActive(mContext, eventType, sourceLabel)
 
-        if (fr.jnda.android.flashalert.tools.ScreenFlashController.shouldFlashScreen(mContext)) {
-            fr.jnda.android.flashalert.tools.ScreenFlashController.triggerScreenFlash(
+        if (ScreenFlashController.shouldFlashScreen(mContext)) {
+            ScreenFlashController.triggerScreenFlash(
                 mContext,
                 templates.toLongArray(),
                 flashCount,
@@ -59,7 +106,7 @@ class CameraAccess(private val mContext: Context) {
             )
         }
 
-        if (!fr.jnda.android.flashalert.tools.ScreenFlashController.shouldFlashCamera(mContext)) {
+        if (!ScreenFlashController.shouldFlashCamera(mContext)) {
             return true
         }
 

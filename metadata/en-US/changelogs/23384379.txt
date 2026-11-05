@@ -1,0 +1,4 @@
+- Automatically stop infinite flash when the screen is unlocked (#102).
+- Immediately stop infinite flash when the notification is dismissed or swiped away (#102).
+- Grace period to prevent spurious cancellations on devices without a lock screen.
+

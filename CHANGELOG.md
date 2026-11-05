@@ -1,3 +1,8 @@
+## 3.0.3
+* Arrêt automatique du clignotement infini lors du déverrouillage de l'écran (#102)
+* Arrêt immédiat du clignotement infini lors du rejet ou de la suppression de la notification reçue (#102)
+* Période de grâce anti-faux positifs pour les appareils sans écran de verrouillage
+
 ## 3.0.2
 * Correction de la forme du widget 1x1 : passage d'un ovale étiré à un squircle Material 3 moderne (#100)
 * Nouveau widget barre de contrôle 4x1 permettant d'activer ou désactiver indépendamment le bouton principal, les appels, les SMS et les notifications (#101)

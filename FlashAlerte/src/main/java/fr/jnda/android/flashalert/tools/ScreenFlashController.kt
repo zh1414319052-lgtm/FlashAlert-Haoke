@@ -28,6 +28,10 @@ object ScreenFlashController {
     const val COLOR_WHITE = "#FFFFFF"
 
     private val isFlashing = AtomicBoolean(false)
+    @Volatile
+    private var currentFlashCount = 0
+    @Volatile
+    private var infiniteFlashStartedAt = 0L
     private var overlayView: View? = null
     private val mainHandler = Handler(Looper.getMainLooper())
 
@@ -79,6 +83,11 @@ object ScreenFlashController {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !Settings.canDrawOverlays(context)) {
             Log.d(TAG, "Cannot trigger screen flash: SYSTEM_ALERT_WINDOW permission not granted")
             return
+        }
+
+        currentFlashCount = flashCount
+        if (flashCount == 0) {
+            infiniteFlashStartedAt = android.os.SystemClock.elapsedRealtime()
         }
 
         if (!isFlashing.compareAndSet(false, true)) {
@@ -177,6 +186,17 @@ object ScreenFlashController {
             isFlashing.set(false)
         }
     }
+
+    /**
+     * Indique si un clignotement d'écran "infini" (flashCount == 0) est actuellement en cours.
+     */
+    fun isInfiniteFlashRunning(): Boolean = isFlashing.get() && currentFlashCount == 0
+
+    /**
+     * Instant ([android.os.SystemClock.elapsedRealtime]) du démarrage du dernier
+     * clignotement d'écran infini. 0 si aucun clignotement infini d'écran n'a été lancé.
+     */
+    fun infiniteFlashStartedAt(): Long = infiniteFlashStartedAt
 
     fun stopScreenFlash(context: Context) {
         isFlashing.set(false)

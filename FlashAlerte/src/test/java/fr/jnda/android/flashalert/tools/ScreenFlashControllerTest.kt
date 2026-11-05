@@ -23,6 +23,11 @@ class ScreenFlashControllerTest {
     }
 
     @Test
+    fun testIsInfiniteFlashRunningFalseWhenIdle() {
+        assertFalse(ScreenFlashController.isInfiniteFlashRunning())
+    }
+
+    @Test
     fun testGetEventColorCustomAndDefaults() {
         `when`(mockPrefs.getString(eq("pref_screen_flash_color_calls"), any())).thenReturn("#FF1744")
         `when`(mockPrefs.getString(eq("pref_screen_flash_color_sms"), any())).thenReturn("#00E5FF")

@@ -1,0 +1,4 @@
+- Arrêt automatique du clignotement infini lors du déverrouillage de l'écran (#102).
+- Arrêt immédiat du clignotement infini lors du rejet ou de la suppression de la notification reçue (#102).
+- Période de grâce pour éviter les faux-positifs sur les écrans sans verrouillage.
+
