@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it using the metadata from this file."
+type: software
+title: "FlashAlert"
+abstract: "A modern Android application providing visual flash notifications (camera LED and edge lighting) for calls, SMS, and app notifications."
+authors:
+  - family-names: "NNS"
+    given-names: "Jose"
+    alias: "jnda"
+    website: "https://gitlab.com/jnda"
+repository-code: "https://gitlab.com/jnda/FlashAlert"
+url: "https://gitlab.com/jnda/FlashAlert"
+license: "GPL-3.0-or-later"
+version: "3.0.3"
+date-released: "2026-11-05"
+keywords:
+  - android
+  - accessibility
+  - notification
+  - flash-alert
+  - kotlin
+
