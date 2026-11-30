@@ -10,6 +10,7 @@ import android.widget.RemoteViews
 import androidx.core.content.edit
 import androidx.preference.PreferenceManager
 import fr.jnda.android.flashalert.R
+import fr.jnda.android.flashalert.tools.AppLocaleManager
 
 class FlashAlertWidget : AppWidgetProvider() {
 
@@ -32,14 +33,20 @@ class FlashAlertWidget : AppWidgetProvider() {
 
     override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
         val prefs = PreferenceManager.getDefaultSharedPreferences(context)
-        val isActivated = prefs.getBoolean("isActivate", false)
+        val isPaused = fr.jnda.android.flashalert.tools.PauseManager.isPaused(context)
+        val isActivated = prefs.getBoolean("isActivate", true) && !isPaused
+        val localizedCtx = AppLocaleManager.localizedContext(context)
 
         for (appWidgetId in appWidgetIds) {
             val views = RemoteViews(context.packageName, R.layout.widget_flash_alert)
 
-            val iconRes = if (isActivated) R.drawable.ic_flash_enabled else R.drawable.ic_flash_disabled
+            val iconRes = if (isActivated) R.drawable.ic_widget_1x1_active else R.drawable.ic_widget_master_inactive
             val bgRes = if (isActivated) R.drawable.bg_widget_active else R.drawable.bg_widget_inactive
             views.setImageViewResource(R.id.widget_button, iconRes)
+            views.setContentDescription(
+                R.id.widget_button,
+                localizedCtx.getString(if (isActivated) R.string.tile_enabled else R.string.tile_disabled)
+            )
             views.setInt(R.id.widget_container, "setBackgroundResource", bgRes)
 
             val toggleIntent = Intent(context, FlashAlertWidget::class.java).apply {
@@ -62,9 +69,13 @@ class FlashAlertWidget : AppWidgetProvider() {
         super.onReceive(context, intent)
         if (intent.action == ACTION_TOGGLE_FLASHALERT) {
             val prefs = PreferenceManager.getDefaultSharedPreferences(context)
-            val currentState = prefs.getBoolean("isActivate", false)
-            val newState = !currentState
-            prefs.edit { putBoolean("isActivate", newState) }
+            if (fr.jnda.android.flashalert.tools.PauseManager.isPaused(context)) {
+                fr.jnda.android.flashalert.tools.PauseManager.resumeNow(context)
+                prefs.edit { putBoolean("isActivate", true) }
+            } else {
+                val currentState = prefs.getBoolean("isActivate", true)
+                prefs.edit { putBoolean("isActivate", !currentState) }
+            }
             updateAllWidgets(context)
             FlashAlertControlWidget.updateAllWidgets(context)
         }

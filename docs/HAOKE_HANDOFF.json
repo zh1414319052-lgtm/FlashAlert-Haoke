@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "sourceSkill": "apk-remote-popup",
+  "editionType": "haoke_optimized",
+  "deliveryStage": "formal",
+  "softwareId": "63ae1a5a70b72c77",
+  "softwareNameZh": "来电短信闪光提醒",
+  "softwareNameEn": "Flash Alert (Calls & SMS)",
+  "websiteDetailUrl": "https://www.haoke.org/software/63ae1a5a70b72c77",
+  "upstreamRepository": "https://gitlab.com/jnda/FlashAlert",
+  "upstreamCommit": "aaf047e5b0a91c8a9b0be5102e39a7bed5da0739",
+  "upstreamVersion": "3.0.3",
+  "license": "GPL-3.0-or-later",
+  "isGpl": true,
+  "sourceRepository": "https://github.com/zh1414319052-lgtm/FlashAlert-Haoke",
+  "platforms": {
+    "android": {
+      "edition": "haoke_optimized",
+      "applicationId": "fr.jnda.android.flashalert.haoke",
+      "channel": "stable",
+      "protocol": "v2",
+      "versionName": "3.0.3-haoke.1",
+      "versionCode": 23384380,
+      "minSdk": 24,
+      "architectures": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86",
+        "x86_64"
+      ],
+      "signingIdentityRef": "%LOCALAPPDATA%\\Haoke\\AndroidSigning\\flashalert-release\\signing-identity.json",
+      "certificateSha256": "49e50f7101fe5488ae768038bd82a0591f72e195cb77c8f277bc0adf13ce4a70",
+      "trustedUpdateKeyId": "haoke-updates-000ef7a45a5a58d5",
+      "artifactName": "来电短信闪光提醒_3.0.3-haoke.1_正式版.apk",
+      "artifactSizeBytes": 3796197,
+      "artifactSha256": "82224f8a8a51cf024e47682c295dc36cc77849ac2c712f85127cc7d284ece5a0"
+    }
+  },
+  "designBenchmark": "design/flashalert-beacon.haoke-ui.json",
+  "formalAuthorizedAt": "2026-11-30",
+  "formalAuthorizationSource": "User explicit instruction: 可以了，不用测试了，软件弹窗要圆角，直接做成正式版"
+}

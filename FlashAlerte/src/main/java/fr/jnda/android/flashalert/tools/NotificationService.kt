@@ -182,8 +182,8 @@ class NotificationService : NotificationListenerService() {
                 }
                 val notifications = activeNotifications
                 if (notifications != null && notifications.isNotEmpty()) {
-                    val delayMinutes = preferenceManager.getInt("pref_reminder_delay", 10)
-                    val intervalMinutes = preferenceManager.getInt("pref_reminder_interval", 5)
+                    val delayMinutes = preferenceManager.getInt("pref_reminder_delay", 15)
+                    val intervalMinutes = preferenceManager.getInt("pref_reminder_interval", 15)
                     val delayMs = delayMinutes * 60 * 1000L
                     val intervalMs = intervalMinutes * 60 * 1000L
 
@@ -259,7 +259,17 @@ class NotificationService : NotificationListenerService() {
                                     val pattern = TemplateProvider.getPattern(mContext, profileIdToUse)
                                     val brightness = TemplateProvider.getBrightness(mContext, profileIdToUse)
                                     val flashCount = TemplateProvider.getFlashCount(mContext, profileIdToUse)
-                                    FlashAlert.isRunning = mCameraImpl.toggleStroboscope(pattern, brightness, flashCount, "reminder")
+                                    val started = mCameraImpl.toggleStroboscope(pattern, brightness, flashCount, "reminder")
+                                    FlashAlert.isRunning = started
+                                    if (started) {
+                                        AlertHistoryStore.record(
+                                            mContext,
+                                            AlertHistoryStore.EVENT_REMINDER,
+                                            profileIdToUse,
+                                            true,
+                                            AlertHistoryStore.REASON_TRIGGERED
+                                        )
+                                    }
                                 }
                             }
 
@@ -319,34 +329,70 @@ class NotificationService : NotificationListenerService() {
 
                     seenNotificationKeys.add(key)
 
-                    if (DeviceController.continueEvent(mContext)) {
-                        val smsPackage = Telephony.Sms.getDefaultSmsPackage(mContext)
-                        if (pack == smsPackage) {
+                    val notifTitle = sbn.notification.extras?.getCharSequence(Notification.EXTRA_TITLE)?.toString()
+                    val isVip = VipContactManager.isVipMatch(mContext, preferenceManager, notifTitle)
+                    val smsPackage = Telephony.Sms.getDefaultSmsPackage(mContext)
+                    val isSms = pack == smsPackage
+                    val sourceName = if (isSms) {
+                        notifTitle?.takeIf { it.isNotBlank() } ?: "SMS"
+                    } else {
+                        try {
+                            val pm = mContext.packageManager
+                            pm.getApplicationLabel(pm.getApplicationInfo(pack, 0)).toString()
+                        } catch (_: Exception) {
+                            pack
+                        }
+                    }
+
+                    val decision = DeviceController.evaluateEvent(mContext, isVip = isVip)
+                    if (decision.allowed) {
+                        if (isSms) {
                             val timeDiff = System.currentTimeMillis() - FlashAlert.lastSmsHandledTime
                             if (timeDiff > 3000L) {
                                 if (!FlashAlert.isRunning) {
-                                    val pattern = TemplateProvider.getPattern(mContext, "sms")
-                                    val brightness = TemplateProvider.getBrightness(mContext, "sms")
-                                    val flashCount = TemplateProvider.getFlashCount(mContext, "sms")
-                                    FlashAlert.isRunning = mCameraImpl.toggleStroboscope(pattern, brightness, flashCount, "sms", "SMS")
+                                    val activeProfile = if (isVip) VipContactManager.getVipProfile(preferenceManager) else "sms"
+                                    val colorOverride = if (isVip) VipContactManager.getVipColorInt(preferenceManager) else null
+                                    val pattern = TemplateProvider.getPattern(mContext, activeProfile)
+                                    val brightness = TemplateProvider.getBrightness(mContext, activeProfile)
+                                    val flashCount = TemplateProvider.getFlashCount(mContext, activeProfile)
+                                    val started = mCameraImpl.toggleStroboscope(
+                                        pattern, brightness, flashCount, "sms", sourceName, colorOverride
+                                    )
+                                    FlashAlert.isRunning = started
+                                    if (started) {
+                                        AlertHistoryStore.record(mContext, AlertHistoryStore.EVENT_SMS, sourceName, true, decision.reasonCode)
+                                    }
                                 }
                             }
                         } else {
                             if (!FlashAlert.isRunning) {
-                                val pattern = TemplateProvider.getPattern(mContext, profileId)
-                                val brightness = TemplateProvider.getBrightness(mContext, profileId)
-                                val flashCount = TemplateProvider.getFlashCount(mContext, profileId)
-                                val appName = try {
-                                    val pm = mContext.packageManager
-                                    pm.getApplicationLabel(pm.getApplicationInfo(pack, 0)).toString()
-                                } catch (e: Exception) {
-                                    pack
+                                val activeProfile = if (isVip) VipContactManager.getVipProfile(preferenceManager) else profileId
+                                val colorOverride = if (isVip) {
+                                    VipContactManager.getVipColorInt(preferenceManager)
+                                } else {
+                                    ScreenFlashController.getAppCustomColorInt(mContext, pack)
                                 }
-                                FlashAlert.isRunning = mCameraImpl.toggleStroboscope(pattern, brightness, flashCount, profileId, appName)
+                                val pattern = TemplateProvider.getPattern(mContext, activeProfile)
+                                val brightness = TemplateProvider.getBrightness(mContext, activeProfile)
+                                val flashCount = TemplateProvider.getFlashCount(mContext, activeProfile)
+                                val started = mCameraImpl.toggleStroboscope(
+                                    pattern, brightness, flashCount, activeProfile, sourceName, colorOverride
+                                )
+                                FlashAlert.isRunning = started
+                                if (started) {
+                                    AlertHistoryStore.record(mContext, AlertHistoryStore.EVENT_APPS, sourceName, true, decision.reasonCode)
+                                }
                             }
                         }
                     } else {
-                        Log.d(TAG, "onNotificationPosted: continueEvent a retourné false, flash initial ignoré, mais planification du rappel autorisée.")
+                        Log.d(TAG, "onNotificationPosted: evaluateEvent blocked (${decision.reasonCode}), flash skipped, reminder scheduling allowed.")
+                        AlertHistoryStore.record(
+                            mContext,
+                            if (isSms) AlertHistoryStore.EVENT_SMS else AlertHistoryStore.EVENT_APPS,
+                            sourceName,
+                            false,
+                            decision.reasonCode
+                        )
                     }
                     checkAndScheduleInitialReminder()
                 }

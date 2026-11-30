@@ -1,15 +1,60 @@
 <resources>
 
-    <!-- Base application theme. -->
-    <style name="Theme.AppCompat.DayNight" parent="Theme.AppCompat" >
-        <!-- Customize your theme here. -->
-        <item name="colorPrimary">@color/colorPrimaryNight</item>
-        <item name="colorPrimaryDark">@color/colorPrimaryDarkNight</item>
-        <item name="colorAccent">@color/colorAccentNight</item>
+    <!-- Beacon Optical · Dark Theme (Darkroom Optical Instrument) -->
+    <style name="Theme.FlashAlert" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/beacon_amber</item>
+        <item name="colorOnPrimary">#111827</item>
+        <item name="colorPrimaryContainer">@color/beacon_amber_soft</item>
+        <item name="colorOnPrimaryContainer">@color/beacon_amber_bright</item>
+
+        <item name="colorSecondary">@color/beacon_teal</item>
+        <item name="colorOnSecondary">#0B0F17</item>
+        <item name="colorSecondaryContainer">@color/beacon_teal_soft</item>
+        <item name="colorOnSecondaryContainer">@color/beacon_teal_bright</item>
+
+        <item name="colorTertiary">@color/beacon_amber_bright</item>
+        <item name="colorOnTertiary">#111827</item>
+
+        <item name="android:colorBackground">@color/beacon_bg_canvas</item>
+        <item name="android:windowBackground">@color/beacon_bg_canvas</item>
+        <item name="colorSurface">@color/beacon_surface</item>
+        <item name="colorOnSurface">@color/beacon_text_primary</item>
+        <item name="colorSurfaceVariant">@color/beacon_surface_alt</item>
+        <item name="colorOnSurfaceVariant">@color/beacon_text_secondary</item>
+
+        <item name="colorSurfaceContainerLowest">@color/beacon_bg_canvas</item>
+        <item name="colorSurfaceContainerLow">@color/beacon_surface</item>
+        <item name="colorSurfaceContainer">@color/beacon_surface</item>
+        <item name="colorSurfaceContainerHigh">@color/beacon_surface_alt</item>
+        <item name="colorSurfaceContainerHighest">@color/beacon_surface_high</item>
+
+        <item name="colorOutline">@color/beacon_text_muted</item>
+        <item name="colorOutlineVariant">@color/beacon_border_subtle</item>
+
+        <item name="colorError">@color/beacon_danger</item>
+        <item name="colorOnError">#111827</item>
+        <item name="colorErrorContainer">@color/beacon_danger_soft</item>
+        <item name="colorOnErrorContainer">@color/beacon_danger</item>
+
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">false</item>
+
+        <item name="materialSwitchStyle">@style/Widget.FlashAlert.Switch</item>
+        <item name="sliderStyle">@style/Widget.FlashAlert.Slider</item>
+        <item name="alertDialogTheme">@style/ThemeOverlay.FlashAlert.AlertDialog</item>
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.FlashAlert.AlertDialog</item>
     </style>
 
-
-    <style name="PreferenceScreen" parent="Theme.AppCompat.DayNight">
-        <item name="android:textColor">@color/colorPrimary</item>
+    <style name="Widget.FlashAlert.Slider" parent="Widget.Material3.Slider">
+        <item name="trackColorActive">@color/beacon_amber</item>
+        <item name="trackColorInactive">@color/beacon_surface_alt</item>
+        <item name="thumbColor">#FFFFFF</item>
+        <item name="thumbStrokeColor">@color/beacon_amber</item>
+        <item name="thumbStrokeWidth">2.5dp</item>
+        <item name="haloColor">@color/beacon_amber_soft</item>
+        <item name="tickColorActive">@android:color/transparent</item>
+        <item name="tickColorInactive">@android:color/transparent</item>
     </style>
+
 </resources>

@@ -34,4 +34,14 @@ class TemplateProviderTest {
         val parsedArray = TemplateProvider.stringToArray(stringWithSpaces, arrayOf())
         assertArrayEquals(expected, parsedArray)
     }
+
+    @Test
+    fun testRejectZeroAndNegativePatterns() {
+        val fallback = arrayOf(500L, 500L)
+        org.junit.Assert.assertNull(TemplateProvider.parsePositivePattern("0, 0"))
+        org.junit.Assert.assertNull(TemplateProvider.parsePositivePattern("-100, 200"))
+        org.junit.Assert.assertNull(TemplateProvider.parsePositivePattern("   "))
+        assertArrayEquals(fallback, TemplateProvider.stringToArray("0, 0", fallback))
+        assertArrayEquals(fallback, TemplateProvider.stringToArray("-50, 200", fallback))
+    }
 }

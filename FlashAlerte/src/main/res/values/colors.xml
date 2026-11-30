@@ -1,12 +1,61 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="colorPrimary">#FFFFFF</color>
-    <color name="colorPrimaryDark">#50afcf</color>
-    <color name="colorAccent">#1b6ad8</color>
+    <!-- Legacy compatibility aliases mapped to Beacon Optical tokens -->
+    <color name="colorPrimary">#D97706</color>
+    <color name="colorPrimaryDark">#141923</color>
+    <color name="colorAccent">#0D9488</color>
+    <color name="colorPrimaryNight">#F59E0B</color>
+    <color name="colorPrimaryDarkNight">#0B0F17</color>
+    <color name="colorAccentNight">#2DD4BF</color>
 
-    <color name="colorPrimaryNight">#000000</color>
-    <color name="colorPrimaryDarkNight">#000000</color>
-    <color name="colorAccentNight">#aecaf2</color>
+    <!-- Beacon Optical · Light (Warm Optical Ceramic) -->
+    <color name="beacon_bg_canvas">#F4F3EE</color>
+    <color name="beacon_surface">#FFFFFF</color>
+    <color name="beacon_surface_alt">#ECEAE3</color>
+    <color name="beacon_surface_high">#E6E3DA</color>
+    <color name="beacon_border_subtle">#E2DFD6</color>
+    <color name="beacon_divider">#EAE7DF</color>
 
+    <color name="beacon_text_primary">#111827</color>
+    <color name="beacon_text_secondary">#4B5563</color>
+    <color name="beacon_text_muted">#6B7280</color>
+
+    <!-- Hero Obsidian / Paused / Off surfaces -->
+    <color name="beacon_hero_bg">#141923</color>
+    <color name="beacon_hero_paused_bg">#263244</color>
+    <color name="beacon_hero_off_bg">#2A313D</color>
+    <color name="beacon_hero_divider">#293448</color>
+    <color name="beacon_hero_chip_bg">#243044</color>
+    <color name="beacon_hero_text_primary">#F8FAFC</color>
+    <color name="beacon_hero_text_secondary">#94A3B8</color>
+
+    <!-- Primary Optical Signal Accents -->
+    <color name="beacon_amber">#F59E0B</color>
+    <color name="beacon_amber_bright">#FBBF24</color>
+    <color name="beacon_amber_ink">#B45309</color>
+    <color name="beacon_amber_soft">#FEF3C7</color>
+    <color name="beacon_amber_stroke">#F59E0B</color>
+
+    <color name="beacon_teal">#0D9488</color>
+    <color name="beacon_teal_bright">#2DD4BF</color>
+    <color name="beacon_teal_soft">#CCFBF1</color>
+
+    <color name="beacon_danger">#DC2626</color>
+    <color name="beacon_danger_soft">#FEE2E2</color>
+    <color name="beacon_danger_bg_strong">#DC2626</color>
+    <color name="beacon_danger_on_strong">#FFFFFF</color>
+
+    <!-- Primary CTA button surface -->
+    <color name="beacon_cta_bg">#141923</color>
+    <color name="beacon_cta_fg">#FFFFFF</color>
+    <color name="beacon_cta_icon">#FBBF24</color>
+
+    <!-- Switch colors -->
+    <color name="beacon_switch_track_off">#D6D3C9</color>
+    <color name="beacon_switch_thumb_on">#111827</color>
+    <color name="beacon_switch_thumb_off">#FFFFFF</color>
+
+    <!-- Dark optical chamber (shared light/dark for vivid glow contrast) -->
+    <color name="beacon_chamber_bg">#141923</color>
+    <color name="beacon_chamber_stroke">#293448</color>
 </resources>
-

@@ -3,6 +3,8 @@ package fr.jnda.android.flashalert.tools
 import android.content.Context
 import android.graphics.Color
 import android.graphics.PixelFormat
+import android.hardware.camera2.CameraCharacteristics
+import android.hardware.camera2.CameraManager
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
@@ -10,6 +12,7 @@ import android.provider.Settings
 import android.view.Gravity
 import android.view.View
 import android.view.WindowManager
+import androidx.core.content.edit
 import androidx.preference.PreferenceManager
 import fr.jnda.android.flashalert.tools.FlashLog as Log
 import java.util.concurrent.atomic.AtomicBoolean
@@ -21,42 +24,113 @@ object ScreenFlashController {
     const val MODE_CAMERA_ONLY = "camera"
     const val MODE_SCREEN_ONLY = "screen"
     const val MODE_BOTH = "both"
+    const val MODE_AUTO_FLIP = "auto_flip"
 
     const val COLOR_CALLS_DEFAULT = "#4CAF50" // Green
     const val COLOR_SMS_DEFAULT = "#00E5FF"   // Cyan
     const val COLOR_APPS_DEFAULT = "#FFD600"  // Yellow
     const val COLOR_WHITE = "#FFFFFF"
+    private const val APP_COLOR_KEY_PREFIX = "app_screen_color_"
+
+    val PRESET_COLOR_HEXES = arrayOf(
+        "#FFFFFF",
+        "#FFD600",
+        "#FF1744",
+        "#4CAF50",
+        "#2979FF",
+        "#00E5FF",
+        "#E040FB"
+    )
 
     private val isFlashing = AtomicBoolean(false)
     @Volatile
     private var currentFlashCount = 0
     @Volatile
     private var infiniteFlashStartedAt = 0L
+    @Volatile
+    private var screenFlashThread: Thread? = null
     private var overlayView: View? = null
     private val mainHandler = Handler(Looper.getMainLooper())
+
+    fun isScreenFlashing(): Boolean = isFlashing.get()
+
+    fun hasCameraFlashHardware(context: Context): Boolean {
+        return try {
+            val cameraManager = context.getSystemService(Context.CAMERA_SERVICE) as CameraManager
+            cameraManager.cameraIdList.any { id ->
+                cameraManager.getCameraCharacteristics(id)
+                    .get(CameraCharacteristics.FLASH_INFO_AVAILABLE) == true
+            }
+        } catch (_: Exception) {
+            true
+        }
+    }
 
     fun shouldFlashScreen(context: Context): Boolean {
         val prefs = PreferenceManager.getDefaultSharedPreferences(context)
         val mode = prefs.getString("pref_screen_flash_mode", null)
-
-        val cameraAvailable = try {
-            val cameraManager = context.getSystemService(Context.CAMERA_SERVICE) as android.hardware.camera2.CameraManager
-            cameraManager.cameraIdList.any { id ->
-                cameraManager.getCameraCharacteristics(id).get(android.hardware.camera2.CameraCharacteristics.FLASH_INFO_AVAILABLE) == true
-            }
-        } catch (e: Exception) {
-            true
-        }
-
-        if (!cameraAvailable) return true
-
-        return mode == MODE_SCREEN_ONLY || mode == MODE_BOTH
+        if (!hasCameraFlashHardware(context)) return true
+        return mode == MODE_SCREEN_ONLY || mode == MODE_BOTH || mode == MODE_AUTO_FLIP
     }
 
     fun shouldFlashCamera(context: Context): Boolean {
         val prefs = PreferenceManager.getDefaultSharedPreferences(context)
         val mode = prefs.getString("pref_screen_flash_mode", MODE_CAMERA_ONLY)
-        return mode == MODE_CAMERA_ONLY || mode == MODE_BOTH
+        return mode == MODE_CAMERA_ONLY || mode == MODE_BOTH || mode == MODE_AUTO_FLIP
+    }
+
+    /**
+     * Resolves (flashCamera, flashScreen) taking MODE_AUTO_FLIP orientation into account.
+     * In auto_flip mode: face down -> rear camera LED; face up -> screen edge glow (with safe
+     * fallback to camera LED if overlay permission is not granted).
+     */
+    fun resolveOutputTargets(context: Context, isFaceDown: Boolean? = null): Pair<Boolean, Boolean> {
+        val prefs = PreferenceManager.getDefaultSharedPreferences(context)
+        val mode = prefs.getString("pref_screen_flash_mode", MODE_CAMERA_ONLY) ?: MODE_CAMERA_ONLY
+        val hasCamera = hasCameraFlashHardware(context)
+        val canDrawOverlay = Build.VERSION.SDK_INT < Build.VERSION_CODES.M || Settings.canDrawOverlays(context)
+
+        return when (mode) {
+            MODE_SCREEN_ONLY -> Pair(false, true)
+            MODE_BOTH -> Pair(hasCamera, true)
+            MODE_AUTO_FLIP -> {
+                if (!hasCamera) {
+                    Pair(false, true)
+                } else if (isFaceDown == true) {
+                    Pair(true, false)
+                } else {
+                    if (canDrawOverlay) Pair(false, true) else Pair(true, false)
+                }
+            }
+            else -> Pair(hasCamera, !hasCamera)
+        }
+    }
+
+    fun getAppCustomColorHex(context: Context, packageId: String): String? {
+        if (packageId.isBlank()) return null
+        val prefs = PreferenceManager.getDefaultSharedPreferences(context)
+        return prefs.getString("$APP_COLOR_KEY_PREFIX$packageId", null)?.takeIf { it.isNotBlank() }
+    }
+
+    fun setAppCustomColorHex(context: Context, packageId: String, hex: String?) {
+        if (packageId.isBlank()) return
+        val prefs = PreferenceManager.getDefaultSharedPreferences(context)
+        prefs.edit {
+            if (hex.isNullOrBlank()) {
+                remove("$APP_COLOR_KEY_PREFIX$packageId")
+            } else {
+                putString("$APP_COLOR_KEY_PREFIX$packageId", hex)
+            }
+        }
+    }
+
+    fun getAppCustomColorInt(context: Context, packageId: String): Int? {
+        val hex = getAppCustomColorHex(context, packageId) ?: return null
+        return try {
+            Color.parseColor(hex)
+        } catch (_: Exception) {
+            null
+        }
     }
 
     fun getEventColor(context: Context, eventType: String): Int {
@@ -78,11 +152,22 @@ object ScreenFlashController {
         context: Context,
         pattern: LongArray,
         flashCount: Int,
-        eventType: String = "apps"
-    ) {
+        eventType: String = "apps",
+        colorOverride: Int? = null
+    ): Boolean {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !Settings.canDrawOverlays(context)) {
             Log.d(TAG, "Cannot trigger screen flash: SYSTEM_ALERT_WINDOW permission not granted")
-            return
+            return false
+        }
+
+        if (pattern.none { it > 0L }) {
+            Log.d(TAG, "Cannot trigger screen flash: pattern has no positive duration")
+            return false
+        }
+
+        if (!isFlashing.compareAndSet(false, true)) {
+            Log.d(TAG, "Screen flash already in progress, skipping")
+            return false
         }
 
         currentFlashCount = flashCount
@@ -90,15 +175,12 @@ object ScreenFlashController {
             infiniteFlashStartedAt = android.os.SystemClock.elapsedRealtime()
         }
 
-        if (!isFlashing.compareAndSet(false, true)) {
-            Log.d(TAG, "Screen flash already in progress, skipping")
-            return
-        }
-
-        val color = getEventColor(context, eventType)
+        val appContext = context.applicationContext ?: context
+        val color = colorOverride ?: getEventColor(appContext, eventType)
         mainHandler.post {
-            showOverlayAndPulse(context, pattern, flashCount, color)
+            showOverlayAndPulse(appContext, pattern, flashCount, color)
         }
+        return true
     }
 
     private fun showOverlayAndPulse(
@@ -148,7 +230,7 @@ object ScreenFlashController {
             overlayView = view
             windowManager.addView(view, params)
 
-            Thread {
+            val pulseThread = Thread({
                 try {
                     var cyclesPerformed = 0
                     while (isFlashing.get()) {
@@ -159,13 +241,12 @@ object ScreenFlashController {
                         for (i in pattern.indices) {
                             if (!isFlashing.get()) break
                             val delayMs = pattern[i]
-                            val isVisible = (i % 2 == 0) // even index is flash ON, odd is flash OFF
+                            if (delayMs <= 0L) continue
+                            val isVisible = (i % 2 == 0)
                             mainHandler.post {
                                 overlayView?.alpha = if (isVisible) 0.9f else 0f
                             }
-                            if (delayMs > 0) {
-                                Thread.sleep(delayMs)
-                            }
+                            Thread.sleep(delayMs)
                         }
 
                         cyclesPerformed++
@@ -176,41 +257,51 @@ object ScreenFlashController {
                 } catch (e: InterruptedException) {
                     // Interrupted
                 } finally {
-                    mainHandler.post {
-                        stopScreenFlash(context)
+                    if (Thread.currentThread() == screenFlashThread) {
+                        screenFlashThread = null
                     }
+                    stopScreenFlash(context)
                 }
-            }.start()
+            }, "FlashAlert-ScreenFlash")
+            screenFlashThread = pulseThread
+            pulseThread.start()
         } catch (e: Exception) {
             Log.e(TAG, "Error showing screen flash overlay", e)
             isFlashing.set(false)
+            if (!fr.jnda.android.flashalert.impl.CameraAccess.isCameraStroboscopeRunning()) {
+                fr.jnda.android.flashalert.FlashAlert.isRunning = false
+                FlashStopController.stopMonitoring()
+                AlertNotifier.cancelAlertNotification(context)
+            }
         }
     }
 
-    /**
-     * Indique si un clignotement d'écran "infini" (flashCount == 0) est actuellement en cours.
-     */
     fun isInfiniteFlashRunning(): Boolean = isFlashing.get() && currentFlashCount == 0
 
-    /**
-     * Instant ([android.os.SystemClock.elapsedRealtime]) du démarrage du dernier
-     * clignotement d'écran infini. 0 si aucun clignotement infini d'écran n'a été lancé.
-     */
     fun infiniteFlashStartedAt(): Long = infiniteFlashStartedAt
 
     fun stopScreenFlash(context: Context) {
         isFlashing.set(false)
+        screenFlashThread?.interrupt()
+        screenFlashThread = null
+        if (!fr.jnda.android.flashalert.impl.CameraAccess.isCameraStroboscopeRunning()) {
+            fr.jnda.android.flashalert.FlashAlert.isRunning = false
+            FlashStopController.stopMonitoring()
+        }
+        val appContext = context.applicationContext ?: context
         mainHandler.post {
             overlayView?.let { view ->
                 try {
-                    val windowManager = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
+                    val windowManager = appContext.getSystemService(Context.WINDOW_SERVICE) as WindowManager
                     windowManager.removeViewImmediate(view)
                 } catch (e: Exception) {
                     Log.e(TAG, "Error removing screen flash overlay", e)
                 }
                 overlayView = null
             }
-            AlertNotifier.cancelAlertNotification(context)
+            if (!fr.jnda.android.flashalert.impl.CameraAccess.isCameraStroboscopeRunning()) {
+                AlertNotifier.cancelAlertNotification(appContext)
+            }
         }
     }
 }

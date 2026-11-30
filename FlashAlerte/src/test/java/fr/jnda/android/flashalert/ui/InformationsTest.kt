@@ -51,4 +51,20 @@ class InformationsTest {
         assertEquals(expectedIntent.action, actualIntent.action)
         assertEquals(expectedIntent.data, actualIntent.data)
     }
+
+    @Test
+    fun testHaokeToolsButtonAndChangelogLink() {
+        val activity = Robolectric.buildActivity(Informations::class.java).create().start().resume().get()
+        val btnHaoke = activity.findViewById<Button>(R.id.btn_haoke_tools)
+        assertNotNull(btnHaoke)
+        btnHaoke.performClick()
+
+        val actualIntent = shadowOf(activity).nextStartedActivity
+        assertNotNull(actualIntent)
+        assertEquals(Intent.ACTION_VIEW, actualIntent.action)
+        assertEquals(Uri.parse("https://haoke.org"), actualIntent.data)
+
+        val txtChangelog = activity.findViewById<android.widget.TextView>(R.id.txtChangeLog)
+        org.junit.Assert.assertTrue(txtChangelog.text.toString().contains("CHANGELOG.md"))
+    }
 }

@@ -107,4 +107,42 @@ class ConfigExporterImporterTest {
         val success = ConfigImporter.importJson(context, invalidJson, appEntryRepository)
         assertFalse(success)
     }
+
+    @Test
+    fun testExportAndImportPreservesCustomProfilesAndUpsertsExistingApps() = runBlocking {
+        val prefs = PreferenceManager.getDefaultSharedPreferences(context)
+        prefs.edit()
+            .clear()
+            .putStringSet("custom_profiles", setOf("VIP", "Urgent"))
+            .putString("pattern_VIP", "100,200")
+            .putInt("flash_count_VIP", 5)
+            .putLong("lastFlash", 123456789L)
+            .apply()
+
+        val existingApp = AppItem("Signal", "org.thoughtcrime.securesms", true, "VIP").apply { id = 42 }
+        `when`(mockDao.getAppItem()).thenReturn(listOf(existingApp))
+        `when`(mockDao.getAppItemByPackageId("org.thoughtcrime.securesms")).thenReturn(existingApp)
+
+        val exportedJsonStr = ConfigExporter.exportJson(context, appEntryRepository)
+        val root = JSONObject(exportedJsonStr)
+        val prefsJson = root.getJSONObject("preferences")
+        assertFalse("Transient lastFlash should not be exported", prefsJson.has("lastFlash"))
+        assertTrue("custom_profiles StringSet must be exported", prefsJson.has("custom_profiles"))
+
+        // Clear prefs and re-import
+        prefs.edit().clear().apply()
+        var insertedItem: AppItem? = null
+        org.mockito.Mockito.doAnswer { invocation ->
+            insertedItem = invocation.getArgument(0)
+            null
+        }.`when`(mockDao).insertApp(org.mockito.kotlin.any())
+
+        val imported = ConfigImporter.importJson(context, exportedJsonStr, appEntryRepository)
+        assertTrue(imported)
+        assertEquals(setOf("VIP", "Urgent"), prefs.getStringSet("custom_profiles", emptySet()))
+        assertEquals("100,200", prefs.getString("pattern_VIP", null))
+        assertEquals(5, prefs.getInt("flash_count_VIP", -1))
+        assertNotNull(insertedItem)
+        assertEquals("Importing an existing app must preserve its primary key id to avoid duplicates", 42, insertedItem?.id)
+    }
 }

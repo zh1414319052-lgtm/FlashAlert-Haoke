@@ -4,26 +4,31 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="?android:attr/colorBackground">
+    android:background="@color/beacon_bg_canvas">
 
     <com.google.android.material.appbar.AppBarLayout
         android:id="@+id/app_bar_layout"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="?attr/colorSurface">
+        android:background="@color/beacon_bg_canvas"
+        app:elevation="0dp"
+        app:liftOnScroll="false">
 
         <com.google.android.material.appbar.MaterialToolbar
             android:id="@+id/settings_toolbar"
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize"
-            app:title="@string/title_config" />
+            app:title="@string/title_config"
+            app:titleTextColor="@color/beacon_text_primary" />
 
     </com.google.android.material.appbar.AppBarLayout>
 
     <androidx.core.widget.NestedScrollView
+        android:id="@+id/settings_scroll_view"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1">
+        android:layout_weight="1"
+        android:clipToPadding="false">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -37,15 +42,19 @@
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="8dp"
                 android:text="@string/alert_conditions"
-                android:textAppearance="?attr/textAppearanceTitleMedium"
+                android:textColor="@color/beacon_amber_ink"
+                android:textSize="13sp"
                 android:textStyle="bold" />
 
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="24dp"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="2dp">
+                app:cardBackgroundColor="@color/beacon_surface"
+                app:cardCornerRadius="18dp"
+                app:cardElevation="0dp"
+                app:strokeColor="@color/beacon_border_subtle"
+                app:strokeWidth="1dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -77,7 +86,8 @@
                     <View
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
-                        android:background="?attr/colorSurfaceVariant" />
+                        android:layout_marginHorizontal="16dp"
+                        android:background="@color/beacon_divider" />
 
                     <!-- DND Bypass -->
                     <LinearLayout
@@ -104,7 +114,8 @@
                     <View
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
-                        android:background="?attr/colorSurfaceVariant" />
+                        android:layout_marginHorizontal="16dp"
+                        android:background="@color/beacon_divider" />
 
                     <!-- Lying Down Only -->
                     <LinearLayout
@@ -131,7 +142,172 @@
                     <View
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
-                        android:background="?attr/colorSurfaceVariant" />
+                        android:layout_marginHorizontal="16dp"
+                        android:background="@color/beacon_divider" />
+
+                    <!-- Only Silent or Vibrate -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:padding="16dp">
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/pref_only_silent_vibrate_title"
+                                android:textAppearance="?attr/textAppearanceBodyLarge" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/pref_only_silent_vibrate_summary"
+                                android:textAppearance="?attr/textAppearanceBodySmall"
+                                android:textColor="?attr/colorOutline" />
+                        </LinearLayout>
+
+                        <com.google.android.material.materialswitch.MaterialSwitch
+                            android:id="@+id/switch_silent_vibrate_only"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:contentDescription="@string/pref_only_silent_vibrate_title" />
+                    </LinearLayout>
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginHorizontal="16dp"
+                        android:background="@color/beacon_divider" />
+
+                    <!-- Pocket Guard (Proximity Sensor) -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:padding="16dp">
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/pref_pocket_guard_title"
+                                android:textAppearance="?attr/textAppearanceBodyLarge" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/pref_pocket_guard_summary"
+                                android:textAppearance="?attr/textAppearanceBodySmall"
+                                android:textColor="?attr/colorOutline" />
+                        </LinearLayout>
+
+                        <com.google.android.material.materialswitch.MaterialSwitch
+                            android:id="@+id/switch_pocket_guard"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:contentDescription="@string/pref_pocket_guard_title" />
+                    </LinearLayout>
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginHorizontal="16dp"
+                        android:background="@color/beacon_divider" />
+
+                    <!-- Flip Phone to Stop Flash -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:padding="16dp">
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/pref_stop_on_flip_title"
+                                android:textAppearance="?attr/textAppearanceBodyLarge" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/pref_stop_on_flip_summary"
+                                android:textAppearance="?attr/textAppearanceBodySmall"
+                                android:textColor="?attr/colorOutline" />
+                        </LinearLayout>
+
+                        <com.google.android.material.materialswitch.MaterialSwitch
+                            android:id="@+id/switch_stop_flip"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:contentDescription="@string/pref_stop_on_flip_title" />
+                    </LinearLayout>
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginHorizontal="16dp"
+                        android:background="@color/beacon_divider" />
+
+                    <!-- Volume Key to Stop Flash -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:padding="16dp">
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/pref_stop_on_volume_title"
+                                android:textAppearance="?attr/textAppearanceBodyLarge" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/pref_stop_on_volume_summary"
+                                android:textAppearance="?attr/textAppearanceBodySmall"
+                                android:textColor="?attr/colorOutline" />
+                        </LinearLayout>
+
+                        <com.google.android.material.materialswitch.MaterialSwitch
+                            android:id="@+id/switch_stop_volume_key"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:contentDescription="@string/pref_stop_on_volume_title" />
+                    </LinearLayout>
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginHorizontal="16dp"
+                        android:background="@color/beacon_divider" />
 
                     <!-- High Priority Notifications Only -->
                     <LinearLayout
@@ -171,7 +347,8 @@
                     <View
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
-                        android:background="?attr/colorSurfaceVariant" />
+                        android:layout_marginHorizontal="16dp"
+                        android:background="@color/beacon_divider" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -210,7 +387,8 @@
                         android:id="@+id/divider_battery_threshold"
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
-                        android:background="?attr/colorSurfaceVariant" />
+                        android:layout_marginHorizontal="16dp"
+                        android:background="@color/beacon_divider" />
 
                     <LinearLayout
                         android:id="@+id/row_battery_threshold"
@@ -257,7 +435,8 @@
                         android:id="@+id/divider_quiet_hours"
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
-                        android:background="?attr/colorSurfaceVariant" />
+                        android:layout_marginHorizontal="16dp"
+                        android:background="@color/beacon_divider" />
 
                     <!-- Quiet Hours Switch -->
                     <LinearLayout
@@ -298,7 +477,8 @@
                         android:id="@+id/divider_quiet_hours_start"
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
-                        android:background="?attr/colorSurfaceVariant" />
+                        android:layout_marginHorizontal="16dp"
+                        android:background="@color/beacon_divider" />
 
                     <LinearLayout
                         android:id="@+id/row_quiet_hours_start"
@@ -339,7 +519,8 @@
                         android:id="@+id/divider_quiet_hours_end"
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
-                        android:background="?attr/colorSurfaceVariant" />
+                        android:layout_marginHorizontal="16dp"
+                        android:background="@color/beacon_divider" />
 
                     <LinearLayout
                         android:id="@+id/row_quiet_hours_end"
@@ -379,7 +560,8 @@
                         android:id="@+id/divider_alert_notification"
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
-                        android:background="?attr/colorSurfaceVariant" />
+                        android:layout_marginHorizontal="16dp"
+                        android:background="@color/beacon_divider" />
 
                     <!-- Alert Notification Switch -->
                     <LinearLayout
@@ -423,15 +605,19 @@
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="8dp"
                 android:text="@string/title_contact"
-                android:textAppearance="?attr/textAppearanceTitleMedium"
+                android:textColor="@color/beacon_amber_ink"
+                android:textSize="13sp"
                 android:textStyle="bold" />
 
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="24dp"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="2dp">
+                app:cardBackgroundColor="@color/beacon_surface"
+                app:cardCornerRadius="18dp"
+                app:cardElevation="0dp"
+                app:strokeColor="@color/beacon_border_subtle"
+                app:strokeWidth="1dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -475,7 +661,8 @@
                     <View
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
-                        android:background="?attr/colorSurfaceVariant" />
+                        android:layout_marginHorizontal="16dp"
+                        android:background="@color/beacon_divider" />
 
                     <!-- Only My Contacts -->
                     <LinearLayout
@@ -512,6 +699,128 @@
 
                     </LinearLayout>
 
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginHorizontal="16dp"
+                        android:background="@color/beacon_divider" />
+
+                    <!-- VIP Contacts Row -->
+                    <LinearLayout
+                        android:id="@+id/row_vip_contacts"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:background="?attr/selectableItemBackground"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:padding="16dp">
+
+                        <ImageView
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:layout_marginEnd="16dp"
+                            android:src="@drawable/ic_star_24dp"
+                            app:tint="?attr/colorPrimary" />
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/vip_title"
+                                android:textAppearance="?attr/textAppearanceBodyLarge" />
+
+                            <TextView
+                                android:id="@+id/text_vip_summary"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/vip_summary_disabled"
+                                android:textAppearance="?attr/textAppearanceBodySmall"
+                                android:textColor="?attr/colorOutline" />
+                        </LinearLayout>
+
+                        <ImageView
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:rotation="180"
+                            android:src="@drawable/ic_arrow_back_black_24dp"
+                            app:tint="?attr/colorOutline" />
+                    </LinearLayout>
+
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Keyword Filter Card -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="8dp"
+                android:text="@string/keyword_filter_section_title"
+                android:textColor="@color/beacon_amber_ink"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/card_keyword_filter"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="24dp"
+                android:clickable="true"
+                android:focusable="true"
+                android:foreground="?attr/selectableItemBackground"
+                app:cardBackgroundColor="@color/beacon_surface"
+                app:cardCornerRadius="18dp"
+                app:cardElevation="0dp"
+                app:strokeColor="@color/beacon_border_subtle"
+                app:strokeWidth="1dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:padding="16dp">
+
+                    <ImageView
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
+                        android:layout_marginEnd="16dp"
+                        android:src="@drawable/ic_filter_list_24dp"
+                        app:tint="?attr/colorPrimary" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/keyword_filter_title"
+                            android:textAppearance="?attr/textAppearanceBodyLarge" />
+
+                        <TextView
+                            android:id="@+id/text_keyword_filter_summary"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/keyword_filter_summary_disabled"
+                            android:textAppearance="?attr/textAppearanceBodySmall"
+                            android:textColor="?attr/colorOutline" />
+                    </LinearLayout>
+
+                    <ImageView
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
+                        android:rotation="180"
+                        android:src="@drawable/ic_arrow_back_black_24dp"
+                        app:tint="?attr/colorOutline" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
@@ -520,15 +829,19 @@
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="8dp"
                 android:text="@string/unread_reminder"
-                android:textAppearance="?attr/textAppearanceTitleMedium"
+                android:textColor="@color/beacon_amber_ink"
+                android:textSize="13sp"
                 android:textStyle="bold" />
 
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="24dp"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="2dp">
+                app:cardBackgroundColor="@color/beacon_surface"
+                app:cardCornerRadius="18dp"
+                app:cardElevation="0dp"
+                app:strokeColor="@color/beacon_border_subtle"
+                app:strokeWidth="1dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -558,7 +871,8 @@
                     <View
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
-                        android:background="?attr/colorSurfaceVariant" />
+                        android:layout_marginHorizontal="16dp"
+                        android:background="@color/beacon_divider" />
 
                     <LinearLayout
                         android:id="@+id/row_reminder_delay"
@@ -596,7 +910,8 @@
                     <View
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
-                        android:background="?attr/colorSurfaceVariant" />
+                        android:layout_marginHorizontal="16dp"
+                        android:background="@color/beacon_divider" />
 
                     <LinearLayout
                         android:id="@+id/row_reminder_interval"
@@ -634,7 +949,8 @@
                     <View
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
-                        android:background="?attr/colorSurfaceVariant" />
+                        android:layout_marginHorizontal="16dp"
+                        android:background="@color/beacon_divider" />
 
                     <!-- Flash option for Reminders -->
                     <LinearLayout
@@ -675,7 +991,8 @@
                         android:id="@+id/divider_reminder_flash"
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
-                        android:background="?attr/colorSurfaceVariant" />
+                        android:layout_marginHorizontal="16dp"
+                        android:background="@color/beacon_divider" />
 
                     <!-- Sound Option Switch for Reminders -->
                     <LinearLayout
@@ -716,7 +1033,8 @@
                         android:id="@+id/divider_reminder_sound"
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
-                        android:background="?attr/colorSurfaceVariant" />
+                        android:layout_marginHorizontal="16dp"
+                        android:background="@color/beacon_divider" />
 
                     <!-- Sound Selection Picker for Reminders -->
                     <LinearLayout
@@ -756,7 +1074,8 @@
                         android:id="@+id/divider_reminder_sound_picker"
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
-                        android:background="?attr/colorSurfaceVariant" />
+                        android:layout_marginHorizontal="16dp"
+                        android:background="@color/beacon_divider" />
 
                     <!-- Vibrate option for Reminders -->
                     <LinearLayout
@@ -802,15 +1121,19 @@
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="8dp"
                 android:text="@string/flash_configuration_title"
-                android:textAppearance="?attr/textAppearanceTitleMedium"
+                android:textColor="@color/beacon_amber_ink"
+                android:textSize="13sp"
                 android:textStyle="bold" />
 
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="24dp"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="2dp">
+                app:cardBackgroundColor="@color/beacon_surface"
+                app:cardCornerRadius="18dp"
+                app:cardElevation="0dp"
+                app:strokeColor="@color/beacon_border_subtle"
+                app:strokeWidth="1dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -854,7 +1177,8 @@
                     <View
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
-                        android:background="?attr/colorSurfaceVariant" />
+                        android:layout_marginHorizontal="16dp"
+                        android:background="@color/beacon_divider" />
 
                     <!-- Configure SMS -->
                     <LinearLayout
@@ -893,7 +1217,8 @@
                     <View
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
-                        android:background="?attr/colorSurfaceVariant" />
+                        android:layout_marginHorizontal="16dp"
+                        android:background="@color/beacon_divider" />
 
                     <!-- Configure Apps -->
                     <LinearLayout
@@ -932,7 +1257,8 @@
                     <View
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
-                        android:background="?attr/colorSurfaceVariant" />
+                        android:layout_marginHorizontal="16dp"
+                        android:background="@color/beacon_divider" />
 
                     <!-- Custom Profiles -->
                     <LinearLayout
@@ -977,7 +1303,8 @@
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="8dp"
                 android:text="@string/appearance"
-                android:textAppearance="?attr/textAppearanceTitleMedium"
+                android:textColor="@color/beacon_amber_ink"
+                android:textSize="13sp"
                 android:textStyle="bold" />
 
             <com.google.android.material.card.MaterialCardView
@@ -988,8 +1315,11 @@
                 android:clickable="true"
                 android:focusable="true"
                 android:foreground="?attr/selectableItemBackground"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="2dp">
+                app:cardBackgroundColor="@color/beacon_surface"
+                app:cardCornerRadius="18dp"
+                app:cardElevation="0dp"
+                app:strokeColor="@color/beacon_border_subtle"
+                app:strokeWidth="1dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -1020,7 +1350,8 @@
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="8dp"
                 android:text="@string/permission_diagnostic_title"
-                android:textAppearance="?attr/textAppearanceTitleMedium"
+                android:textColor="@color/beacon_amber_ink"
+                android:textSize="13sp"
                 android:textStyle="bold" />
 
             <com.google.android.material.card.MaterialCardView
@@ -1031,8 +1362,11 @@
                 android:clickable="true"
                 android:focusable="true"
                 android:foreground="?attr/selectableItemBackground"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="2dp">
+                app:cardBackgroundColor="@color/beacon_surface"
+                app:cardCornerRadius="18dp"
+                app:cardElevation="0dp"
+                app:strokeColor="@color/beacon_border_subtle"
+                app:strokeWidth="1dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -1076,15 +1410,19 @@
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="8dp"
                 android:text="@string/screen_flash_section_title"
-                android:textAppearance="?attr/textAppearanceTitleMedium"
+                android:textColor="@color/beacon_amber_ink"
+                android:textSize="13sp"
                 android:textStyle="bold" />
 
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="24dp"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="2dp">
+                app:cardBackgroundColor="@color/beacon_surface"
+                app:cardCornerRadius="18dp"
+                app:cardElevation="0dp"
+                app:strokeColor="@color/beacon_border_subtle"
+                app:strokeWidth="1dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -1136,7 +1474,8 @@
                         android:id="@+id/divider_screen_color_calls"
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
-                        android:background="?attr/colorSurfaceVariant" />
+                        android:layout_marginHorizontal="16dp"
+                        android:background="@color/beacon_divider" />
 
                     <!-- Screen Color Calls Row -->
                     <LinearLayout
@@ -1182,7 +1521,8 @@
                         android:id="@+id/divider_screen_color_sms"
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
-                        android:background="?attr/colorSurfaceVariant" />
+                        android:layout_marginHorizontal="16dp"
+                        android:background="@color/beacon_divider" />
 
                     <!-- Screen Color SMS Row -->
                     <LinearLayout
@@ -1228,7 +1568,8 @@
                         android:id="@+id/divider_screen_color_apps"
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
-                        android:background="?attr/colorSurfaceVariant" />
+                        android:layout_marginHorizontal="16dp"
+                        android:background="@color/beacon_divider" />
 
                     <!-- Screen Color Apps Row -->
                     <LinearLayout
@@ -1279,15 +1620,19 @@
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="8dp"
                 android:text="@string/config_backup_section_title"
-                android:textAppearance="?attr/textAppearanceTitleMedium"
+                android:textColor="@color/beacon_amber_ink"
+                android:textSize="13sp"
                 android:textStyle="bold" />
 
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="24dp"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="2dp">
+                app:cardBackgroundColor="@color/beacon_surface"
+                app:cardCornerRadius="18dp"
+                app:cardElevation="0dp"
+                app:strokeColor="@color/beacon_border_subtle"
+                app:strokeWidth="1dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -1336,7 +1681,8 @@
                     <View
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
-                        android:background="?attr/colorSurfaceVariant" />
+                        android:layout_marginHorizontal="16dp"
+                        android:background="@color/beacon_divider" />
 
                     <!-- Import Configuration Row -->
                     <LinearLayout
@@ -1387,15 +1733,19 @@
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="8dp"
                 android:text="@string/pref_debug_logs_title"
-                android:textAppearance="?attr/textAppearanceTitleMedium"
+                android:textColor="@color/beacon_amber_ink"
+                android:textSize="13sp"
                 android:textStyle="bold" />
 
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="24dp"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="2dp">
+                app:cardBackgroundColor="@color/beacon_surface"
+                app:cardCornerRadius="18dp"
+                app:cardElevation="0dp"
+                app:strokeColor="@color/beacon_border_subtle"
+                app:strokeWidth="1dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"

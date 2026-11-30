@@ -12,44 +12,48 @@
         android:orientation="vertical"
         android:padding="20dp">
 
-        <ImageView
-            android:id="@+id/img_quick_config"
-            android:layout_width="64dp"
-            android:layout_height="64dp"
+        <FrameLayout
+            android:layout_width="68dp"
+            android:layout_height="68dp"
             android:layout_marginTop="12dp"
-            android:layout_marginBottom="12dp"
-            android:contentDescription="@null"
-            android:src="@drawable/ic_android_24dp"
-            app:tint="?attr/colorPrimary" />
+            android:layout_marginBottom="14dp"
+            android:background="@drawable/bg_icon_badge_teal">
+
+            <ImageView
+                android:id="@+id/img_quick_config"
+                android:layout_width="34dp"
+                android:layout_height="34dp"
+                android:layout_gravity="center"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_settings_24dp"
+                app:tint="@color/beacon_teal" />
+        </FrameLayout>
 
         <TextView
             android:id="@+id/txt_quick_config_title"
-            style="@style/TextAppearance.Material3.HeadlineMedium"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:gravity="center"
             android:text="@string/onboarding_quick_config_title"
-            android:textColor="?attr/colorOnSurface"
+            android:textColor="@color/beacon_text_primary"
+            android:textSize="24sp"
             android:textStyle="bold" />
 
         <TextView
             android:id="@+id/txt_quick_config_desc"
-            style="@style/TextAppearance.Material3.BodyMedium"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:gravity="center"
             android:text="@string/onboarding_quick_config_desc"
-            android:textColor="?attr/colorOnSurfaceVariant" />
+            android:textColor="@color/beacon_text_secondary"
+            android:textSize="13sp" />
 
         <com.google.android.material.card.MaterialCardView
+            style="@style/Widget.FlashAlert.Card"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            app:cardCornerRadius="16dp"
-            app:cardElevation="0dp"
-            app:strokeColor="?attr/colorOutlineVariant"
-            app:strokeWidth="1dp">
+            android:layout_marginTop="18dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -59,27 +63,29 @@
 
                 <com.google.android.material.materialswitch.MaterialSwitch
                     android:id="@+id/switch_onboarding_calls"
-                    style="@style/Widget.Material3.CompoundButton.MaterialSwitch"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:checked="true"
                     android:text="@string/onboarding_enable_calls"
-                    android:textSize="16sp" />
+                    android:textColor="@color/beacon_text_primary"
+                    android:textSize="15sp"
+                    android:textStyle="bold" />
 
                 <View
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
                     android:layout_marginVertical="12dp"
-                    android:background="?attr/colorOutlineVariant" />
+                    android:background="@color/beacon_divider" />
 
                 <com.google.android.material.materialswitch.MaterialSwitch
                     android:id="@+id/switch_onboarding_sms"
-                    style="@style/Widget.Material3.CompoundButton.MaterialSwitch"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:checked="true"
                     android:text="@string/onboarding_enable_sms"
-                    android:textSize="16sp" />
+                    android:textColor="@color/beacon_text_primary"
+                    android:textSize="15sp"
+                    android:textStyle="bold" />
 
             </LinearLayout>
 

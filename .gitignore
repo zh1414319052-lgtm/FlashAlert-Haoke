@@ -100,3 +100,13 @@ tickets.md
 /FlashAlerte/lint/
 /.gradle_home/
 /.vscode/
+/.kotlin/
+*.p12
+*.jks
+*.keystore
+*.dpapi
+*.collab.sqlite3
+*.collab.sqlite3-wal
+*.collab.sqlite3-shm
+design/*.lock
+

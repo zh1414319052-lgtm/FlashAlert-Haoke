@@ -1,17 +1,3 @@
-# Add project specific ProGuard rules here.
-# You can control the set of applied configuration files using the
-# proguardFiles setting in build.gradle.kts.
-#
-# For more details, see
-#   http://developer.android.com/guide/developing/tools/proguard.html
-
-# If your project uses WebView with JS, uncomment the following
-# and specify the fully qualified class name to the JavaScript interface
-# class:
-#-keepclassmembers class fqcn.of.javascript.interface.for.webview {
-#   public *;
-#}
-
 # Preserve line number information for stack traces
 -keepattributes SourceFile,LineNumberTable
 -renamesourcefileattribute SourceFile
@@ -19,3 +5,10 @@
 # Keep Room Database entities & DAOs
 -keep class fr.jnda.android.flashalert.poko.** { *; }
 -keep class fr.jnda.android.flashalert.db.** { *; }
+
+# Keep Haoke signed update verifier & BouncyCastle Ed25519 primitives
+-keep class fr.jnda.android.flashalert.updates.** { *; }
+-keep class org.bouncycastle.crypto.params.Ed25519PublicKeyParameters { *; }
+-keep class org.bouncycastle.crypto.signers.Ed25519Signer { *; }
+-keep class org.bouncycastle.util.encoders.Base64 { *; }
+-dontwarn org.bouncycastle.**

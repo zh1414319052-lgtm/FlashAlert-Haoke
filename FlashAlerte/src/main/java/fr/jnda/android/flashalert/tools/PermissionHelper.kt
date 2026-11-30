@@ -2,7 +2,8 @@ package fr.jnda.android.flashalert.tools
 
 import android.Manifest
 import android.app.Activity
-import android.app.AlertDialog
+import androidx.appcompat.app.AlertDialog
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import android.content.ComponentName
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -57,7 +58,7 @@ class PermissionHelper(private val context: Activity){
     }
 
     fun displayInfo(){
-        AlertDialog.Builder(context).apply {
+        MaterialAlertDialogBuilder(context).apply {
             setTitle(context.getString(R.string.alert_title))
             setMessage(context.getString(R.string.alert_message))
             setPositiveButton(context.getString(R.string.alert_positivebtn)) { _, _ ->  askPermission(Manifest.permission.CAMERA) }
@@ -65,7 +66,7 @@ class PermissionHelper(private val context: Activity){
     }
 
     fun buildNotificationServiceAlertDialog(): AlertDialog {
-        val alertDialogBuilder = AlertDialog.Builder(context)
+        val alertDialogBuilder = MaterialAlertDialogBuilder(context)
         alertDialogBuilder.setTitle(R.string.notification_listener_permission)
         alertDialogBuilder.setMessage(R.string.notification_listener_permission_explanation)
         alertDialogBuilder.setPositiveButton(R.string.ok) { _, _ ->

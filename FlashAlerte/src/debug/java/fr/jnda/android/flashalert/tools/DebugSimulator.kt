@@ -90,12 +90,12 @@ object DebugSimulator {
                     prefs.edit().putBoolean("event_sms", wasSmsEnabled).apply()
 
                     if (eligible && profile == "sms") {
-                        testSuite.add("✅ TEST 1 (SMS Normal) : SUCCÈS (Admissible pour SMS)")
+                        testSuite.add(activity.getString(R.string.debug_simulator_test_sms_pass))
                     } else {
-                        testSuite.add("❌ TEST 1 (SMS Normal) : ÉCHEC (Attendu admissible, reçu: eligible=$eligible, profile=$profile)")
+                        testSuite.add(activity.getString(R.string.debug_simulator_test_sms_fail, eligible.toString(), profile))
                     }
                 } catch (e: Exception) {
-                    testSuite.add("❌ TEST 1 (SMS Normal) : ÉCHEC avec exception: ${e.message}")
+                    testSuite.add(activity.getString(R.string.debug_simulator_test_exception, e.message ?: ""))
                 }
 
                 try {
@@ -117,12 +117,12 @@ object DebugSimulator {
 
                     val (eligible, profile) = service.isNotificationEligible(sbn, appEntry)
                     if (!eligible) {
-                        testSuite.add("✅ TEST 2 (Bulle Masquée) : SUCCÈS (Exclue correctement)")
+                        testSuite.add(activity.getString(R.string.debug_simulator_test_bubble_pass))
                     } else {
-                        testSuite.add("❌ TEST 2 (Bulle Masquée) : ÉCHEC (Attendu exclue, reçu: eligible=$eligible, profile=$profile)")
+                        testSuite.add(activity.getString(R.string.debug_simulator_test_bubble_fail, eligible.toString(), profile))
                     }
                 } catch (e: Exception) {
-                    testSuite.add("❌ TEST 2 (Bulle Masquée) : ÉCHEC avec exception: ${e.message}")
+                    testSuite.add(activity.getString(R.string.debug_simulator_test_exception, e.message ?: ""))
                 }
 
                 try {
@@ -134,14 +134,14 @@ object DebugSimulator {
                     notification.priority = Notification.PRIORITY_LOW
                     
                     val sbn = createMockSbn(context, "fr.canalplus.itele", notification)
-                    val (eligible, profile) = service.isNotificationEligible(sbn, appEntry)
+                    val (eligible, _) = service.isNotificationEligible(sbn, appEntry)
                     if (!eligible) {
-                        testSuite.add("✅ TEST 3 (Silencieuse) : SUCCÈS (Exclue correctement)")
+                        testSuite.add(activity.getString(R.string.debug_simulator_test_silent_pass))
                     } else {
-                        testSuite.add("❌ TEST 3 (Silencieuse) : ÉCHEC (Attendu exclue, reçu: eligible=$eligible)")
+                        testSuite.add(activity.getString(R.string.debug_simulator_test_silent_fail, eligible.toString()))
                     }
                 } catch (e: Exception) {
-                    testSuite.add("❌ TEST 3 (Silencieuse) : ÉCHEC avec exception: ${e.message}")
+                    testSuite.add(activity.getString(R.string.debug_simulator_test_exception, e.message ?: ""))
                 }
 
                 testSuite
@@ -189,8 +189,12 @@ object DebugSimulator {
             Notification.Builder(activity)
         }
         
-        val title = if (isSms) "Test SMS" else "Alerte"
-        val text = if (isBubble) "Bulle masquée (Rappel exclu)" else "Notification standard (Rappel inclus)"
+        val title = activity.getString(
+            if (isSms) R.string.debug_simulator_notif_title_sms else R.string.debug_simulator_notif_title_alert
+        )
+        val text = activity.getString(
+            if (isBubble) R.string.debug_simulator_notif_text_bubble else R.string.debug_simulator_notif_text_standard
+        )
         
         builder.setContentTitle(title)
             .setContentText(text)
@@ -205,13 +209,13 @@ object DebugSimulator {
             val hasPermission = activity.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) == android.content.pm.PackageManager.PERMISSION_GRANTED
             if (!hasPermission) {
                 activity.requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 10101)
-                android.widget.Toast.makeText(activity, "Veuillez accorder la permission de notification et réessayez.", android.widget.Toast.LENGTH_LONG).show()
+                android.widget.Toast.makeText(activity, activity.getString(R.string.debug_simulator_notif_permission_needed), android.widget.Toast.LENGTH_LONG).show()
                 return
             }
         }
         
         notificationManager.notify(12345, builder.build())
-        android.widget.Toast.makeText(activity, "Notification de test envoyée !", android.widget.Toast.LENGTH_SHORT).show()
+        android.widget.Toast.makeText(activity, activity.getString(R.string.debug_simulator_notif_sent), android.widget.Toast.LENGTH_SHORT).show()
     }
 }
 

@@ -19,12 +19,18 @@ object ConfigExporter {
         val prefs = PreferenceManager.getDefaultSharedPreferences(context)
         val prefsJson = JSONObject()
         for ((key, value) in prefs.all) {
+            if (key == "lastFlash" || key == PauseManager.KEY_PAUSE_UNTIL_MS) continue
             when (value) {
                 is Boolean -> prefsJson.put(key, value)
                 is Int -> prefsJson.put(key, value)
                 is Long -> prefsJson.put(key, value)
                 is Float -> prefsJson.put(key, value.toDouble())
                 is String -> prefsJson.put(key, value)
+                is Set<*> -> {
+                    val setArray = JSONArray()
+                    value.filterIsInstance<String>().forEach { setArray.put(it) }
+                    prefsJson.put(key, setArray)
+                }
             }
         }
         root.put("preferences", prefsJson)

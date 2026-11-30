@@ -86,26 +86,49 @@ class AppListAdapter(
                 ).toInt()
             }
 
-            if (hasActiveNotification) {
-                val primaryColor = getAttrColor("colorPrimary", Color.BLUE)
-                cardView.strokeColor = primaryColor
-                cardView.strokeWidth = dpToPx(3)
-            } else {
-                val outlineColor = getAttrColor("colorOutlineVariant", Color.GRAY)
-                cardView.strokeColor = outlineColor
-                cardView.strokeWidth = dpToPx(1)
+            val amberColor = ContextCompat.getColor(context, R.color.beacon_amber)
+            val outlineColor = ContextCompat.getColor(context, R.color.beacon_border_subtle)
+            when {
+                hasActiveNotification -> {
+                    cardView.strokeColor = amberColor
+                    cardView.strokeWidth = dpToPx(2)
+                }
+                item.selected -> {
+                    cardView.strokeColor = amberColor
+                    cardView.strokeWidth = dpToPx(1)
+                }
+                else -> {
+                    cardView.strokeColor = outlineColor
+                    cardView.strokeWidth = dpToPx(1)
+                }
             }
 
             binding.appSwitch.setOnCheckedChangeListener(null)
             binding.appSwitch.isChecked = item.selected
             
             if (item.selected) {
-                binding.appProfile.visibility = android.view.View.VISIBLE
+                binding.rowAppMeta.visibility = android.view.View.VISIBLE
                 val profileName = item.profileId ?: "apps"
-                val displayName = if (profileName == "apps") binding.root.context.getString(R.string.default_apps_profile) else profileName
-                binding.appProfile.text = binding.root.context.getString(R.string.label_profile, displayName)
+                val displayName = if (profileName == "apps") context.getString(R.string.default_apps_profile) else profileName
+                val customColorHex = fr.jnda.android.flashalert.tools.ScreenFlashController.getAppCustomColorHex(context, item.packageId)
+                if (customColorHex != null) {
+                    val colorInt = try {
+                        Color.parseColor(customColorHex)
+                    } catch (_: Exception) {
+                        Color.YELLOW
+                    }
+                    binding.viewAppColorDot.visibility = android.view.View.VISIBLE
+                    binding.viewAppColorDot.background = android.graphics.drawable.GradientDrawable().apply {
+                        shape = android.graphics.drawable.GradientDrawable.OVAL
+                        setColor(colorInt)
+                        setStroke(dpToPx(1), Color.GRAY)
+                    }
+                } else {
+                    binding.viewAppColorDot.visibility = android.view.View.GONE
+                }
+                binding.appProfile.text = context.getString(R.string.label_profile, displayName)
             } else {
-                binding.appProfile.visibility = android.view.View.GONE
+                binding.rowAppMeta.visibility = android.view.View.GONE
             }
             
             binding.appSwitch.setOnCheckedChangeListener { _, isChecked ->

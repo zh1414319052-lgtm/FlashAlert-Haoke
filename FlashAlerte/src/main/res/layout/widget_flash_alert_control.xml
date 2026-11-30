@@ -26,7 +26,7 @@
             android:layout_height="28dp"
             android:layout_gravity="center"
             android:scaleType="fitCenter"
-            android:src="@drawable/ic_flash_enabled"
+            android:src="@drawable/ic_widget_master_active"
             android:contentDescription="@string/widget_name" />
     </FrameLayout>
 

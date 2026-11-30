@@ -12,7 +12,7 @@
         android:layout_height="34dp"
         android:layout_gravity="center"
         android:scaleType="fitCenter"
-        android:src="@drawable/ic_flash_enabled"
+        android:src="@drawable/ic_widget_1x1_active"
         android:contentDescription="@string/widget_name" />
 
 </FrameLayout>

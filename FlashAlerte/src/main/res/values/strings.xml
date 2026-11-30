@@ -1,11 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name" translatable="false">FlashAlert</string>
-    <string name="info_version" translatable="false">Application Version: %s</string>
-    <string name="info_version_code" translatable="false">Version Code: %s</string>
-    <string name="info_sources" translatable="false">Source Code: %s</string>
-    <string name="info_changelog" translatable="false">Changelog: %s</string>
-    <string name="info_premissions" translatable="false">Permissions info: %s</string>
+    <string name="app_name">FlashAlert</string>
+    <string name="info_version">Application Version: %s</string>
+    <string name="info_version_code">Version Code: %s</string>
+    <string name="info_sources">Source Code: %s</string>
+    <string name="info_changelog">Changelog: %s</string>
+    <string name="info_premissions">Permissions info: %s</string>
+    <string name="info_issues">Issues: %s</string>
+    <string name="info_upstream_attribution">Community-enhanced build based on open-source FlashAlert (by Jose / @jnda)</string>
+    <string name="info_license">License: GPL-3.0-or-later</string>
+    <string name="btn_haoke_tools">Haoke Tools</string>
+    <string name="haoke_tools_open_failed">Unable to open external browser</string>
 
     <string name="settings_all">All contacts</string>
     <string name="settings_contacts">Only my contacts</string>
@@ -13,7 +18,7 @@
     <string name="title_event_notifs">Notifications</string>
     <string name="title_contact">Type of contact</string>
     <string name="title_config">Settings</string>
-    <string name="event_call">On the calls</string>
+    <string name="event_call">On incoming calls</string>
     <string name="event_sms">On messages</string>
     <string name="event_screen">Only if the screen is off</string>
     <string name="event_notification_high_priority">High priority notifications</string>
@@ -22,31 +27,32 @@
     <string name="alert_positivebtn">Request</string>
     <string name="error">Error</string>
     <string name="alert_no_flash">Your device does not seem to have a flash. The application will not work.</string>
-    <string name="event_dnd">Bypass do not disturb mode</string>
-    <string name="event_onlyflat">Only if the phone is lying down</string>
-    <string name="toolbar_info">Info</string>
+    <string name="event_dnd">Bypass Do Not Disturb mode</string>
+    <string name="event_onlyflat">Only if the phone is lying flat</string>
+    <string name="toolbar_info">About</string>
     <string name="settings_night">Theme</string>
+    <string name="theme_dialog_title">Choose Theme</string>
     <string name="event_actif">Active</string>
-    <string name="title_activate">Activation of the application</string>
-    <string name="refresh_apps" >Refresh</string>
-    <string name="load_in_progress" >Loading …</string>
-    <string name="notification_listener_permission">Access request</string>
-    <string name="notification_listener_permission_explanation">To use this feature, you grant access to notifications. Please activate the application in the following screen</string>
+    <string name="title_activate">FlashAlert Service</string>
+    <string name="refresh_apps">Refresh</string>
+    <string name="search_apps_hint">Search apps</string>
+    <string name="load_in_progress">Loading…</string>
+    <string name="notification_listener_permission">Notification Access</string>
+    <string name="notification_listener_permission_explanation">To detect app notifications, please enable FlashAlert on the Notification Access screen.</string>
     <string name="notify_grant_permission">Permission not granted</string>
     <string name="notify_list_apps">List of applications to notify</string>
     <string name="tile_enabled">FlashAlert Enabled</string>
     <string name="tile_disabled">FlashAlert Disabled</string>
-    <string name="sound_current_value">The current value is  %s</string>
+    <string name="sound_current_value">The current value is %s</string>
     <string name="sound_selected_value">The selected value is %s</string>
-    <string name="info_issues" translatable="false">Issues  : %s</string>
-    <string name="event_apps">Application notification</string>
-    <string name="event_apps_summary">Detect notifications</string>
+    <string name="event_apps">Application notifications</string>
+    <string name="event_apps_summary">Detect app notifications</string>
     <string name="ok">OK</string>
     <string name="cancel">Cancel</string>
     <string name="event_notification_high_priority_summary_disable">For all notifications</string>
-    <string name="event_notification_high_priority_summary_enable">Only if the notification has a high priority</string>
+    <string name="event_notification_high_priority_summary_enable">Only if the notification has high priority</string>
     <string name="title_refresh">Refresh</string>
-    <string name="sys_applications">Sys Applications</string>
+    <string name="sys_applications">System Applications</string>
     <string name="flash_configuration_title">Flash Configuration</string>
     <string name="flash_pattern_title">Flash Pattern (ms)</string>
     <string name="flash_pattern_desc">Enter alternating ON and OFF times in milliseconds, separated by commas (e.g., 50, 30, 50).</string>
@@ -63,8 +69,9 @@
     <string name="custom_profiles">Custom profiles</string>
     <string name="invalid_pattern">Invalid pattern format</string>
     <string name="empty_pattern">Pattern cannot be empty</string>
+    <string name="invalid_pattern_positive">Pattern must contain positive numbers in milliseconds (e.g., 300, 700).</string>
     <string name="stop_test">Stop Test</string>
-    <string name="invalid_pattern_format">Invalid pattern format. Must be comma separated numbers.</string>
+    <string name="invalid_pattern_format">Invalid pattern format. Must be positive comma-separated numbers.</string>
     <string name="config_saved">Configuration Saved</string>
     <string name="label_profile">Profile: %s</string>
     <string name="choose_profile_for">Choose a profile for %s</string>
@@ -77,6 +84,8 @@
     <string name="add_profile">Add a profile</string>
     <string name="profile_name_hint">Profile name</string>
     <string name="new_profile">New Profile</string>
+    <string name="profile_name_duplicate">Profile name already exists or is reserved</string>
+    <string name="profile_added">Profile "%s" added</string>
     <string name="delete_profile_title">Delete profile?</string>
     <string name="delete_profile_confirmation">Are you sure you want to delete this profile?</string>
     <string name="btn_add">Add</string>
@@ -94,6 +103,8 @@
     <string name="btn_continue">Enable</string>
     <string name="grant_permission">Grant permission</string>
     <string name="activate_without_permission">Enable without permission</string>
+    <string name="permission_required_toggle_cancelled">Required permission not granted; toggle turned off</string>
+    <string name="screen_flash_overlay_required">Overlay permission is required for screen edge lighting</string>
 
     <!-- Permission Diagnostic Strings -->
     <string name="permission_diagnostic_title">Permission Diagnostics</string>
@@ -140,6 +151,19 @@
     <string name="debug_simulator_results">In-Memory Test Results</string>
     <string name="debug_simulator_running">Running tests…</string>
     <string name="debug_simulator_please_wait">Please wait…</string>
+    <string name="debug_simulator_test_sms_pass">PASS - TEST 1 (Standard SMS): Eligible for SMS</string>
+    <string name="debug_simulator_test_sms_fail">FAIL - TEST 1 (Standard SMS): eligible=%1$s, profile=%2$s</string>
+    <string name="debug_simulator_test_bubble_pass">PASS - TEST 2 (Hidden Bubble): Correctly excluded</string>
+    <string name="debug_simulator_test_bubble_fail">FAIL - TEST 2 (Hidden Bubble): eligible=%1$s, profile=%2$s</string>
+    <string name="debug_simulator_test_silent_pass">PASS - TEST 3 (Silent Status): Correctly excluded</string>
+    <string name="debug_simulator_test_silent_fail">FAIL - TEST 3 (Silent Status): eligible=%1$s</string>
+    <string name="debug_simulator_test_exception">FAIL - Exception: %s</string>
+    <string name="debug_simulator_notif_permission_needed">Please grant notification permission and try again.</string>
+    <string name="debug_simulator_notif_sent">Test notification sent!</string>
+    <string name="debug_simulator_notif_title_sms">Test SMS</string>
+    <string name="debug_simulator_notif_title_alert">Alert</string>
+    <string name="debug_simulator_notif_text_bubble">Hidden bubble (Reminder excluded)</string>
+    <string name="debug_simulator_notif_text_standard">Standard notification (Reminder included)</string>
 
     <string name="pref_quiet_hours_title">Quiet Hours</string>
     <string name="pref_quiet_hours_summary">Suspend flashes and reminders during a specific time period</string>
@@ -215,7 +239,7 @@
     <string name="import_config_confirm_desc">Importing this configuration will overwrite your current settings. Continue?</string>
 
     <!-- Alert Activity Notification (Issue #99) -->
-    <string name="notification_channel_alert_activity">Flash Alert Activity</string>
+    <string name="notification_channel_alert_activity">FlashAlert Activity</string>
     <string name="notification_channel_alert_activity_desc">Notifications posted when flash alerts trigger</string>
     <string name="pref_alert_notification_title">Alert Notification</string>
     <string name="pref_alert_notification_summary">Show a system notification when flashing to log activations in Android notification history.</string>
@@ -227,4 +251,160 @@
     <string name="alert_notif_body_active">Visual flash alert in progress</string>
     <string name="permission_post_notification_title">Display Notifications</string>
     <string name="permission_post_notification_desc">Required to show alert activity notifications and log them in Android history.</string>
+
+    <!-- 1. Pattern Presets -->
+    <string name="preset_section_title">Quick Presets</string>
+    <string name="preset_rapid">Rapid Pulse</string>
+    <string name="preset_heartbeat">Heartbeat</string>
+    <string name="preset_breathe">Slow Breathe</string>
+    <string name="preset_triple">Triple Tap</string>
+    <string name="preset_sos">SOS Morse</string>
+    <string name="preset_gentle">Gentle Flash</string>
+    <string name="preset_applied">Applied preset: %s</string>
+
+    <!-- 2 & 8. Smart Triggers, Auto-Flip & Quick Stop -->
+    <string name="pref_only_silent_vibrate_title">Only in silent or vibrate mode</string>
+    <string name="pref_only_silent_vibrate_summary">Skip flashing while ringtone volume is audible</string>
+    <string name="pref_pocket_guard_title">Pocket protection</string>
+    <string name="pref_pocket_guard_summary">Use the proximity sensor to avoid flashing inside a pocket or bag</string>
+    <string name="pref_stop_on_flip_title">Flip phone to stop</string>
+    <string name="pref_stop_on_flip_summary">Flip the device face-down or face-up to stop an active flash immediately</string>
+    <string name="pref_stop_on_volume_title">Volume key to stop</string>
+    <string name="pref_stop_on_volume_summary">Press a volume button to silence an active flash alert</string>
+    <string name="screen_flash_mode_auto_flip">Smart Auto-Flip (Face-down LED / Face-up Screen)</string>
+
+    <!-- 3. Temporary Pause -->
+    <string name="pause_idle_hint">Need a quiet break? Pause temporarily with auto-resume</string>
+    <string name="pause_action_btn">Snooze</string>
+    <string name="pause_resume_btn">Resume</string>
+    <string name="pause_dialog_title">Temporarily Pause Alerts</string>
+    <string name="pause_option_30m">Pause for 30 minutes</string>
+    <string name="pause_option_1h">Pause for 1 hour</string>
+    <string name="pause_option_2h">Pause for 2 hours</string>
+    <string name="pause_option_morning">Pause until 08:00 tomorrow</string>
+    <string name="pause_status_active">Paused (%s left)</string>
+    <string name="pause_activated_toast">Flash alerts paused (%s remaining)</string>
+    <string name="pause_resumed_toast">Flash alerts resumed</string>
+    <string name="pause_remaining_hours_minutes">%1$dh %2$dm</string>
+    <string name="pause_remaining_hours">%dh</string>
+    <string name="pause_remaining_minutes">%dm</string>
+    <string name="pause_tile_label">FlashAlert Paused</string>
+
+    <!-- 4. Battery Optimization Diagnostics -->
+    <string name="permission_battery_opt_title">Battery Optimization</string>
+    <string name="permission_battery_opt_desc">Exempt from system battery optimization to prevent background kills.</string>
+
+    <!-- 5. Per-App Edge Color -->
+    <string name="app_option_choose_profile">Choose flash pattern profile</string>
+    <string name="app_option_choose_edge_color">Choose screen edge flash color</string>
+    <string name="app_edge_color_follow_global">Follow global app color</string>
+    <string name="choose_edge_color_for">Edge flash color for %s</string>
+    <string name="snackbar_app_color_updated">Edge flash color updated for %s</string>
+
+    <!-- 6. Local Keyword Filter -->
+    <string name="keyword_filter_section_title">Keyword Filter</string>
+    <string name="keyword_filter_title">Local Keyword Rules</string>
+    <string name="keyword_filter_summary_disabled">Disabled (all eligible SMS &amp; app messages flash)</string>
+    <string name="keyword_filter_summary_enabled">Enabled: %1$d allow, %2$d block</string>
+    <string name="keyword_filter_enable_label">Enable offline keyword filtering</string>
+    <string name="keyword_whitelist_label">Allow only messages containing (optional)</string>
+    <string name="keyword_whitelist_hint">Comma-separated, e.g. Urgent, Delivery, Verification</string>
+    <string name="keyword_blacklist_label">Block messages containing (priority)</string>
+    <string name="keyword_blacklist_hint">Comma-separated, e.g. Unsubscribe, Promo, Ad</string>
+
+    <!-- 7. VIP Contacts -->
+    <string name="vip_title">VIP Contact Rules</string>
+    <string name="vip_summary_disabled">Disabled</string>
+    <string name="vip_summary_enabled">Enabled (%d VIP contacts)</string>
+    <string name="vip_enable_label">Enable VIP contact overrides</string>
+    <string name="vip_bypass_quiet_label">Allow VIP alerts during Quiet Hours &amp; DND</string>
+    <string name="vip_profile_btn">Profile: %s</string>
+    <string name="vip_color_btn">Color: %s</string>
+    <string name="vip_list_title">VIP Numbers or Names</string>
+    <string name="vip_list_empty">No VIP entries yet. Add a phone number or name below.</string>
+    <string name="vip_input_hint">Phone number or contact name</string>
+    <string name="vip_pick_from_contacts">Pick from Contacts</string>
+    <string name="vip_added_toast">Added VIP: %s</string>
+    <string name="vip_duplicate_toast">Entry already in VIP list</string>
+    <string name="vip_choose_profile_title">VIP Flash Profile</string>
+    <string name="vip_choose_color_title">VIP Edge Flash Color</string>
+
+    <!-- 9. Local Alert History -->
+    <string name="history_title">Alert History</string>
+    <string name="history_clear">Clear</string>
+    <string name="history_cleared">Alert history cleared</string>
+    <string name="history_empty_title">No records yet</string>
+    <string name="history_empty_desc">Recent triggered flashes and skip reasons (up to 50) will appear here locally.</string>
+    <string name="history_card_title">Alert History</string>
+    <string name="history_card_summary">Recent triggers &amp; skips</string>
+    <string name="history_card_count">%d recent records</string>
+    <string name="history_source_torch">Manual Torch</string>
+    <string name="history_source_sos">SOS Emergency</string>
+    <string name="history_source_quick_stop">Quick Stop</string>
+    <string name="history_badge_triggered">Triggered</string>
+    <string name="history_badge_vip">VIP</string>
+    <string name="history_badge_blocked">Skipped</string>
+    <string name="history_badge_stopped">Stopped</string>
+    <string name="history_reason_triggered">Visual flash alert triggered</string>
+    <string name="history_reason_triggered_vip">Triggered with VIP priority rule</string>
+    <string name="history_reason_inactive">Skipped: master switch is off</string>
+    <string name="history_reason_paused">Skipped: temporarily paused</string>
+    <string name="history_reason_debounce">Skipped: cooldown interval active</string>
+    <string name="history_reason_screen_on">Skipped: screen is currently on</string>
+    <string name="history_reason_dnd">Skipped: Do Not Disturb is active</string>
+    <string name="history_reason_quiet_hours">Skipped: inside Quiet Hours</string>
+    <string name="history_reason_not_flat">Skipped: device is not lying flat</string>
+    <string name="history_reason_battery_low">Skipped: Battery Guard threshold reached</string>
+    <string name="history_reason_ringer_normal">Skipped: ringer mode is normal</string>
+    <string name="history_reason_pocket">Skipped: device covered or in pocket</string>
+    <string name="history_reason_keyword_blacklist">Skipped: matched blocked keyword</string>
+    <string name="history_reason_keyword_whitelist">Skipped: did not match allowed keyword</string>
+    <string name="history_reason_stopped_flip">Stopped by flipping device</string>
+    <string name="history_reason_stopped_volume">Stopped by pressing volume key</string>
+    <string name="history_reason_torch_on">Turned on steady flashlight</string>
+    <string name="history_reason_sos_on">Started SOS emergency strobe</string>
+
+    <!-- 10. Quick Torch & SOS -->
+    <string name="torch_title">Torch &amp; SOS</string>
+    <string name="torch_card_title">Torch / SOS</string>
+    <string name="torch_card_summary">Brightness &amp; SOS</string>
+    <string name="torch_toggle_desc">Toggle flashlight</string>
+    <string name="torch_status_off">Flashlight Off</string>
+    <string name="torch_status_on">Flashlight On</string>
+    <string name="torch_status_sos">SOS Signaling Active</string>
+    <string name="torch_tap_hint">Tap the center icon to toggle the rear LED flashlight</string>
+    <string name="torch_brightness_title">Torch Brightness</string>
+    <string name="torch_brightness_level">Level %1$d / %2$d</string>
+    <string name="torch_brightness_standard">Standard</string>
+    <string name="torch_brightness_single_level">Your device supports standard single-level torch brightness.</string>
+    <string name="torch_sos_start">Start SOS Emergency Strobe</string>
+    <string name="torch_sos_stop">Stop SOS Strobe</string>
+    <string name="torch_sos_desc">Flashes the international Morse SOS signal continuously until stopped.</string>
+    <string name="torch_toggle_failed">Unable to control the camera flash right now</string>
+
+    <!-- Beacon Optical UI Labels -->
+    <string name="badge_offline_safe">Offline Safe</string>
+    <string name="beacon_kicker_active">BEACON ACTIVE · Optical Ready</string>
+    <string name="beacon_kicker_paused">SNOOZED · Auto-Resume Active</string>
+    <string name="beacon_kicker_off">STANDBY · Flash Alert Off</string>
+    <string name="section_quick_tools">Quick Tools</string>
+    <string name="card_call_meta_on">Active on incoming calls</string>
+    <string name="card_call_meta_off">Tap to enable call flash</string>
+    <string name="card_sms_meta_on">Active on incoming SMS</string>
+    <string name="card_sms_meta_off">Tap to enable SMS flash</string>
+    <string name="history_local_banner">Keeps the latest 50 local records to help review triggers and blocks</string>
+    <string name="profile_builtin_badge">Built-in · Tap to tune pattern &amp; brightness</string>
+    <string name="profile_custom_badge">Custom · Tap to edit</string>
+
+    <!-- Haoke Signed Update Notifications -->
+    <string name="btn_check_haoke_update">Check for Haoke updates</string>
+    <string name="haoke_update_checking">Checking for Haoke updates…</string>
+    <string name="haoke_update_up_to_date">You are on the latest Haoke release (%1$s)</string>
+    <string name="haoke_update_check_failed">Update check failed. Please try again later.</string>
+    <string name="haoke_update_dialog_title">Haoke Update Available</string>
+    <string name="haoke_update_dialog_meta">Current %1$s  →  New %2$s</string>
+    <string name="haoke_update_action_download">Open download page</string>
+    <string name="haoke_update_action_later">Later</string>
+    <string name="haoke_update_action_ignore">Ignore this version</string>
+    <string name="haoke_update_open_failed">No browser found to open the update page</string>
 </resources>

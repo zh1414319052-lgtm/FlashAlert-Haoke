@@ -26,8 +26,8 @@ class QuickConfigStepFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
         val prefs = PreferenceManager.getDefaultSharedPreferences(requireContext())
 
-        binding.switchOnboardingCalls.isChecked = prefs.getBoolean("event_call", true)
-        binding.switchOnboardingSms.isChecked = prefs.getBoolean("event_sms", true)
+        binding.switchOnboardingCalls.isChecked = prefs.getBoolean("event_call", false)
+        binding.switchOnboardingSms.isChecked = prefs.getBoolean("event_sms", false)
 
         binding.switchOnboardingCalls.setOnCheckedChangeListener { _, isChecked ->
             prefs.edit().putBoolean("event_call", isChecked).apply()

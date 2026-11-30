@@ -42,6 +42,8 @@
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Used solely for read-only Haoke Ed25519 signed update checks against https://www.haoke.org -->
+    <uses-permission android:name="android.permission.INTERNET" />
 
     <application
         android:name=".FlashAlert"
@@ -133,7 +135,7 @@
 
         <service
             android:name=".ui.FlashTile"
-            android:icon="@drawable/ic_launcher_foreground"
+            android:icon="@drawable/ic_launcher_monochrome"
             android:label="@string/app_name"
             android:permission="android.permission.BIND_QUICK_SETTINGS_TILE"
             android:exported="true">

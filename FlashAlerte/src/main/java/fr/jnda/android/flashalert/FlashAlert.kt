@@ -1,13 +1,16 @@
 package fr.jnda.android.flashalert
 
 import android.app.Application
+import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.res.Configuration
 import androidx.core.content.ContextCompat
 import fr.jnda.android.flashalert.db.AppDatabase
+import fr.jnda.android.flashalert.tools.AlertNotifier
+import fr.jnda.android.flashalert.tools.AppLocaleManager
 import fr.jnda.android.flashalert.tools.ScreenUnlockReceiver
 import fr.jnda.android.flashalert.tools.ThemeSelector
-import com.google.android.material.color.DynamicColors
 
 
 /**
@@ -34,6 +37,10 @@ class FlashAlert: Application() {
      */
     private val screenUnlockReceiver = ScreenUnlockReceiver()
 
+    override fun attachBaseContext(base: Context) {
+        super.attachBaseContext(AppLocaleManager.wrapContext(base))
+    }
+
     override fun onCreate() {
         super.onCreate()
         instance = this
@@ -43,9 +50,13 @@ class FlashAlert: Application() {
             IntentFilter(Intent.ACTION_USER_PRESENT),
             ContextCompat.RECEIVER_NOT_EXPORTED
         )
-        DynamicColors.applyToActivitiesIfAvailable(this)
         ThemeSelector.setTheme(this)
         AppDatabase.getAppDataBase(this)
-        fr.jnda.android.flashalert.tools.AlertNotifier.createNotificationChannel(this)
+        AlertNotifier.createNotificationChannel(this)
+    }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        AlertNotifier.createNotificationChannel(this)
     }
 }

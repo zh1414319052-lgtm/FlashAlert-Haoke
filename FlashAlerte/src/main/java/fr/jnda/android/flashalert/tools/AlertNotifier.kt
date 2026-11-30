@@ -25,10 +25,11 @@ object AlertNotifier {
     fun createNotificationChannel(context: Context) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             try {
+                val localizedCtx = AppLocaleManager.localizedContext(context)
                 val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
-                if (notificationManager != null && notificationManager.getNotificationChannel(CHANNEL_ID) == null) {
-                    val name = context.getString(R.string.notification_channel_alert_activity)
-                    val descriptionText = context.getString(R.string.notification_channel_alert_activity_desc)
+                if (notificationManager != null) {
+                    val name = localizedCtx.getString(R.string.notification_channel_alert_activity)
+                    val descriptionText = localizedCtx.getString(R.string.notification_channel_alert_activity_desc)
                     val channel = NotificationChannel(CHANNEL_ID, name, NotificationManager.IMPORTANCE_LOW).apply {
                         description = descriptionText
                         setShowBadge(false)
@@ -77,20 +78,21 @@ object AlertNotifier {
 
             createNotificationChannel(context)
 
+            val localizedCtx = AppLocaleManager.localizedContext(context)
             val title = when (eventType) {
-                "call" -> context.getString(R.string.alert_notif_title_call)
-                "sms" -> context.getString(R.string.alert_notif_title_sms)
-                "reminder" -> context.getString(R.string.alert_notif_title_reminder)
+                "call" -> localizedCtx.getString(R.string.alert_notif_title_call)
+                "sms" -> localizedCtx.getString(R.string.alert_notif_title_sms)
+                "reminder" -> localizedCtx.getString(R.string.alert_notif_title_reminder)
                 else -> {
                     if (!sourceLabel.isNullOrBlank()) {
-                        context.getString(R.string.alert_notif_title_app, sourceLabel)
+                        localizedCtx.getString(R.string.alert_notif_title_app, sourceLabel)
                     } else {
-                        context.getString(R.string.alert_notif_title_generic)
+                        localizedCtx.getString(R.string.alert_notif_title_generic)
                     }
                 }
             }
 
-            val body = context.getString(R.string.alert_notif_body_active)
+            val body = localizedCtx.getString(R.string.alert_notif_body_active)
 
             val openIntent = Intent(context, MainActivity::class.java).apply {
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP

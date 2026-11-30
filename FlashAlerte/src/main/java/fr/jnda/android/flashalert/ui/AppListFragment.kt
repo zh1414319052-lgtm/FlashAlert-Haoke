@@ -13,7 +13,9 @@ import androidx.fragment.app.Fragment
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
+import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import fr.jnda.android.flashalert.R
 import fr.jnda.android.flashalert.databinding.FragmentAppListBinding
 import fr.jnda.android.flashalert.db.AppDatabase
@@ -35,7 +37,6 @@ class AppListFragment : Fragment() {
     private lateinit var appEntry: AppEntryRepository
     private lateinit var adapter: AppListAdapter
     private var fullAppList = mutableListOf<AppItem>()
-    private val appScope = CoroutineScope(Dispatchers.Main + Job())
     
     private var showSystemApps = false
     private var currentSearch = ""
@@ -52,15 +53,15 @@ class AppListFragment : Fragment() {
         setupRecyclerView()
         setupSearch()
         
-        val selectorDao = AppDatabase.INSTANCE?.appSelector()
-        if (selectorDao != null) {
-            appEntry = AppEntryRepository(selectorDao)
-            loadApps()
-        }
+        val selectorDao = AppDatabase.getAppDataBase(requireContext()).appSelector()
+        appEntry = AppEntryRepository(selectorDao)
+        loadApps()
 
+        val initialRecyclerBottom = binding.recyclerApps.paddingBottom
         ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, windowInsets ->
-            val insets = windowInsets.getInsets(WindowInsetsCompat.Type.statusBars())
+            val insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
             binding.root.findViewById<View>(R.id.app_bar_layout)?.updatePadding(top = insets.top)
+            binding.recyclerApps.updatePadding(bottom = initialRecyclerBottom + insets.bottom)
             windowInsets
         }
     }
@@ -93,14 +94,16 @@ class AppListFragment : Fragment() {
 
     private fun setupRecyclerView() {
         adapter = AppListAdapter(requireContext().packageManager, { item, isSelected ->
-            appScope.launch(Dispatchers.IO) {
-                appEntry.updateItemFromPackage(item.packageId, isSelected)
+            viewLifecycleOwner.lifecycleScope.launch(Dispatchers.IO) {
+                appEntry.updateItemFromPackage(item.packageId, isSelected).join()
                 withContext(Dispatchers.Main) {
-                    applyFilter()
+                    if (_binding != null) {
+                        applyFilter()
+                    }
                 }
             }
         }, { item ->
-            showProfileChooserDialog(item)
+            showAppOptionsDialog(item)
         })
         binding.recyclerApps.layoutManager = LinearLayoutManager(requireContext())
         binding.recyclerApps.adapter = adapter
@@ -114,25 +117,30 @@ class AppListFragment : Fragment() {
     }
 
     fun refreshAppList() {
-        appScope.launch(Dispatchers.IO) {
+        if (_binding == null) return
+        viewLifecycleOwner.lifecycleScope.launch(Dispatchers.IO) {
             appEntry.clearAll()
             fullAppList.clear()
             fullAppList = scanInstalledApps(emptyList())
             withContext(Dispatchers.Main) {
-                applyFilter()
+                if (_binding != null) {
+                    applyFilter()
+                }
             }
         }
     }
 
     private fun loadApps() {
         showLoading(true)
-        appScope.launch(Dispatchers.IO) {
+        viewLifecycleOwner.lifecycleScope.launch(Dispatchers.IO) {
             val dbApps = appEntry.getAllApps()
             fullAppList = scanInstalledApps(dbApps)
             
             withContext(Dispatchers.Main) {
-                applyFilter()
-                showLoading(false)
+                if (_binding != null) {
+                    applyFilter()
+                    showLoading(false)
+                }
             }
         }
     }
@@ -224,6 +232,72 @@ class AppListFragment : Fragment() {
         }
     }
 
+    private fun showAppOptionsDialog(item: AppItem) {
+        val options = arrayOf(
+            getString(R.string.app_option_choose_profile),
+            getString(R.string.app_option_choose_edge_color)
+        )
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(item.name)
+            .setItems(options) { dialog, which ->
+                dialog.dismiss()
+                if (which == 0) {
+                    showProfileChooserDialog(item)
+                } else {
+                    showAppColorChooserDialog(item)
+                }
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
+    }
+
+    private fun showAppColorChooserDialog(item: AppItem) {
+        val colorNames: Array<CharSequence> = arrayOf(
+            getString(R.string.app_edge_color_follow_global),
+            getString(R.string.screen_flash_color_white),
+            getString(R.string.screen_flash_color_yellow),
+            getString(R.string.screen_flash_color_red),
+            getString(R.string.screen_flash_color_green),
+            getString(R.string.screen_flash_color_blue),
+            getString(R.string.screen_flash_color_cyan),
+            getString(R.string.screen_flash_color_magenta)
+        )
+        val colorValues: Array<String?> = arrayOf(
+            null,
+            "#FFFFFF",
+            "#FFD600",
+            "#FF1744",
+            "#4CAF50",
+            "#2979FF",
+            "#00E5FF",
+            "#E040FB"
+        )
+        val currentHex = fr.jnda.android.flashalert.tools.ScreenFlashController.getAppCustomColorHex(requireContext(), item.packageId)
+        val selectedIndex = colorValues.indexOfFirst { it?.equals(currentHex, ignoreCase = true) == true }
+            .let { if (currentHex == null) 0 else if (it >= 0) it else 0 }
+
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(getString(R.string.choose_edge_color_for, item.name))
+            .setSingleChoiceItems(colorNames, selectedIndex) { dialog, which ->
+                fr.jnda.android.flashalert.tools.ScreenFlashController.setAppCustomColorHex(
+                    requireContext(),
+                    item.packageId,
+                    colorValues[which]
+                )
+                adapter.notifyDataSetChanged()
+                if (_binding != null) {
+                    Snackbar.make(
+                        binding.root,
+                        getString(R.string.snackbar_app_color_updated, item.name),
+                        Snackbar.LENGTH_SHORT
+                    ).show()
+                }
+                dialog.dismiss()
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
+    }
+
     private fun showProfileChooserDialog(item: AppItem) {
         val customProfiles = fr.jnda.android.flashalert.tools.TemplateProvider.getCustomProfiles(requireContext()).toList()
         val profiles = mutableListOf(getString(R.string.default_apps_profile))
@@ -231,13 +305,13 @@ class AppListFragment : Fragment() {
 
         val currentIndex = if (item.profileId == null || item.profileId == "apps") 0 else profiles.indexOf(item.profileId)
 
-        androidx.appcompat.app.AlertDialog.Builder(requireContext())
+        MaterialAlertDialogBuilder(requireContext())
             .setTitle(getString(R.string.choose_profile_for, item.name))
             .setSingleChoiceItems(profiles.toTypedArray(), if (currentIndex >= 0) currentIndex else 0) { dialog, which ->
                 val selectedProfileId = if (which == 0) "apps" else profiles[which]
                 item.profileId = selectedProfileId
-                appScope.launch(Dispatchers.IO) {
-                    appEntry.updateProfileFromPackage(item.packageId, selectedProfileId)
+                viewLifecycleOwner.lifecycleScope.launch(Dispatchers.IO) {
+                    appEntry.updateProfileFromPackage(item.packageId, selectedProfileId).join()
                     withContext(Dispatchers.Main) {
                         adapter.notifyDataSetChanged()
                         if (_binding != null) {
@@ -254,6 +328,5 @@ class AppListFragment : Fragment() {
     override fun onDestroyView() {
         super.onDestroyView()
         _binding = null
-        appScope.cancel()
     }
 }

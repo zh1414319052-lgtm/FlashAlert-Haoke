@@ -5,10 +5,12 @@ import android.app.AlarmManager
 import android.content.Context
 import android.content.Intent
 import android.content.res.ColorStateList
+import android.content.res.Configuration
+import android.graphics.Color
+import android.graphics.Typeface
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
-import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
@@ -16,6 +18,7 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import androidx.core.content.ContextCompat
 import androidx.core.widget.NestedScrollView
 import androidx.fragment.app.FragmentActivity
@@ -36,7 +39,7 @@ class PermissionDiagnosticsHelper(
 
     fun showDialog() {
         val context = activity
-        val builder = AlertDialog.Builder(context)
+        val builder = MaterialAlertDialogBuilder(context)
         builder.setTitle(R.string.permission_diagnostic_title)
 
         val scrollView = NestedScrollView(context).apply {
@@ -219,6 +222,34 @@ class PermissionDiagnosticsHelper(
                 }
             }
         }
+
+        // 9. Battery Optimization Whitelist (Android 6+, prevents background kills on Chinese OEM ROMs)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            val powerManager = context.getSystemService(Context.POWER_SERVICE) as? android.os.PowerManager
+            val batteryIgnored = powerManager?.isIgnoringBatteryOptimizations(context.packageName) == true
+            addDiagnosticRow(
+                container,
+                R.drawable.ic_android_24dp,
+                R.string.permission_battery_opt_title,
+                R.string.permission_battery_opt_desc,
+                batteryIgnored
+            ) {
+                onRequestPermission {
+                    try {
+                        context.startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
+                    } catch (_: Exception) {
+                        try {
+                            context.startActivity(
+                                Intent(
+                                    Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                                    Uri.parse("package:${context.packageName}")
+                                )
+                            )
+                        } catch (_: Exception) {}
+                    }
+                }
+            }
+        }
     }
 
     private fun addDiagnosticRow(
@@ -245,9 +276,12 @@ class PermissionDiagnosticsHelper(
             layoutParams = LinearLayout.LayoutParams(dpToPx(24), dpToPx(24)).apply {
                 marginEnd = dpToPx(16)
             }
-            val typedValue = TypedValue()
-            context.theme.resolveAttribute(android.R.attr.colorPrimary, typedValue, true)
-            imageTintList = ColorStateList.valueOf(typedValue.data)
+            val primaryColor = com.google.android.material.color.MaterialColors.getColor(
+                context,
+                androidx.appcompat.R.attr.colorPrimary,
+                ContextCompat.getColor(context, R.color.colorPrimary)
+            )
+            imageTintList = ColorStateList.valueOf(primaryColor)
         }
         row.addView(imageView)
 
@@ -268,29 +302,44 @@ class PermissionDiagnosticsHelper(
         val descView = TextView(context).apply {
             text = context.getString(descRes)
             setTextAppearance(android.R.style.TextAppearance_Small)
-            setTextColor(ContextCompat.getColor(context, android.R.color.darker_gray))
+            val secondaryColor = com.google.android.material.color.MaterialColors.getColor(
+                context,
+                com.google.android.material.R.attr.colorOnSurfaceVariant,
+                ContextCompat.getColor(context, android.R.color.darker_gray)
+            )
+            setTextColor(secondaryColor)
         }
         textContainer.addView(descView)
         row.addView(textContainer)
 
         if (isGranted) {
+            val authorizedTeal = ContextCompat.getColor(context, R.color.beacon_teal)
             val badge = TextView(context).apply {
                 text = context.getString(R.string.permission_status_authorized)
-                setTextColor(ContextCompat.getColor(context, android.R.color.holo_green_dark))
-                setTextAppearance(android.R.style.TextAppearance_Medium)
-                textSize = 14f
-                setPadding(dpToPx(8), dpToPx(4), dpToPx(8), dpToPx(4))
+                textSize = 12f
+                setTypeface(typeface, Typeface.BOLD)
+                setTextColor(authorizedTeal)
+                setBackgroundResource(R.drawable.bg_pill_teal)
+                setPadding(dpToPx(12), dpToPx(5), dpToPx(12), dpToPx(5))
                 gravity = Gravity.CENTER
             }
             row.addView(badge)
         } else {
+            val ctaBg = ContextCompat.getColor(context, R.color.beacon_cta_bg)
+            val ctaFg = ContextCompat.getColor(context, R.color.beacon_cta_fg)
             val button = MaterialButton(context).apply {
                 text = context.getString(R.string.btn_grant)
                 textSize = 12f
-                setPadding(dpToPx(8), dpToPx(4), dpToPx(8), dpToPx(4))
+                minHeight = dpToPx(36)
+                insetTop = dpToPx(2)
+                insetBottom = dpToPx(2)
+                cornerRadius = dpToPx(18)
+                backgroundTintList = ColorStateList.valueOf(ctaBg)
+                setTextColor(ctaFg)
+                setPadding(dpToPx(14), dpToPx(4), dpToPx(14), dpToPx(4))
                 layoutParams = LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.WRAP_CONTENT,
-                    dpToPx(36)
+                    LinearLayout.LayoutParams.WRAP_CONTENT
                 )
                 setOnClickListener {
                     onRequest()

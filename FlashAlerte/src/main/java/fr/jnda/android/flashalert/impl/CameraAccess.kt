@@ -8,14 +8,21 @@ import android.os.Build
 import android.os.Handler
 import android.os.PowerManager
 import android.os.SystemClock
-import java.util.concurrent.atomic.AtomicBoolean
-import fr.jnda.android.flashalert.tools.FlashLog as Log
-import fr.jnda.android.flashalert.tools.ScreenFlashController
+import androidx.preference.PreferenceManager
 import fr.jnda.android.flashalert.FlashAlert
+import fr.jnda.android.flashalert.tools.AlertHistoryStore
+import fr.jnda.android.flashalert.tools.DeviceController
+import fr.jnda.android.flashalert.tools.FlashLog as Log
+import fr.jnda.android.flashalert.tools.FlashStopController
+import fr.jnda.android.flashalert.tools.ScreenFlashController
+import fr.jnda.android.flashalert.tools.TemplateProvider
+import java.util.concurrent.atomic.AtomicBoolean
 
 class CameraAccess(private val mContext: Context) {
     companion object {
         private val isFlashlightOn = AtomicBoolean(false)
+        private val isManualTorchActive = AtomicBoolean(false)
+        private val isSosActive = AtomicBoolean(false)
         private val shouldStroboscopeStop = AtomicBoolean(false)
         private val isStroboscopeRunning = AtomicBoolean(false)
         private val shouldEnableFlashlight = AtomicBoolean(false)
@@ -25,21 +32,19 @@ class CameraAccess(private val mContext: Context) {
         private var index = 0
         private var stroboscopeThread: Thread? = null
 
-        /**
-         * Vrai si le flash (caméra et/ou écran) clignote actuellement en mode "infini"
-         * (nombre de flashs == 0).
-         */
+        fun isCameraStroboscopeRunning(): Boolean = isStroboscopeRunning.get()
+
+        fun isManualTorchOn(): Boolean = isManualTorchActive.get()
+
+        fun isSosRunning(): Boolean = isSosActive.get()
+
+        fun isAnyAlertRunning(): Boolean =
+            FlashAlert.isRunning || isStroboscopeRunning.get() || ScreenFlashController.isScreenFlashing()
+
         fun isInfiniteFlashRunning(): Boolean =
-            (isStroboscopeRunning.get() && currentFlashCount == 0) ||
+            (isStroboscopeRunning.get() && currentFlashCount == 0 && !isSosActive.get()) ||
                 ScreenFlashController.isInfiniteFlashRunning()
 
-        /**
-         * Arrête le clignotement uniquement s'il est en mode "infini".
-         * Un clignotement à nombre de flashs fini n'est pas interrompu.
-         *
-         * @param ignoreGracePeriod si true, ignore la période de grâce de 1s (ex. swipe explicite de notification).
-         * @return true si un clignotement infini a été arrêté.
-         */
         fun stopInfiniteFlashIfRunning(context: Context, ignoreGracePeriod: Boolean = false): Boolean {
             if (!isInfiniteFlashRunning()) {
                 return false
@@ -58,11 +63,6 @@ class CameraAccess(private val mContext: Context) {
             else screenStart
         }
 
-        /**
-         * Instant (elapsedRealtime) du démarrage du dernier clignotement infini.
-         * Sert à ignorer un ACTION_USER_PRESENT provoqué par l'allumage de l'écran
-         * par l'alerte elle-même (FLAG_TURN_SCREEN_ON, API < 27, appareils sans verrouillage).
-         */
         @Volatile
         private var infiniteFlashStartedAt = 0L
         private const val UNLOCK_GRACE_MS = 1000L
@@ -74,9 +74,120 @@ class CameraAccess(private val mContext: Context) {
 
     private val camManager = mContext.getSystemService(Context.CAMERA_SERVICE) as CameraManager
 
-    fun stopStroboscope(){
+    private fun resolveFlashCameraId(): String? {
+        cachedCameraId?.let { return it }
+        return try {
+            val id = camManager.cameraIdList.firstOrNull { candidateId ->
+                try {
+                    camManager.getCameraCharacteristics(candidateId)
+                        .get(CameraCharacteristics.FLASH_INFO_AVAILABLE) == true
+                } catch (_: Exception) {
+                    false
+                }
+            } ?: camManager.cameraIdList.firstOrNull()
+            if (id != null) cachedCameraId = id
+            id
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    private fun resolveMaxStrength(cameraId: String): Int {
+        cachedMaxStrength?.let { return it }
+        val max = try {
+            val chars = camManager.getCameraCharacteristics(cameraId)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                chars.get(CameraCharacteristics.FLASH_INFO_STRENGTH_MAXIMUM_LEVEL) ?: 1
+            } else {
+                1
+            }
+        } catch (_: Exception) {
+            1
+        }
+        cachedMaxStrength = max
+        return max
+    }
+
+    fun setManualTorch(enabled: Boolean, strengthLevel: Int = 1): Boolean {
+        val cameraId = resolveFlashCameraId() ?: return false
+        return try {
+            if (enabled) {
+                if (isStroboscopeRunning.get()) {
+                    stopStroboscope()
+                }
+                val maxStrength = resolveMaxStrength(cameraId)
+                val safeStrength = strengthLevel.coerceIn(1, maxStrength)
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && maxStrength > 1) {
+                    camManager.turnOnTorchWithStrengthLevel(cameraId, safeStrength)
+                } else {
+                    camManager.setTorchMode(cameraId, true)
+                }
+                isManualTorchActive.set(true)
+                isFlashlightOn.set(true)
+                AlertHistoryStore.record(
+                    context = mContext,
+                    eventType = AlertHistoryStore.EVENT_TORCH,
+                    source = AlertHistoryStore.EVENT_TORCH,
+                    triggered = true,
+                    reasonCode = AlertHistoryStore.REASON_TORCH_ON
+                )
+            } else {
+                isManualTorchActive.set(false)
+                isSosActive.set(false)
+                if (isStroboscopeRunning.get()) {
+                    stopStroboscope()
+                }
+                camManager.setTorchMode(cameraId, false)
+                isFlashlightOn.set(false)
+            }
+            true
+        } catch (e: Exception) {
+            Log.e("CameraAccess", "Failed to toggle manual torch", e)
+            isManualTorchActive.set(false)
+            false
+        }
+    }
+
+    fun startSosEmergency(strengthLevel: Int = 1): Boolean {
+        isManualTorchActive.set(false)
+        isSosActive.set(true)
+        AlertHistoryStore.record(
+            context = mContext,
+            eventType = AlertHistoryStore.EVENT_SOS,
+            source = AlertHistoryStore.EVENT_SOS,
+            triggered = true,
+            reasonCode = AlertHistoryStore.REASON_SOS_ON
+        )
+        val started = startCameraOnlyStroboscope(
+            templates = TemplateProvider.SOS_PATTERN,
+            brightness = strengthLevel,
+            flashCount = 0,
+            eventType = "sos",
+            sourceLabel = "SOS"
+        )
+        if (!started) {
+            isSosActive.set(false)
+        }
+        return started
+    }
+
+    fun stopManualTorch() {
+        isManualTorchActive.set(false)
+        isSosActive.set(false)
+        stopStroboscope()
+        try {
+            resolveFlashCameraId()?.let { camManager.setTorchMode(it, false) }
+        } catch (_: Exception) {}
+        isFlashlightOn.set(false)
+    }
+
+    fun stopStroboscope() {
         shouldStroboscopeStop.set(true)
         stroboscopeThread?.interrupt()
+        isStroboscopeRunning.set(false)
+        isSosActive.set(false)
+        FlashAlert.isRunning = false
+        FlashStopController.stopMonitoring()
         ScreenFlashController.stopScreenFlash(mContext)
         fr.jnda.android.flashalert.tools.AlertNotifier.cancelAlertNotification(mContext)
     }
@@ -86,8 +197,15 @@ class CameraAccess(private val mContext: Context) {
         brightness: Int = 1,
         flashCount: Int = 0,
         eventType: String = "apps",
-        sourceLabel: String? = null
+        sourceLabel: String? = null,
+        colorOverride: Int? = null
     ): Boolean {
+        if (templates.none { it > 0L }) {
+            return false
+        }
+
+        isManualTorchActive.set(false)
+        isSosActive.set(false)
         currentTemplate = templates
         currentBrightness = brightness
         currentFlashCount = flashCount
@@ -95,19 +213,57 @@ class CameraAccess(private val mContext: Context) {
             infiniteFlashStartedAt = SystemClock.elapsedRealtime()
         }
 
-        fr.jnda.android.flashalert.tools.AlertNotifier.notifyAlertActive(mContext, eventType, sourceLabel)
+        val prefs = PreferenceManager.getDefaultSharedPreferences(mContext)
+        val configuredMode = prefs.getString("pref_screen_flash_mode", ScreenFlashController.MODE_CAMERA_ONLY)
+        val isFaceDown = if (configuredMode == ScreenFlashController.MODE_AUTO_FLIP) {
+            DeviceController.sampleIsFaceDown(mContext)
+        } else {
+            null
+        }
+        val (useCamera, useScreen) = ScreenFlashController.resolveOutputTargets(mContext, isFaceDown)
 
-        if (ScreenFlashController.shouldFlashScreen(mContext)) {
+        val screenStarted = if (useScreen) {
             ScreenFlashController.triggerScreenFlash(
                 mContext,
                 templates.toLongArray(),
                 flashCount,
-                eventType
+                eventType,
+                colorOverride
             )
+        } else {
+            false
         }
 
-        if (!ScreenFlashController.shouldFlashCamera(mContext)) {
-            return true
+        if (!useCamera) {
+            if (screenStarted) {
+                FlashStopController.startMonitoring(mContext)
+                fr.jnda.android.flashalert.tools.AlertNotifier.notifyAlertActive(mContext, eventType, sourceLabel)
+            }
+            return screenStarted
+        }
+
+        val cameraStarted = startCameraOnlyStroboscope(templates, brightness, flashCount, eventType, sourceLabel)
+        if (cameraStarted || screenStarted) {
+            FlashStopController.startMonitoring(mContext)
+        }
+        if (!cameraStarted && screenStarted) {
+            fr.jnda.android.flashalert.tools.AlertNotifier.notifyAlertActive(mContext, eventType, sourceLabel)
+        }
+        return cameraStarted || screenStarted
+    }
+
+    private fun startCameraOnlyStroboscope(
+        templates: Array<Long>,
+        brightness: Int,
+        flashCount: Int,
+        eventType: String,
+        sourceLabel: String?
+    ): Boolean {
+        currentTemplate = templates
+        currentBrightness = brightness
+        currentFlashCount = flashCount
+        if (flashCount == 0) {
+            infiniteFlashStartedAt = SystemClock.elapsedRealtime()
         }
 
         if (fr.jnda.android.flashalert.BuildConfig.DEBUG) {
@@ -119,7 +275,7 @@ class CameraAccess(private val mContext: Context) {
                 stroboscopeThread?.interrupt()
                 try {
                     stroboscopeThread?.join(100)
-                } catch (e: Exception) {}
+                } catch (_: Exception) {}
             } else {
                 disableFlashlight()
             }
@@ -127,11 +283,13 @@ class CameraAccess(private val mContext: Context) {
             shouldStroboscopeStop.set(false)
             isStroboscopeRunning.set(false)
 
+            fr.jnda.android.flashalert.tools.AlertNotifier.notifyAlertActive(mContext, eventType, sourceLabel)
+
             val t = Thread(stroboscope, "FlashAlert-Stroboscope")
             stroboscopeThread = t
             t.start()
             true
-        } catch (e: CameraAccessException){
+        } catch (e: CameraAccessException) {
             false
         }
     }
@@ -146,15 +304,11 @@ class CameraAccess(private val mContext: Context) {
 
         val pm = mContext.getSystemService(Context.POWER_SERVICE) as PowerManager
         val wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "FlashAlert:Stroboscope")
-        wakeLock.acquire(5 * 60 * 1000L /* 5 minutes max */)
+        wakeLock.acquire(5 * 60 * 1000L)
 
         try {
-            val cameraId = cachedCameraId ?: run {
-                val id = camManager.cameraIdList.firstOrNull() ?: "0"
-                cachedCameraId = id
-                id
-            }
-            
+            val cameraId = resolveFlashCameraId() ?: "0"
+
             val isTorchAvailable = cachedIsTorchAvailable ?: run {
                 val chars = camManager.getCameraCharacteristics(cameraId)
                 val available = chars.get(CameraCharacteristics.FLASH_INFO_AVAILABLE) == true
@@ -164,18 +318,8 @@ class CameraAccess(private val mContext: Context) {
 
             if (isTorchAvailable) {
                 index = 0
-                val maxStrength = cachedMaxStrength ?: run {
-                    val chars = camManager.getCameraCharacteristics(cameraId)
-                    val max = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                        chars.get(CameraCharacteristics.FLASH_INFO_STRENGTH_MAXIMUM_LEVEL) ?: 1
-                    } else {
-                        1
-                    }
-                    cachedMaxStrength = max
-                    max
-                }
-                
-                val strengthLevel = if (currentBrightness > maxStrength) maxStrength else currentBrightness
+                val maxStrength = resolveMaxStrength(cameraId)
+                val strengthLevel = currentBrightness.coerceIn(1, maxStrength)
 
                 var cyclesPerformed = 0
                 try {
@@ -183,10 +327,10 @@ class CameraAccess(private val mContext: Context) {
                         if (currentFlashCount > 0 && cyclesPerformed >= currentFlashCount) {
                             break
                         }
-                        
+
                         for (i in currentTemplate.indices) {
                             if (shouldStroboscopeStop.get()) break
-                            
+
                             val duration = currentTemplate.getTemplateInterval(i)
                             if (duration <= 0) continue
 
@@ -207,12 +351,12 @@ class CameraAccess(private val mContext: Context) {
                                 }
                                 camManager.setTorchMode(cameraId, false)
                             }
-                            
+
                             Thread.sleep(duration)
                         }
-                        
+
                         camManager.setTorchMode(cameraId, false)
-                        
+
                         cyclesPerformed++
                         if (currentFlashCount > 0 && cyclesPerformed >= currentFlashCount) {
                             break
@@ -224,23 +368,27 @@ class CameraAccess(private val mContext: Context) {
                     }
                 }
             }
-        } catch (e: InterruptedException) {
+        } catch (_: InterruptedException) {
         } catch (e: Exception) {
             e.printStackTrace()
         } finally {
             if (Thread.currentThread() == stroboscopeThread) {
                 isStroboscopeRunning.set(false)
+                isSosActive.set(false)
                 shouldStroboscopeStop.set(false)
-                FlashAlert.isRunning = false
-                fr.jnda.android.flashalert.tools.AlertNotifier.cancelAlertNotification(mContext)
+                if (!ScreenFlashController.isScreenFlashing()) {
+                    FlashAlert.isRunning = false
+                    FlashStopController.stopMonitoring()
+                    fr.jnda.android.flashalert.tools.AlertNotifier.cancelAlertNotification(mContext)
+                }
             }
-            
+
             try {
                 val cameraId = cachedCameraId ?: camManager.cameraIdList.firstOrNull()
-                if (cameraId != null) {
+                if (cameraId != null && !isManualTorchActive.get()) {
                     camManager.setTorchMode(cameraId, false)
                 }
-            } catch (ex: Exception) {
+            } catch (_: Exception) {
                 // Ignore
             }
 
@@ -272,9 +420,7 @@ class CameraAccess(private val mContext: Context) {
             if (isTorchAvailable) {
                 try {
                     camManager.setTorchMode(it, false)
-                } catch (e: Exception) {
-                    // Ignore
-                }
+                } catch (_: Exception) {}
             }
         }
         stateChanged(false)
@@ -292,9 +438,7 @@ class CameraAccess(private val mContext: Context) {
             if (isTorchAvailable) {
                 try {
                     camManager.setTorchMode(it, true)
-                } catch (e: Exception) {
-                    // Ignore
-                }
+                } catch (_: Exception) {}
             }
         }
 

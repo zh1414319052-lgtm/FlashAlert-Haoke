@@ -15,6 +15,7 @@ import android.os.Bundle
 import android.provider.Settings
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import androidx.core.content.edit
 import androidx.core.view.updatePadding
 import androidx.lifecycle.lifecycleScope
@@ -28,11 +29,16 @@ import fr.jnda.android.flashalert.db.AppEntryRepository
 import fr.jnda.android.flashalert.impl.IPermissionCallBack
 import fr.jnda.android.flashalert.tools.ConfigExporter
 import fr.jnda.android.flashalert.tools.ConfigImporter
+import fr.jnda.android.flashalert.tools.DeviceController
+import fr.jnda.android.flashalert.tools.FlashStopController
+import fr.jnda.android.flashalert.tools.KeywordFilter
 import fr.jnda.android.flashalert.tools.NotificationService
 import fr.jnda.android.flashalert.tools.PermissionDiagnosticsHelper
 import fr.jnda.android.flashalert.tools.PermissionHelper
 import fr.jnda.android.flashalert.tools.ScreenFlashController
+import fr.jnda.android.flashalert.tools.TemplateProvider
 import fr.jnda.android.flashalert.tools.ThemeSelector
+import fr.jnda.android.flashalert.tools.VipContactManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -56,6 +62,25 @@ class SettingsPreferenceFragment : androidx.fragment.app.Fragment(), IPermission
             val uri = result.data?.getParcelableExtra<Uri>(RingtoneManager.EXTRA_RINGTONE_PICKED_URI)
             prefs.edit { putString("pref_reminder_sound_uri", uri?.toString()) }
             updateReminderSoundSummary(uri?.toString())
+        }
+    }
+
+    private val vipContactPickerLauncher = registerForActivityResult(
+        ActivityResultContracts.PickContact()
+    ) { contactUri ->
+        if (contactUri != null) {
+            val resolved = resolvePickedContactLabel(contactUri)
+            if (!resolved.isNullOrBlank()) {
+                val added = VipContactManager.addVipEntry(requireContext(), resolved)
+                updateVipSummary()
+                if (_binding != null) {
+                    Snackbar.make(
+                        binding.root,
+                        if (added) getString(R.string.vip_added_toast, resolved) else getString(R.string.vip_duplicate_toast),
+                        Snackbar.LENGTH_SHORT
+                    ).show()
+                }
+            }
         }
     }
 
@@ -107,6 +132,9 @@ class SettingsPreferenceFragment : androidx.fragment.app.Fragment(), IPermission
                     withContext(Dispatchers.Main) {
                         if (success) {
                             loadPreferences()
+                            ThemeSelector.setTheme(requireContext())
+                            FlashAlertWidget.updateAllWidgets(requireContext())
+                            FlashAlertControlWidget.updateAllWidgets(requireContext())
                             Snackbar.make(binding.root, R.string.import_config_success, Snackbar.LENGTH_LONG).show()
                         } else {
                             Snackbar.make(binding.root, R.string.import_config_failed, Snackbar.LENGTH_LONG).show()
@@ -153,8 +181,9 @@ class SettingsPreferenceFragment : androidx.fragment.app.Fragment(), IPermission
         }
 
         androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, windowInsets ->
-            val insets = windowInsets.getInsets(androidx.core.view.WindowInsetsCompat.Type.statusBars())
+            val insets = windowInsets.getInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars())
             binding.appBarLayout.updatePadding(top = insets.top)
+            binding.settingsScrollView.updatePadding(bottom = insets.bottom)
             windowInsets
         }
     }
@@ -163,8 +192,14 @@ class SettingsPreferenceFragment : androidx.fragment.app.Fragment(), IPermission
         binding.switchScreenOff.isChecked = prefs.getBoolean("event_screenon", false)
         binding.switchDnd.isChecked = prefs.getBoolean("event_dnd", false)
         binding.switchFlat.isChecked = prefs.getBoolean("event_onlyflat", false)
+        binding.switchSilentVibrateOnly.isChecked = prefs.getBoolean(DeviceController.KEY_ONLY_SILENT_OR_VIBRATE, false)
+        binding.switchPocketGuard.isChecked = prefs.getBoolean(DeviceController.KEY_POCKET_GUARD, false)
+        binding.switchStopFlip.isChecked = prefs.getBoolean(FlashStopController.KEY_STOP_ON_FLIP, true)
+        binding.switchStopVolumeKey.isChecked = prefs.getBoolean(FlashStopController.KEY_STOP_ON_VOLUME_KEY, true)
         binding.switchHighPriority.isChecked = prefs.getBoolean("event_notification_high_priority", false)
         updateHighPrioritySummary(binding.switchHighPriority.isChecked)
+        updateVipSummary()
+        updateKeywordFilterSummary()
         binding.switchAlertNotification.isChecked = prefs.getBoolean("pref_show_alert_notification", true)
         binding.switchDebugLogs.isChecked = prefs.getBoolean("pref_debug_logs", false)
 
@@ -238,6 +273,30 @@ class SettingsPreferenceFragment : androidx.fragment.app.Fragment(), IPermission
 
         binding.switchFlat.setOnCheckedChangeListener { _, isChecked ->
             prefs.edit { putBoolean("event_onlyflat", isChecked) }
+        }
+
+        binding.switchSilentVibrateOnly.setOnCheckedChangeListener { _, isChecked ->
+            prefs.edit { putBoolean(DeviceController.KEY_ONLY_SILENT_OR_VIBRATE, isChecked) }
+        }
+
+        binding.switchPocketGuard.setOnCheckedChangeListener { _, isChecked ->
+            prefs.edit { putBoolean(DeviceController.KEY_POCKET_GUARD, isChecked) }
+        }
+
+        binding.switchStopFlip.setOnCheckedChangeListener { _, isChecked ->
+            prefs.edit { putBoolean(FlashStopController.KEY_STOP_ON_FLIP, isChecked) }
+        }
+
+        binding.switchStopVolumeKey.setOnCheckedChangeListener { _, isChecked ->
+            prefs.edit { putBoolean(FlashStopController.KEY_STOP_ON_VOLUME_KEY, isChecked) }
+        }
+
+        binding.rowVipContacts.setOnClickListener {
+            showVipSettingsDialog()
+        }
+
+        binding.cardKeywordFilter.setOnClickListener {
+            showKeywordFilterDialog()
         }
 
         binding.switchHighPriority.setOnCheckedChangeListener { _, isChecked ->
@@ -327,7 +386,7 @@ class SettingsPreferenceFragment : androidx.fragment.app.Fragment(), IPermission
                     val alarmManager = requireContext().getSystemService(Context.ALARM_SERVICE) as AlarmManager
                     val needPermission = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !alarmManager.canScheduleExactAlarms()
 
-                    val builder = AlertDialog.Builder(requireContext())
+                    val builder = MaterialAlertDialogBuilder(requireContext())
                         .setTitle(R.string.reminder_warning_title)
                         .setMessage(R.string.reminder_warning_message)
                         .setPositiveButton(R.string.ok) { _, _ ->
@@ -371,7 +430,7 @@ class SettingsPreferenceFragment : androidx.fragment.app.Fragment(), IPermission
             val currentThreshold = prefs.getInt("pref_battery_threshold", 15)
             val selectedIndex = values.indexOf(currentThreshold).coerceAtLeast(0)
 
-            AlertDialog.Builder(requireContext())
+            MaterialAlertDialogBuilder(requireContext())
                 .setTitle(R.string.pref_battery_threshold_title)
                 .setSingleChoiceItems(thresholds, selectedIndex) { dialog, which ->
                     val chosen = values[which]
@@ -396,7 +455,7 @@ class SettingsPreferenceFragment : androidx.fragment.app.Fragment(), IPermission
             val currentDelay = prefs.getInt("pref_reminder_delay", 15)
             val selectedIndex = values.indexOf(currentDelay).coerceAtLeast(0)
 
-            AlertDialog.Builder(requireContext())
+            MaterialAlertDialogBuilder(requireContext())
                 .setTitle(R.string.first_reminder_delay)
                 .setSingleChoiceItems(delays, selectedIndex) { dialog, which ->
                     val chosen = values[which]
@@ -421,7 +480,7 @@ class SettingsPreferenceFragment : androidx.fragment.app.Fragment(), IPermission
             val currentInterval = prefs.getInt("pref_reminder_interval", 15)
             val selectedIndex = values.indexOf(currentInterval).coerceAtLeast(0)
 
-            AlertDialog.Builder(requireContext())
+            MaterialAlertDialogBuilder(requireContext())
                 .setTitle(R.string.reminder_interval)
                 .setSingleChoiceItems(intervals, selectedIndex) { dialog, which ->
                     val chosen = values[which]
@@ -459,7 +518,7 @@ class SettingsPreferenceFragment : androidx.fragment.app.Fragment(), IPermission
             prefs.edit { putBoolean("pref_reminder_vibrate", isChecked) }
         }
 
-        binding.radioContactsAll.setOnClickListener {
+        val selectAllContacts = android.view.View.OnClickListener {
             binding.radioContactsAll.isChecked = true
             binding.radioContactsOnly.isChecked = false
             prefs.edit {
@@ -467,14 +526,18 @@ class SettingsPreferenceFragment : androidx.fragment.app.Fragment(), IPermission
                 putBoolean("settings_contacts", false)
             }
         }
+        binding.rowContactsAll.setOnClickListener(selectAllContacts)
+        binding.radioContactsAll.setOnClickListener(selectAllContacts)
 
-        binding.radioContactsOnly.setOnClickListener {
+        val selectContactsOnly = android.view.View.OnClickListener {
             if (permissionHelper.contactsHasPermission()) {
                 enableContactsOnly()
             } else {
                 permissionHelper.askPermission(Manifest.permission.READ_CONTACTS)
             }
         }
+        binding.rowContactsOnly.setOnClickListener(selectContactsOnly)
+        binding.radioContactsOnly.setOnClickListener(selectContactsOnly)
 
         binding.rowConfigCalls.setOnClickListener {
             openTemplateConfig("call")
@@ -489,20 +552,29 @@ class SettingsPreferenceFragment : androidx.fragment.app.Fragment(), IPermission
         }
 
         binding.rowConfigProfiles.setOnClickListener {
-            requireActivity().supportFragmentManager.beginTransaction()
-                .replace(R.id.fragment_container, ProfileListFragment(), "PROFILE_LIST")
+            val tx = requireActivity().supportFragmentManager.beginTransaction()
+            if (isMotionEnabled()) {
+                tx.setCustomAnimations(
+                    R.anim.beacon_slide_in_right,
+                    R.anim.beacon_slide_out_left,
+                    R.anim.beacon_slide_in_left,
+                    R.anim.beacon_slide_out_right
+                )
+            }
+            tx.replace(R.id.fragment_container, ProfileListFragment(), "PROFILE_LIST")
                 .addToBackStack(null)
                 .commit()
         }
 
         binding.cardTheme.setOnClickListener {
             val alertDialogTheme = AlertDialogThemeSelector()
-            alertDialogTheme.show(requireActivity().supportFragmentManager, "tag")
             alertDialogTheme.addDialogCloseListener(object : OnDialogCloseListener {
                 override fun onDialogClose() {
-                    (requireActivity() as MainActivity).delegate.localNightMode = ThemeSelector.getTheme(requireContext())
+                    val mainActivity = activity as? MainActivity ?: return
+                    mainActivity.delegate.localNightMode = ThemeSelector.getTheme(mainActivity)
                 }
             })
+            alertDialogTheme.show(requireActivity().supportFragmentManager, "tag")
         }
 
         binding.cardDiagnostics.setOnClickListener {
@@ -551,7 +623,7 @@ class SettingsPreferenceFragment : androidx.fragment.app.Fragment(), IPermission
         }
 
         binding.rowImportConfig.setOnClickListener {
-            AlertDialog.Builder(requireContext())
+            MaterialAlertDialogBuilder(requireContext())
                 .setTitle(R.string.import_config_confirm_title)
                 .setMessage(R.string.import_config_confirm_desc)
                 .setPositiveButton(R.string.ok) { _, _ ->
@@ -566,17 +638,19 @@ class SettingsPreferenceFragment : androidx.fragment.app.Fragment(), IPermission
         val modes: Array<CharSequence> = arrayOf(
             getString(R.string.screen_flash_mode_camera_only),
             getString(R.string.screen_flash_mode_screen_only),
-            getString(R.string.screen_flash_mode_both)
+            getString(R.string.screen_flash_mode_both),
+            getString(R.string.screen_flash_mode_auto_flip)
         )
         val modeValues = arrayOf(
             ScreenFlashController.MODE_CAMERA_ONLY,
             ScreenFlashController.MODE_SCREEN_ONLY,
-            ScreenFlashController.MODE_BOTH
+            ScreenFlashController.MODE_BOTH,
+            ScreenFlashController.MODE_AUTO_FLIP
         )
         val currentMode = prefs.getString("pref_screen_flash_mode", ScreenFlashController.MODE_CAMERA_ONLY)
         val selectedIndex = modeValues.indexOf(currentMode).coerceAtLeast(0)
 
-        AlertDialog.Builder(requireContext())
+        MaterialAlertDialogBuilder(requireContext())
             .setTitle(R.string.screen_flash_mode_title)
             .setSingleChoiceItems(modes, selectedIndex) { dialog, which ->
                 val chosenMode = modeValues[which]
@@ -584,7 +658,9 @@ class SettingsPreferenceFragment : androidx.fragment.app.Fragment(), IPermission
                 updateScreenFlashModeSummary()
                 dialog.dismiss()
 
-                if ((chosenMode == ScreenFlashController.MODE_SCREEN_ONLY || chosenMode == ScreenFlashController.MODE_BOTH) &&
+                if ((chosenMode == ScreenFlashController.MODE_SCREEN_ONLY ||
+                        chosenMode == ScreenFlashController.MODE_BOTH ||
+                        chosenMode == ScreenFlashController.MODE_AUTO_FLIP) &&
                     Build.VERSION.SDK_INT >= Build.VERSION_CODES.M &&
                     !Settings.canDrawOverlays(requireContext())
                 ) {
@@ -608,6 +684,7 @@ class SettingsPreferenceFragment : androidx.fragment.app.Fragment(), IPermission
         binding.textScreenFlashModeSummary.text = when (mode) {
             ScreenFlashController.MODE_SCREEN_ONLY -> getString(R.string.screen_flash_mode_screen_only)
             ScreenFlashController.MODE_BOTH -> getString(R.string.screen_flash_mode_both)
+            ScreenFlashController.MODE_AUTO_FLIP -> getString(R.string.screen_flash_mode_auto_flip)
             else -> getString(R.string.screen_flash_mode_camera_only)
         }
     }
@@ -640,7 +717,7 @@ class SettingsPreferenceFragment : androidx.fragment.app.Fragment(), IPermission
         val currentHex = prefs.getString(prefKey, defaultHex) ?: defaultHex
         val selectedIndex = colorHexes.indexOf(currentHex).coerceAtLeast(0)
 
-        AlertDialog.Builder(requireContext())
+        MaterialAlertDialogBuilder(requireContext())
             .setTitle(title)
             .setSingleChoiceItems(colorNames, selectedIndex) { dialog, which ->
                 val chosenHex = colorHexes[which]
@@ -700,9 +777,30 @@ class SettingsPreferenceFragment : androidx.fragment.app.Fragment(), IPermission
         )
     }
 
+    private fun isMotionEnabled(): Boolean {
+        val ctx = context ?: return false
+        return try {
+            android.provider.Settings.Global.getFloat(
+                ctx.contentResolver,
+                android.provider.Settings.Global.ANIMATOR_DURATION_SCALE,
+                1f
+            ) > 0f
+        } catch (_: Exception) {
+            true
+        }
+    }
+
     private fun openTemplateConfig(type: String) {
-        requireActivity().supportFragmentManager.beginTransaction()
-            .replace(R.id.fragment_container, TemplateConfigFragment.newInstance(type), "TEMPLATE_CONFIG")
+        val tx = requireActivity().supportFragmentManager.beginTransaction()
+        if (isMotionEnabled()) {
+            tx.setCustomAnimations(
+                R.anim.beacon_slide_in_right,
+                R.anim.beacon_slide_out_left,
+                R.anim.beacon_slide_in_left,
+                R.anim.beacon_slide_out_right
+            )
+        }
+        tx.replace(R.id.fragment_container, TemplateConfigFragment.newInstance(type), "TEMPLATE_CONFIG")
             .addToBackStack(null)
             .commit()
     }
@@ -771,6 +869,357 @@ class SettingsPreferenceFragment : androidx.fragment.app.Fragment(), IPermission
         binding.rowQuietHoursStart.visibility = visibility
         binding.dividerQuietHoursEnd.visibility = visibility
         binding.rowQuietHoursEnd.visibility = visibility
+    }
+
+    private fun updateVipSummary() {
+        val enabled = VipContactManager.isEnabled(prefs)
+        val count = VipContactManager.getVipEntries(prefs).size
+        binding.textVipSummary.text = if (!enabled) {
+            getString(R.string.vip_summary_disabled)
+        } else {
+            getString(R.string.vip_summary_enabled, count)
+        }
+    }
+
+    private fun updateKeywordFilterSummary() {
+        val enabled = prefs.getBoolean(KeywordFilter.KEY_ENABLED, false)
+        if (!enabled) {
+            binding.textKeywordFilterSummary.text = getString(R.string.keyword_filter_summary_disabled)
+            return
+        }
+        val wlCount = KeywordFilter.parseKeywords(prefs.getString(KeywordFilter.KEY_WHITELIST, "")).size
+        val blCount = KeywordFilter.parseKeywords(prefs.getString(KeywordFilter.KEY_BLACKLIST, "")).size
+        binding.textKeywordFilterSummary.text = getString(R.string.keyword_filter_summary_enabled, wlCount, blCount)
+    }
+
+    private fun showKeywordFilterDialog() {
+        val ctx = requireContext()
+        val scroll = androidx.core.widget.NestedScrollView(ctx)
+        val container = android.widget.LinearLayout(ctx).apply {
+            orientation = android.widget.LinearLayout.VERTICAL
+            setPadding(dpToPx(20), dpToPx(12), dpToPx(20), dpToPx(8))
+        }
+        scroll.addView(container)
+
+        val enableSwitch = com.google.android.material.materialswitch.MaterialSwitch(ctx).apply {
+            text = getString(R.string.keyword_filter_enable_label)
+            isChecked = prefs.getBoolean(KeywordFilter.KEY_ENABLED, false)
+        }
+        container.addView(enableSwitch)
+
+        val whitelistTitle = android.widget.TextView(ctx).apply {
+            text = getString(R.string.keyword_whitelist_label)
+            setPadding(0, dpToPx(12), 0, dpToPx(4))
+        }
+        container.addView(whitelistTitle)
+
+        val whitelistEdit = android.widget.EditText(ctx).apply {
+            hint = getString(R.string.keyword_whitelist_hint)
+            setText(prefs.getString(KeywordFilter.KEY_WHITELIST, ""))
+            minLines = 2
+        }
+        container.addView(whitelistEdit)
+
+        val blacklistTitle = android.widget.TextView(ctx).apply {
+            text = getString(R.string.keyword_blacklist_label)
+            setPadding(0, dpToPx(12), 0, dpToPx(4))
+        }
+        container.addView(blacklistTitle)
+
+        val blacklistEdit = android.widget.EditText(ctx).apply {
+            hint = getString(R.string.keyword_blacklist_hint)
+            setText(prefs.getString(KeywordFilter.KEY_BLACKLIST, ""))
+            minLines = 2
+        }
+        container.addView(blacklistEdit)
+
+        MaterialAlertDialogBuilder(ctx)
+            .setTitle(R.string.keyword_filter_title)
+            .setView(scroll)
+            .setPositiveButton(R.string.btn_save_config) { _, _ ->
+                prefs.edit {
+                    putBoolean(KeywordFilter.KEY_ENABLED, enableSwitch.isChecked)
+                    putString(KeywordFilter.KEY_WHITELIST, whitelistEdit.text?.toString().orEmpty().trim())
+                    putString(KeywordFilter.KEY_BLACKLIST, blacklistEdit.text?.toString().orEmpty().trim())
+                }
+                updateKeywordFilterSummary()
+                Snackbar.make(binding.root, R.string.config_saved, Snackbar.LENGTH_SHORT).show()
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
+    }
+
+    private fun showVipSettingsDialog() {
+        val ctx = requireContext()
+        val scroll = androidx.core.widget.NestedScrollView(ctx)
+        val container = android.widget.LinearLayout(ctx).apply {
+            orientation = android.widget.LinearLayout.VERTICAL
+            setPadding(dpToPx(20), dpToPx(12), dpToPx(20), dpToPx(8))
+        }
+        scroll.addView(container)
+
+        val switchEnable = com.google.android.material.materialswitch.MaterialSwitch(ctx).apply {
+            text = getString(R.string.vip_enable_label)
+            isChecked = VipContactManager.isEnabled(prefs)
+            setOnCheckedChangeListener { _, isChecked ->
+                prefs.edit { putBoolean(VipContactManager.KEY_ENABLED, isChecked) }
+                updateVipSummary()
+            }
+        }
+        container.addView(switchEnable)
+
+        val switchBypass = com.google.android.material.materialswitch.MaterialSwitch(ctx).apply {
+            text = getString(R.string.vip_bypass_quiet_label)
+            isChecked = VipContactManager.isBypassQuietEnabled(prefs)
+            setOnCheckedChangeListener { _, isChecked ->
+                prefs.edit { putBoolean(VipContactManager.KEY_BYPASS_QUIET, isChecked) }
+            }
+        }
+        container.addView(switchBypass)
+
+        val btnRow = android.widget.LinearLayout(ctx).apply {
+            orientation = android.widget.LinearLayout.HORIZONTAL
+            setPadding(0, dpToPx(10), 0, dpToPx(6))
+        }
+        val btnProfile = com.google.android.material.button.MaterialButton(ctx, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
+            text = getString(R.string.vip_profile_btn, formatProfileName(VipContactManager.getVipProfile(prefs)))
+            textSize = 13f
+            maxLines = 1
+            ellipsize = android.text.TextUtils.TruncateAt.END
+            setPadding(dpToPx(8), dpToPx(6), dpToPx(8), dpToPx(6))
+            layoutParams = android.widget.LinearLayout.LayoutParams(0, android.view.ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
+                marginEnd = dpToPx(6)
+            }
+            setOnClickListener {
+                showVipProfilePicker { chosen ->
+                    text = getString(R.string.vip_profile_btn, formatProfileName(chosen))
+                }
+            }
+        }
+        val btnColor = com.google.android.material.button.MaterialButton(ctx, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
+            text = getString(R.string.vip_color_btn, colorHexToName(VipContactManager.getVipColorHex(prefs)))
+            textSize = 13f
+            maxLines = 1
+            ellipsize = android.text.TextUtils.TruncateAt.END
+            setPadding(dpToPx(8), dpToPx(6), dpToPx(8), dpToPx(6))
+            layoutParams = android.widget.LinearLayout.LayoutParams(0, android.view.ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
+                marginStart = dpToPx(6)
+            }
+            setOnClickListener {
+                showVipColorPicker { chosenHex ->
+                    text = getString(R.string.vip_color_btn, colorHexToName(chosenHex))
+                }
+            }
+        }
+        btnRow.addView(btnProfile)
+        btnRow.addView(btnColor)
+        container.addView(btnRow)
+
+        val listTitle = android.widget.TextView(ctx).apply {
+            text = getString(R.string.vip_list_title)
+            setPadding(0, dpToPx(10), 0, dpToPx(4))
+        }
+        container.addView(listTitle)
+
+        val listContainer = android.widget.LinearLayout(ctx).apply {
+            orientation = android.widget.LinearLayout.VERTICAL
+        }
+        container.addView(listContainer)
+
+        fun rebuildVipList() {
+            listContainer.removeAllViews()
+            val entries = VipContactManager.getVipEntries(prefs)
+            if (entries.isEmpty()) {
+                val empty = android.widget.TextView(ctx).apply {
+                    text = getString(R.string.vip_list_empty)
+                    alpha = 0.7f
+                    setPadding(0, dpToPx(4), 0, dpToPx(8))
+                }
+                listContainer.addView(empty)
+            } else {
+                for (entry in entries) {
+                    val row = android.widget.LinearLayout(ctx).apply {
+                        orientation = android.widget.LinearLayout.HORIZONTAL
+                        gravity = android.view.Gravity.CENTER_VERTICAL
+                        setPadding(0, dpToPx(4), 0, dpToPx(4))
+                    }
+                    val label = android.widget.TextView(ctx).apply {
+                        text = entry
+                        layoutParams = android.widget.LinearLayout.LayoutParams(0, android.view.ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+                    }
+                    val removeBtn = com.google.android.material.button.MaterialButton(ctx, null, android.R.attr.borderlessButtonStyle).apply {
+                        text = getString(R.string.btn_delete)
+                        setOnClickListener {
+                            VipContactManager.removeVipEntry(ctx, entry)
+                            updateVipSummary()
+                            rebuildVipList()
+                        }
+                    }
+                    row.addView(label)
+                    row.addView(removeBtn)
+                    listContainer.addView(row)
+                }
+            }
+        }
+        rebuildVipList()
+
+        val addInputRow = android.widget.LinearLayout(ctx).apply {
+            orientation = android.widget.LinearLayout.HORIZONTAL
+            gravity = android.view.Gravity.CENTER_VERTICAL
+            setPadding(0, dpToPx(8), 0, 0)
+        }
+        val inputEdit = android.widget.EditText(ctx).apply {
+            hint = getString(R.string.vip_input_hint)
+            layoutParams = android.widget.LinearLayout.LayoutParams(0, android.view.ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+        }
+        val addBtn = com.google.android.material.button.MaterialButton(ctx).apply {
+            text = getString(R.string.btn_add)
+            setOnClickListener {
+                val value = inputEdit.text?.toString().orEmpty().trim()
+                if (value.isNotEmpty()) {
+                    val added = VipContactManager.addVipEntry(ctx, value)
+                    if (added) {
+                        inputEdit.setText("")
+                        if (!VipContactManager.isEnabled(prefs)) {
+                            prefs.edit { putBoolean(VipContactManager.KEY_ENABLED, true) }
+                            switchEnable.isChecked = true
+                        }
+                        updateVipSummary()
+                        rebuildVipList()
+                    } else {
+                        Snackbar.make(binding.root, R.string.vip_duplicate_toast, Snackbar.LENGTH_SHORT).show()
+                    }
+                }
+            }
+        }
+        addInputRow.addView(inputEdit)
+        addInputRow.addView(addBtn)
+        container.addView(addInputRow)
+
+        MaterialAlertDialogBuilder(ctx)
+            .setTitle(R.string.vip_title)
+            .setView(scroll)
+            .setNeutralButton(R.string.vip_pick_from_contacts) { _, _ ->
+                if (permissionHelper.contactsHasPermission()) {
+                    try {
+                        vipContactPickerLauncher.launch(null)
+                    } catch (_: Exception) {}
+                } else {
+                    permissionHelper.askPermission(Manifest.permission.READ_CONTACTS)
+                }
+            }
+            .setPositiveButton(R.string.ok, null)
+            .show()
+    }
+
+    private fun showVipProfilePicker(onPicked: (String) -> Unit) {
+        val customProfiles = TemplateProvider.getCustomProfiles(requireContext()).toList()
+        val ids = mutableListOf("call", "sms", "apps").apply { addAll(customProfiles) }
+        val labels = ids.map { formatProfileName(it) }.toTypedArray()
+        val current = VipContactManager.getVipProfile(prefs)
+        val selectedIdx = ids.indexOf(current).coerceAtLeast(0)
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(R.string.vip_choose_profile_title)
+            .setSingleChoiceItems(labels, selectedIdx) { dialog, which ->
+                val chosen = ids[which]
+                prefs.edit { putString(VipContactManager.KEY_PROFILE, chosen) }
+                onPicked(chosen)
+                dialog.dismiss()
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
+    }
+
+    private fun showVipColorPicker(onPicked: (String) -> Unit) {
+        val colorNames: Array<CharSequence> = arrayOf(
+            getString(R.string.screen_flash_color_white),
+            getString(R.string.screen_flash_color_yellow),
+            getString(R.string.screen_flash_color_red),
+            getString(R.string.screen_flash_color_green),
+            getString(R.string.screen_flash_color_blue),
+            getString(R.string.screen_flash_color_cyan),
+            getString(R.string.screen_flash_color_magenta)
+        )
+        val colorHexes = ScreenFlashController.PRESET_COLOR_HEXES
+        val current = VipContactManager.getVipColorHex(prefs)
+        val selectedIdx = colorHexes.indexOfFirst { it.equals(current, ignoreCase = true) }.coerceAtLeast(0)
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(R.string.vip_choose_color_title)
+            .setSingleChoiceItems(colorNames, selectedIdx) { dialog, which ->
+                val chosenHex = colorHexes[which]
+                prefs.edit { putString(VipContactManager.KEY_COLOR, chosenHex) }
+                onPicked(chosenHex)
+                dialog.dismiss()
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
+    }
+
+    private fun formatProfileName(profileId: String): String {
+        return when (profileId) {
+            "call" -> getString(R.string.event_call)
+            "sms" -> getString(R.string.event_sms)
+            "apps" -> getString(R.string.default_apps_profile)
+            else -> profileId
+        }
+    }
+
+    private fun colorHexToName(hex: String): String {
+        return when (hex.uppercase()) {
+            "#FFFFFF" -> getString(R.string.screen_flash_color_white)
+            "#FFD600" -> getString(R.string.screen_flash_color_yellow)
+            "#FF1744" -> getString(R.string.screen_flash_color_red)
+            "#4CAF50" -> getString(R.string.screen_flash_color_green)
+            "#2979FF" -> getString(R.string.screen_flash_color_blue)
+            "#00E5FF" -> getString(R.string.screen_flash_color_cyan)
+            "#E040FB" -> getString(R.string.screen_flash_color_magenta)
+            else -> hex
+        }
+    }
+
+    private fun resolvePickedContactLabel(contactUri: Uri): String? {
+        return try {
+            val resolver = requireContext().contentResolver
+            var contactId: String? = null
+            var displayName: String? = null
+            resolver.query(
+                contactUri,
+                arrayOf(
+                    android.provider.ContactsContract.Contacts._ID,
+                    android.provider.ContactsContract.Contacts.DISPLAY_NAME
+                ),
+                null,
+                null,
+                null
+            )?.use { cursor ->
+                if (cursor.moveToFirst()) {
+                    contactId = cursor.getString(0)
+                    displayName = cursor.getString(1)
+                }
+            }
+            var phone: String? = null
+            if (!contactId.isNullOrBlank()) {
+                resolver.query(
+                    android.provider.ContactsContract.CommonDataKinds.Phone.CONTENT_URI,
+                    arrayOf(android.provider.ContactsContract.CommonDataKinds.Phone.NUMBER),
+                    "${android.provider.ContactsContract.CommonDataKinds.Phone.CONTACT_ID} = ?",
+                    arrayOf(contactId),
+                    null
+                )?.use { pCursor ->
+                    if (pCursor.moveToFirst()) {
+                        phone = pCursor.getString(0)?.trim()
+                    }
+                }
+            }
+            when {
+                !displayName.isNullOrBlank() && !phone.isNullOrBlank() -> "$displayName ($phone)"
+                !displayName.isNullOrBlank() -> displayName
+                !phone.isNullOrBlank() -> phone
+                else -> null
+            }
+        } catch (_: Exception) {
+            null
+        }
     }
 
     private fun dpToPx(dp: Int): Int {

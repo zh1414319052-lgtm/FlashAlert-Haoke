@@ -84,22 +84,45 @@ object NotificationFilter {
             sbn.notification.priority
         }
 
+        val highPriorityOnly = preferenceManager.getBoolean("event_notification_high_priority", false)
         val isImportant = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-            importance >= NotificationManager.IMPORTANCE_DEFAULT
+            val minImportance = if (highPriorityOnly) {
+                NotificationManager.IMPORTANCE_HIGH
+            } else {
+                NotificationManager.IMPORTANCE_DEFAULT
+            }
+            importance >= minImportance
         } else {
-            importance >= 0
+            @Suppress("DEPRECATION")
+            val minPriority = if (highPriorityOnly) Notification.PRIORITY_HIGH else Notification.PRIORITY_DEFAULT
+            importance >= minPriority
         }
         if (!isImportant) return Pair(false, "apps")
 
         val pack = sbn.packageName
         val smsPackage = Telephony.Sms.getDefaultSmsPackage(context)
+        val extras = sbn.notification.extras
+        val notifTitle = extras?.getCharSequence(Notification.EXTRA_TITLE)?.toString()
+        val notifText = extras?.getCharSequence(Notification.EXTRA_TEXT)?.toString()
+        val notifBigText = extras?.getCharSequence(Notification.EXTRA_BIG_TEXT)?.toString()
 
         if (pack == smsPackage) {
             val isSmsEnabled = preferenceManager.getBoolean("event_sms", false)
             if (isSmsEnabled) {
-                val title = sbn.notification.extras.getCharSequence(Notification.EXTRA_TITLE)?.toString()
-                if (contactAllowed(context, preferenceManager, title)) {
-                    return Pair(true, "sms")
+                val isVip = VipContactManager.isVipMatch(context, preferenceManager, notifTitle)
+                if (isVip || contactAllowed(context, preferenceManager, notifTitle)) {
+                    val kwResult = KeywordFilter.evaluate(preferenceManager, notifTitle, notifText, notifBigText)
+                    if (kwResult != KeywordFilter.Result.ALLOWED && !isVip) {
+                        val reason = if (kwResult == KeywordFilter.Result.BLOCKED_BLACKLIST) {
+                            AlertHistoryStore.REASON_KEYWORD_BLACKLIST
+                        } else {
+                            AlertHistoryStore.REASON_KEYWORD_WHITELIST
+                        }
+                        AlertHistoryStore.record(context, AlertHistoryStore.EVENT_SMS, notifTitle ?: "SMS", false, reason)
+                        return Pair(false, "sms")
+                    }
+                    val profile = if (isVip) VipContactManager.getVipProfile(preferenceManager) else "sms"
+                    return Pair(true, profile)
                 }
             }
         } else {
@@ -112,7 +135,19 @@ object NotificationFilter {
             }
             val item = appEntry.getItemByPackage(pack)
             if (item != null && item.selected) {
-                return Pair(true, item.profileId ?: "apps")
+                val isVip = VipContactManager.isVipMatch(context, preferenceManager, notifTitle)
+                val kwResult = KeywordFilter.evaluate(preferenceManager, notifTitle, notifText, notifBigText)
+                if (kwResult != KeywordFilter.Result.ALLOWED && !isVip) {
+                    val reason = if (kwResult == KeywordFilter.Result.BLOCKED_BLACKLIST) {
+                        AlertHistoryStore.REASON_KEYWORD_BLACKLIST
+                    } else {
+                        AlertHistoryStore.REASON_KEYWORD_WHITELIST
+                    }
+                    AlertHistoryStore.record(context, AlertHistoryStore.EVENT_APPS, item.name, false, reason)
+                    return Pair(false, "apps")
+                }
+                val profile = if (isVip) VipContactManager.getVipProfile(preferenceManager) else (item.profileId ?: "apps")
+                return Pair(true, profile)
             }
         }
         return Pair(false, "apps")
